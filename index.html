@@ -213,7 +213,10 @@ table.lb th{color:var(--y)}table.lb th,table.lb td{border-bottom:3px solid var(-
 #ctrl .b::after{border-radius:0;inset:0}
 #ctrl #atk{background:rgba(247,194,58,.85);color:var(--txt);text-shadow:0 1px 0 rgba(255,255,255,.6)}
 #ctrl #jmp{background:rgba(71,205,240,.8);color:var(--txt);text-shadow:0 1px 0 rgba(255,255,255,.6)}
-#ctrl #s4{background:rgba(246,165,184,.85);color:var(--txt);text-shadow:0 1px 0 rgba(255,255,255,.6)}
+#ctrl #s4{background:linear-gradient(to top,rgba(246,165,184,.92) calc(var(--e,0)*100%),rgba(39,48,106,.72) 0);color:#fff;text-shadow:0 2px 0 var(--ink)}
+#ctrl #s4 .cdn{font-size:calc(var(--u)*.2);top:3px;right:4px;left:auto;color:#ffd1e6}
+#ctrl #s4.full{color:var(--txt);text-shadow:0 1px 0 rgba(255,255,255,.6);animation:enGlow .6s steps(2) infinite}
+@keyframes enGlow{0%,100%{background:rgba(246,165,184,.95)}50%{background:#fff0f6}}
 #ctrl .b.on{background:#fff!important;color:var(--txt)}
 #pad{border-radius:0!important;border:0!important;background:rgba(39,48,106,.65)!important;box-shadow:inset 0 -5px 0 rgba(0,0,0,.35),0 -3px 0 var(--ink),0 3px 0 var(--ink),-3px 0 0 var(--ink),3px 0 0 var(--ink);gap:4px}
 #pad div{border-radius:0!important;color:#fff;text-shadow:0 2px 0 var(--ink)}
@@ -338,6 +341,7 @@ table.lb th{color:var(--y)}table.lb th,table.lb td{border-bottom:3px solid var(-
   <h2>操作說明</h2>
   <div class="info">
     <b>手機</b>：左下方向盤移動（手指可左右滑動切換方向），右下「攻」普通攻擊、「跳」跳躍（可二段跳），技1～技4 施放技能。按鈕上的灰色扇形是冷卻時間。<br>
+    <b>大招（技4）</b>：沒有冷卻時間，要靠「打中敵人」集滿粉紅色能量條才能放（被打也會集一點）。能量滿了技4 按鈕會閃爍，放完歸零。<br>
     <b>鍵盤</b>：A / D 或 ← → 移動，W / ↑ / 空白鍵 跳躍，J 攻擊，K 技1，L 技2，U 技3，I 技4，Esc 暫停。<br>
     <b>訓練場</b>：人機預設不動，被打飛後會慢慢走回原位，血量歸零後自動補滿。在選角畫面或暫停選單把「人機」切成「會攻擊」，它就會追著你出拳；你被打倒後 1.8 秒復活。<br><b>連線對戰</b>：先登入，再選隨機配對或友誼賽（建立房間把代碼給朋友，或從房間列表加入）。支援 1v1、2v2、1v1v1、1v1v1v1；每人 3 條命、限時 3 分鐘，最後留在場上的隊伍獲勝，時間到比剩餘命數和血量。贏一場得 5 金幣，排行榜依勝場排名。右上角會統計總傷害與最高連擊。
   </div>
@@ -708,7 +712,7 @@ const PLATS=[{x:170,y:178,w:110},{x:480,y:150,w:140},{x:820,y:178,w:110}];
 const STATIC=[{x:-100,y:GROUND_Y,w:WORLD_W+200,h:200},{x:-60,y:-600,w:60,h:1200},{x:WORLD_W,y:-600,w:60,h:1200}];
 
 let FID=0;
-function baseBody(o){return Object.assign({id:++FID,vx:0,vy:0,face:1,onGround:false,jumps:2,stun:0,kbT:0,hurt:0,cast:0,castType:0,cd:[0,0,0,0,0],rootT:0,foamT:0,weakT:0,essay:null,silenceT:0,pinT:0,jailT:0,channel:null,dmgFrom:null,pp:null,swimD:null,smash:null,inWater:false,ppSwing:0,koT:0,punchT:0,atkCd:1,dash:null,atkT:0,atkDur:0,combo:0,comboWin:0,queued:false,hitSet:null,walkT:0,dmgMul:1,isClone:false,alive:true},o)}
+function baseBody(o){return Object.assign({id:++FID,vx:0,vy:0,face:1,onGround:false,jumps:2,stun:0,kbT:0,hurt:0,cast:0,castType:0,cd:[0,0,0,0,0],en:0,ultLock:0,rootT:0,foamT:0,weakT:0,essay:null,silenceT:0,pinT:0,jailT:0,channel:null,dmgFrom:null,pp:null,swimD:null,smash:null,inWater:false,ppSwing:0,koT:0,punchT:0,atkCd:1,dash:null,atkT:0,atkDur:0,combo:0,comboWin:0,queued:false,hitSet:null,walkT:0,dmgMul:1,isClone:false,alive:true},o)}
 function makeTeacher(ci,x,team){const c=CHARS[ci];return baseBody({kind:'teacher',char:c,name:c.name,x,y:GROUND_Y-34,w:14,h:34,hp:c.hp,maxHp:c.hp,team,pal:c.pal})}
 function makeDummy(x){return baseBody({kind:'dummy',name:'人機',x,y:GROUND_Y-40,w:18,h:40,hp:3000,maxHp:3000,team:2,homeX:x,sinceHit:9,koT:0,face:-1})}
 function newGame(){G={t:0,fighters:[],projs:[],terrains:[],parts:[],floats:[],fx:[],foams:[],swords:[],pillars:[],hands:[],court:null,exec:null,pool:null,waves:[],domain:null,freeze:0,shake:0,camX:0,combo:0,comboT:0,maxCombo:0,total:0,paused:false,banner:null};
@@ -737,10 +741,12 @@ function damage(src,tgt,dmg,o={}){
   if(o.nonum)sfx('foamHit');else sfx(o.big?'heavy':'hit');
   if(o.stun){sfx('stun');tgt.stun=Math.max(tgt.stun,o.stun);floatT(cx(tgt),tgt.y-12,'暈眩！','#ff8ad8',9,1)}
   if(o.sum)o.sum.v+=dmg;
+  {const atk=src.isClone&&src.owner?src.owner:src;const ultOn=(G.pool&&G.pool.owner===atk&&!G.pool.closing)||(G.domain&&G.domain.owner===atk);
+   if(dmg>0&&atk!==tgt){if(!ultOn&&!o.ult)enGain(atk,dmg*.3);enGain(tgt,dmg*.12)}}
   if(!o.nonum)floatT(cx(tgt)+(Math.random()*10-5),tgt.y-2,String(dmg),o.col||(tgt===G.player?'#ff7a7a':src.isClone?'#9ff0ff':'#ffffff'),o.big?12:10,.7);
   if(!o.nonum)burst(cx(tgt),tgt.y+tgt.h/2,o.big?10:5,['#fff','#ffd23f','#ff8a3d'],o.big?160:100,.35);
   G.shake=Math.max(G.shake,o.big?4:2);if(o.stop)G.freeze=Math.max(G.freeze,o.stop);
-  if(src.inWater&&src.char&&src.char.id==='guangshun'&&!o.splash&&!o.raw&&!o.nonum&&dmg>=6){waterSplash(cx(tgt),tgt.y+tgt.h,1);const sd=Math.max(3,Math.round(dmg*.3));setTimeout(()=>{if(G&&tgt.alive&&tgt.koT<=0)damage(src,tgt,sd,{splash:1,col:'#7fd3f7',up:140,kb:30})},0)}
+  if(src.inWater&&src.char&&src.char.id==='guangshun'&&!o.splash&&!o.raw&&!o.nonum&&dmg>=10&&G.t-(tgt.splashT||-9)>.8){tgt.splashT=G.t;waterSplash(cx(tgt),tgt.y+tgt.h,0);const sd=Math.max(2,Math.round(dmg*.08));setTimeout(()=>{if(G&&tgt.alive&&tgt.koT<=0)damage(src,tgt,sd,{splash:1,col:'#7fd3f7'})},0)}
   if(src.team===1){G.total+=dmg;G.combo=G.comboT>0?G.combo+1:1;G.comboT=1.3;G.maxCombo=Math.max(G.maxCombo,G.combo)}
   if(tgt.hp<=0){tgt.hp=0;if(tgt.kind==='dummy'){tgt.koT=1.4;sfx('ko');floatT(cx(tgt),tgt.y-24,'K.O.!','#ff4a4a',16,1.2,-20)}else if(!tgt.isClone){tgt.koT=1.8;tgt.essay=null;if(tgt.stocks!=null){tgt.stocks--;if(tgt.stocks<=0)tgt.out=true}sfx('ko');floatT(cx(tgt),tgt.y-24,'倒地！','#ff4a4a',14,1.2,-20)}}
 }
@@ -755,7 +761,13 @@ function startAttack(e){
 }
 function attackHitbox(e){const a=e.char.atk[e.combo];return{x:e.face>0?e.x+e.w-2:e.x-a.range+2,y:e.y+6,w:a.range,h:24}}
 
+const EN_MAX=100;
+function enGain(e,v){if(!e||e.isClone||e.kind!=='teacher'||!(v>0))return;if((e.ultLock||0)>0)return;const b=e.en||0;e.en=Math.min(EN_MAX,b+v);
+  if(b<EN_MAX&&e.en>=EN_MAX){floatT(cx(e),e.y-26,'大招集滿！','#ff9ad0',11,1.2,-22);if(e===G.player)sfx('bell')}}
 function useSkill(e,n){
+  if(n===4&&e.kind==='teacher'&&(e.en||0)<EN_MAX){if((e===G.player||e.netUid)&&(!e.enMsg||G.t-e.enMsg>.9)){e.enMsg=G.t;floatT(cx(e),e.y-14,'能量不足 '+Math.floor(e.en||0)+'%','#ff9ad0',9,.8,-25)}return false}
+  const ok=useSkill0(e,n);if(ok&&n===4&&e.kind==='teacher'){e.en=0;e.cd[4]=0;e.ultLock=1.2}return ok}
+function useSkill0(e,n){
   if(e.cd[n]>0||e.cast>0||e.stun>0||e.kbT>0||e.dash||e.channel)return false;
   if(e.silenceT>0){if(!e.silMsg||G.t-e.silMsg>.8){e.silMsg=G.t;floatT(cx(e),e.y-14,'技能被沒收！','#ff8a8a',9)}return false}
   if(e.char.id==='cangge')return canggeSkill(e,n);
@@ -898,7 +910,7 @@ function guangshunSkill(e,n){
   }
   return true;
 }
-const PP_RANGE=220;
+const PP_RANGE=220,PP_MAX=15;
 const PP_PATHS=['arc','lob','smash','bounce','curve','spin','dip'];
 function ppPath(bl,from,to){let p=PP_PATHS[Math.floor(Math.random()*PP_PATHS.length)];if(p===bl.path&&Math.random()<.7)p=PP_PATHS[Math.floor(Math.random()*PP_PATHS.length)];
   bl.path=p;bl.k=0;bl.bounced=0;bl.h=(p==='lob'?28:p==='arc'?12:p==='curve'?10:p==='spin'?8:p==='dip'?14:p==='bounce'?10:0)*(.7+Math.random()*.6);bl.sg=Math.random()<.5?1:-1;
@@ -945,7 +957,7 @@ function cloneIntent(c){
 
 // ================= 更新 =================
 function updateFighter(e,it,dt){
-  for(let i=1;i<5;i++)if(e.cd[i]>0)e.cd[i]=Math.max(0,e.cd[i]-dt);
+  for(let i=1;i<5;i++)if(e.cd[i]>0)e.cd[i]=Math.max(0,e.cd[i]-dt);if(e.ultLock>0)e.ultLock-=dt;
   e.hurt=Math.max(0,e.hurt-dt);e.kbT=Math.max(0,e.kbT-dt);e.cast=Math.max(0,e.cast-dt);e.comboWin=Math.max(0,e.comboWin-dt);
   if(e.stun>0)e.stun=Math.max(0,e.stun-dt);
   if(e.soup){const S=e.soup;S.t-=dt;S.tick-=dt;if(Math.random()<.15)part(cx(e)+(Math.random()-.5)*8,e.y-14,(Math.random()-.5)*10,-25,'#fff7e0',.6,1,-20);
@@ -999,7 +1011,7 @@ function updateFighter(e,it,dt){
         if(bl.path==='bounce'&&!bl.bounced&&k>=.5){bl.bounced=1;sfx('pong');burst(bl.x,bl.y+2,4,['#ffffff','#ffe0b0'],60,.2)}
         if(Q.hits>=4)part(bl.x,bl.y,(Math.random()-.5)*40,-30-Math.random()*40,Math.random()<.5?'#ff6a2a':'#ffd23f',.25,1,0);
         if(bl.k>=1){if(bl.dir>0){if(!bad&&!far){damage(e,tg,Math.min(22,8+Q.hits*2),{kb:15,up:10,col:Q.hits>=4?'#ff8a3a':'#ffe0b0'});Q.hits++;sfx('pong');ppFx(bl.x,bl.y,'乓',Q.hits)}bl.dir=-1;bl.spd*=1.15;ppPath(bl,b,a)}
-          else{if(far)endPP('太遠了，接不到！');else if(hold&&!bad&&Q.t<6){bl.dir=1;ppPath(bl,a,b);e.ppSwing=.12;sfx('pong');ppFx(bl.x,bl.y,'乒',Q.hits)}else endPP()}}}
+          else{if(far)endPP('太遠了，接不到！');else if(Q.hits>=PP_MAX)endPP(PP_MAX+' 連打結束！');else if(hold&&!bad&&Q.t<6){bl.dir=1;ppPath(bl,a,b);e.ppSwing=.12;sfx('pong');ppFx(bl.x,bl.y,'乒',Q.hits)}else endPP()}}}
       else if(bad)endPP()}
     if(e.smash){const M=e.smash;M.t+=dt;e.vx*=Math.max(0,1-dt*4);if(e.vy>0)e.vy*=.85;
       if(M.t>=.26){e.smash=null;const tg=M.tg&&M.tg.alive&&M.tg.koT<=0&&(cx(M.tg)-cx(e))*e.face>=-4?M.tg:frontEnemy(e,440);
@@ -1448,6 +1460,8 @@ function drawBG(g,set,ox){g.drawImage(set.far,0,0);g.drawImage(set.mid,-Math.rou
 function bar(g,x,y,w,h,k,col,back='#151a44'){g.fillStyle='#14121f';g.fillRect(x-1,y-1,w+2,h+2);g.fillStyle=back;g.fillRect(x,y,w,h);g.fillStyle=col;g.fillRect(x,y,Math.round(w*Math.max(0,Math.min(1,k))),h);g.fillStyle='rgba(255,255,255,.35)';g.fillRect(x,y,Math.round(w*Math.max(0,Math.min(1,k))),1)}
 function pxPanel(g,x,y,w,h,hc){g.fillStyle='#14121f';g.fillRect(x+1,y-1,w-2,h+2);g.fillRect(x-1,y+1,w+2,h-2);g.fillRect(x,y,w,h);g.fillStyle='#27306a';g.fillRect(x+1,y+1,w-2,h-2);g.fillStyle='#4a5cb0';g.fillRect(x+1,y+1,w-2,1);g.fillStyle=hc||'#3a50c2';g.fillRect(x+1,y+1,w-2,2);g.fillStyle='rgba(255,255,255,.35)';g.fillRect(x+1,y+1,w-2,1)}
 function hpCol(k){return k>.6?'#4fd35a':k>.3?'#f2d23a':k>.15?'#f28a2e':'#e8342e'}
+function enBar(g,x,y,w,h,v){const k=Math.max(0,Math.min(1,v/EN_MAX)),full=k>=1;g.fillStyle='#14121f';g.fillRect(x-1,y-1,w+2,h+2);g.fillStyle='#2a1838';g.fillRect(x,y,w,h);
+  g.fillStyle=full?(Math.floor(G.t*6)%2?'#ffffff':'#ff7ac0'):'#ff7ac0';g.fillRect(x,y,Math.round(w*k),h);if(h>=4){g.fillStyle='rgba(255,255,255,.4)';g.fillRect(x,y,Math.round(w*k),1)}}
 function hpBar(g,x,y,w,h,k){k=Math.max(0,Math.min(1,k));let col=hpCol(k);if(k<=.15&&k>0&&Math.floor(G.t*6)%2)col='#ff9a8a';
   bar(g,x,y,w,h,k,col);const pc=k>0&&k<.01?'<1%':Math.ceil(k*100)+'%';
   g.font='8px '+FONT;g.textAlign='right';g.textBaseline='middle';g.fillStyle='#000';g.fillText(pc,x+w-2,y+h/2+1);g.fillStyle='#fff';g.fillText(pc,x+w-3,y+h/2)}
@@ -1573,7 +1587,7 @@ function render(){
   // HUD
   if(G.online){drawOnlineHUD(g);return}
   const p=G.player,dm=G.dummy;
-  pxPanel(g,6,4,150,31,'#f7c23a');txt(g,p.name+'　'+p.char.sub,10,9,'#ffd23f',9);hpBar(g,10,19,140,10,p.hp/p.maxHp);
+  pxPanel(g,6,4,150,36,'#f7c23a');txt(g,p.name+'　'+p.char.sub,10,9,'#ffd23f',9);hpBar(g,10,19,140,10,p.hp/p.maxHp);enBar(g,10,32,140,4,p.en||0);
   pxPanel(g,W-156,4,150,43,'#f6a5b8');txt(g,dummyAtk?'人機（會攻擊）':'人機（訓練）',W-152,9,'#ffb0b0',9);hpBar(g,W-152,19,140,10,dm.hp/dm.maxHp);
   txt(g,'總傷害 '+G.total+'　最高連擊 '+G.maxCombo,W-152,32,'#cfd2f5',8);
   if(G.combo>1)txt(g,G.combo+' HIT!',12,44,'#ffd23f',14);
@@ -1590,7 +1604,7 @@ function drawOnlineHUD(g){const ps=G.fighters.filter(f=>f.netUid),n=ps.length,ox
     pxPanel(g,x,3,w,33,c);
     txt(g,(pl.uid===ME.uid?'▶':'')+pl.name,x+3,10,c,8);const sk=e?e.stocks:(st.get(pl.uid)||[0,0])[1];
     for(let k=0;k<STOCKS;k++){g.fillStyle=k<sk?c:'#3a3550';g.fillRect(x+w-6-k*6,11,4,4)}
-    if(e&&!e.out)hpBar(g,x+3,22,w-6,8,e.hp/e.maxHp);else txt(g,'出局',x+3,22,'#ff8a8a',8)});
+    if(e&&!e.out){hpBar(g,x+3,22,w-6,8,e.hp/e.maxHp);enBar(g,x+3,31,w-6,3,e.en||0)}else txt(g,'出局',x+3,22,'#ff8a8a',8)});
   const tm=Math.max(0,Math.ceil(G.online.time||0));txt(g,Math.floor(tm/60)+':'+String(tm%60).padStart(2,'0'),W/2,40,tm<=20?'#ff6a6a':'#ffffff',10,'center');
   const d=G.domain;if(G.pool){txt(g,'游泳池 '+Math.max(0,G.pool.t).toFixed(1)+'s',W/2,54,'#7fd3f7',9,'center')}if(d)txt(g,'地理實察 '+Math.max(0,d.t).toFixed(1)+'s',W/2,G.pool?66:54,'#ffcf73',9,'center');
   if(G.banner){const k=G.banner.t;g.globalAlpha=Math.min(1,k*2);g.fillStyle='#14121f';g.fillRect(0,H/2-36,W,34);g.fillStyle='#3a50c2';g.fillRect(0,H/2-34,W,30);g.fillStyle='#7593f5';g.fillRect(0,H/2-34,W,12);g.fillStyle='rgba(255,255,255,.4)';g.fillRect(0,H/2-34,W,2);txt(g,G.banner.text,W/2,H/2-30,'#ffd23f',20,'center');g.globalAlpha=1}
@@ -1622,7 +1636,8 @@ function drawCourt(g,C){const t=C.t,a=t<.3?t/.3:t>4.9?Math.max(0,(5.2-t)/.3):1;g
 const sBtns=[null,$('#s1'),$('#s2'),$('#s3'),$('#s4')];const s2t=$('#s2t');
 {const fitLbl=sp=>{const n=[...sp.textContent].length;sp.classList.toggle('l3',n===3);sp.classList.toggle('l4',n>=4)};
  document.querySelectorAll('#ctrl .b span').forEach(sp=>{fitLbl(sp);new MutationObserver(()=>fitLbl(sp)).observe(sp,{childList:true,characterData:true,subtree:true})})}
-const ctrlEl=document.getElementById('ctrl');function updButtons(){const p=G.player;if(!p||!p.char)return;const cv2=G.court?'hidden':'';if(ctrlEl.style.visibility!==cv2)ctrlEl.style.visibility=cv2;for(let i=1;i<5;i++){const b=sBtns[i],c=p.cd[i],k=c>0?Math.min(1,c/(i===2&&c<=1.5&&G.domain?1.5:p.char.cd[i])):0;b.style.setProperty('--p',k.toFixed(3));const n=b.querySelector('.cdn');const s=c>0?Math.ceil(c)+'':'';if(n.textContent!==s)n.textContent=s}
+const ctrlEl=document.getElementById('ctrl');function updButtons(){const p=G.player;if(!p||!p.char)return;const cv2=G.court?'hidden':'';if(ctrlEl.style.visibility!==cv2)ctrlEl.style.visibility=cv2;{const b4=sBtns[4],ek=Math.min(1,(p.en||0)/EN_MAX),full=ek>=1;b4.style.setProperty('--e',ek.toFixed(3));b4.style.setProperty('--p','0');if(b4.classList.contains('full')!==full)b4.classList.toggle('full',full);const n4=b4.querySelector('.cdn'),t4=full?'':Math.floor(ek*100)+'%';if(n4.dataset.t!==t4){n4.dataset.t=t4;n4.textContent=t4}}
+  for(let i=1;i<4;i++){const b=sBtns[i],c=p.cd[i],k=c>0?Math.min(1,c/(i===2&&c<=1.5&&G.domain?1.5:p.char.cd[i])):0;b.style.setProperty('--p',k.toFixed(3));const n=b.querySelector('.cdn');const s=c>0?Math.ceil(c)+'':'';if(n.textContent!==s)n.textContent=s}
   const sw=G.domain&&!G.domain.closing&&G.domain.owner===p?'換位':p.char.btn[1];if(s2t.textContent!==sw)s2t.textContent=sw;
   const s3l=p.char.id==='guangshun'&&G.pool&&!G.pool.closing?'衝刺':p.char.btn[2];const s3e=document.getElementById('s3t');if(s3e.textContent!==s3l)s3e.textContent=s3l}
 
