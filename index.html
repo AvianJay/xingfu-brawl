@@ -1713,7 +1713,13 @@ const NET_CFG={url:'https://fastixpasptbvyoexyzp.supabase.co',key:'eyJhbGciOiJIU
 const LOCAL=!NET_CFG.url||location.hash==='#local';
 const MODES={'1v1':{n:2,teams:[1,2],label:'1v1'},'2v2':{n:4,teams:[1,1,2,2],label:'2v2'},'1v1v1':{n:3,teams:[1,2,3],label:'1v1v1'},'1v1v1v1':{n:4,teams:[1,2,3,4],label:'1v1v1v1'}};
 const TEAMCOL={1:'#ffd23f',2:'#5fb8ff',3:'#ff6a6a',4:'#7aff9a'};
-const STOCKS=3,MATCH_TIME=180,SNAP_EVERY=5,IN_HEARTBEAT=150,IN_TIMEOUT=600;
+const STOCKS=3,MATCH_TIME=180,IN_HEARTBEAT=200,IN_TIMEOUT=700;
+function snapEvery(){return NET.snapEvery||4}
+// 每位玩家自己的輸入頻道：輸入只送給房主，不再廣播給所有人
+function inChOpen(players){inChClose();const code=NET.code;if(!code)return;NET.inStart=performance.now();
+  if(NET.role==='host'){for(const p of players)if(p.uid!==ME.uid)NET.inChs.push(joinChannel('xfb-in-'+code+'-'+p.uid,'h'+ME.uid,{onMsg:(e,d)=>{if(e==='in')roomMsg('in',d)}}))}
+  else NET.inCh=joinChannel('xfb-in-'+code+'-'+ME.uid,'c'+ME.uid,{onReady:()=>{NET.inReady=true}})}
+function inChClose(){for(const c of NET.inChs||[])try{c.leave()}catch(_){}NET.inChs=[];if(NET.inCh)try{NET.inCh.leave()}catch(_){}NET.inCh=null;NET.inReady=false}
 let SB=null,ME=null;
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function loadScript(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('無法載入連線元件'));document.head.appendChild(s)})}
@@ -1766,7 +1772,7 @@ const AUTH={
 function joinChannel(name,key,h){
   if(LOCAL){const bc=new BroadcastChannel('xfb:'+name),mem=new Map();let mine=null,alive=true;
     const emit=()=>h.onPresence&&h.onPresence([...mem.values()].map(m=>m.meta).concat(mine?[mine]:[]));
-    bc.onmessage=ev=>{if(window.__loss&&ev.data.t==='m'&&Math.random()<window.__loss)return;const L=window.__lag||0;if(L)setTimeout(()=>hm(ev),L);else hm(ev)};
+    bc.onmessage=ev=>{if(window.__loss&&ev.data.t==='m'&&Math.random()<window.__loss)return;const L=(window.__lag||0)+(window.__jit?Math.random()*window.__jit:0);if(L)setTimeout(()=>hm(ev),L);else hm(ev)};
     const hm=ev=>{const m=ev.data;if(!alive)return;if(m.t==='m')h.onMsg&&h.onMsg(m.e,m.d);else if(m.t==='p'){const had=mem.has(m.k);mem.set(m.k,{meta:m.meta,at:Date.now()});if(!had||JSON.stringify(m.meta)!==m.js)emit();if(m.ask&&mine)bc.postMessage({t:'p',k:key,meta:mine})}else if(m.t==='bye'){mem.delete(m.k);emit()}};
     const hb=setInterval(()=>{if(mine)bc.postMessage({t:'p',k:key,meta:mine});let ch=false;for(const[k,v]of mem)if(Date.now()-v.at>3500){mem.delete(k);ch=true}if(ch)emit()},1000);
     setTimeout(()=>h.onReady&&h.onReady(),30);
@@ -1824,7 +1830,7 @@ function joinRoom(code,host,auto,mode,uids){code=(code||'').toUpperCase().trim()
         if(NET.hostSeen||NET.members.some(m=>m.host)){NET.hostSeen=NET.hostSeen||Date.now();$('#rmMsg').textContent='';if(tries>12)clearInterval(NET.helloTimer)}
         else{NET.room.send('hello',{u:ME.uid});if(++tries>=12){clearInterval(NET.helloTimer);leaveRoom();onMsg('找不到這個房間（可能已關閉）')}}},1000);
       setTimeout(()=>NET.room&&NET.room.send('hello',{u:ME.uid}),400)}}}
-function leaveRoom(silent){clearTimeout(NET.autoTimer);clearInterval(NET.helloTimer);if(NET.room){if(NET.host)NET.room.send('close',{});NET.room.leave();NET.room=null}NET.members=[];NET.code=null;NET.host=false;NET.started=false;
+function leaveRoom(silent){clearTimeout(NET.autoTimer);inChClose();clearInterval(NET.helloTimer);if(NET.room){if(NET.host)NET.room.send('close',{});NET.room.leave();NET.room=null}NET.members=[];NET.code=null;NET.host=false;NET.started=false;
   if(NET.lobby)NET.lobby.track(lobbyMeta({st:'idle'}));if(!silent){show('online');renderOnline()}}
 function hostMeta(){return NET.members.find(m=>m.host)}
 function roomPresence(list){NET.members=list.slice().sort((a,b)=>a.t-b.t||(a.uid<b.uid?-1:1));const H=hostMeta();
@@ -1860,7 +1866,7 @@ function hostStart(){const n=MODES[NET.mode].n;if(!NET.host||NET.members.length!
 
 // ---------- 對戰 ----------
 const SPAWNS={2:[200,900],3:[180,550,920],4:[150,420,680,950]};
-function beginOnline(players,mode,role){clearTimeout(NET.autoTimer);NET.started=true;NET.role=role;NET.queueMode=null;NET.inputs={};NET.pend={};NET.ack={};NET.lastP={};NET.pressQ=[];NET.pressId=0;NET.pressAck=0;NET.pressSent=0;NET.vo={x:0,y:0};NET.wasPred=false;NET.inAt={};NET.q=0;NET.sentAt={};NET.rtt=0;NET.pred=null;NET.hist=[];NET.myWalk=0;NET.fmap=new Map();NET.sndq=[];NET.seq=0;NET.tick=0;NET.snapAt=0;NET.players=players;
+function beginOnline(players,mode,role){clearTimeout(NET.autoTimer);NET.started=true;NET.role=role;NET.queueMode=null;NET.inputs={};NET.pend={};NET.ack={};NET.lastP={};NET.pressQ=[];NET.pressId=0;NET.pressAck=0;NET.pressSent=0;NET.vo={x:0,y:0};NET.wasPred=false;NET.inAt={};NET.q=0;NET.sentAt={};NET.rtt=0;NET.pred=null;NET.hist=[];NET.myWalk=0;NET.fmap=new Map();NET.sndq=[];NET.seq=0;NET.tick=0;NET.snapAt=0;NET.players=players;NET.snapEvery=players.length<=2?3:4;NET.sbuf=[];NET.off=null;NET.atkPred=0;inChOpen(players);
   if(NET.lobby)NET.lobby.track(lobbyMeta({st:'play'}));
   newGame();G.fighters=[];G.dummy=null;G.player=null;G.online={mode,time:MATCH_TIME,over:false,players};
   const xs=SPAWNS[players.length]||SPAWNS[4];
@@ -1872,12 +1878,14 @@ function beginOnline(players,mode,role){clearTimeout(NET.autoTimer);NET.started=
 function netIntent(e){let I=NET.inputs[e.netUid]||{};const P=NET.pend[e.netUid]||{};NET.pend[e.netUid]={};
   if(!NET.inAt[e.netUid]||performance.now()-NET.inAt[e.netUid]>IN_TIMEOUT)I={};
   return{mx:I.mx||0,jump:!!P.jump,atk:!!P.atk||!!I.a,s:[0,!!P.s1,!!P.s2,!!P.s3,!!P.s4],h2:!!I.h2,h3:!!I.h3}}
-function clientInput(){const now=performance.now();for(const k in latch)if(latch[k]){NET.pressQ.push([++NET.pressId,k]);latch[k]=0}
+function atkPredict(now){const me=G.player;if(!me||!me.char||me.alive===false||me.atkT>0||me.cast>0||me.stun>0||me.kbT>0||me.koT>0||me.pp||me.dash)return;
+  const combo=(me.comboWin>0&&me.combo<3)?me.combo+1:1,a=me.char.atk&&me.char.atk[combo];if(!a)return;me.combo=combo;me.atkT=me.atkDur=a.dur;NET.atkLoc={dur:a.dur,combo,at:now};NET.atkPred=now}
+function clientInput(){const now=performance.now();for(const k in latch)if(latch[k]){NET.pressQ.push([++NET.pressId,k]);if(k==='atk')atkPredict(now);latch[k]=0}
   NET.pressQ=NET.pressQ.filter(x=>x[0]>NET.pressAck);
   const d={u:ME.uid,mx:(kb.right||touch.right?1:0)-(kb.left||touch.left?1:0),a:!!(kb.atk||touch.atk),h2:!!(kb.s2||touch.s2),h3:!!(kb.s3||touch.s3),p:NET.pressQ.slice(-12)};
   const sig=d.mx+'|'+d.a+'|'+d.h2+'|'+d.h3,hasP=NET.pressId>NET.pressSent;
   if((hasP||sig!==NET.lastIn)&&now-NET.lastSend>16||now-NET.lastSend>IN_HEARTBEAT){d.q=++NET.q;NET.sentAt[d.q]=now;if(NET.q%40===0)for(const k in NET.sentAt)if(now-NET.sentAt[k]>3000)delete NET.sentAt[k];
-    NET.room&&NET.room.send('in',d);NET.lastSend=now;NET.lastIn=sig;NET.pressSent=NET.pressId}
+    {const useIn=NET.inCh&&NET.inReady&&now-(NET.inStart||0)>2000;(useIn?NET.inCh:NET.room)&&(useIn?NET.inCh:NET.room).send('in',d)}NET.lastSend=now;NET.lastIn=sig;NET.pressSent=NET.pressId}
   return d}
 // ---------- 自己角色的即時預測（不用等房主回傳就能移動） ----------
 function predictable(e){return!(e.stun>0||e.kbT>0||e.koT>0||e.dash||e.swimD||e.pp||e.channel||e.smash||e.foamT>0||e.rootT>0||e.jailT>0||e.pinT>0||(e.atkT>0&&e.combo===3)||(e.cast>0&&e.castType===4)||G.court||e.alive===false)}
@@ -1891,15 +1899,16 @@ function predictStep(P,e,mx,jp,dt){let sp=120;if(e.atkT>0)sp=35;if(e.cast>0)sp=4
   if(P.vy>=0)for(const pl of PLATS)if(pb<=pl.y+.5&&b.y+b.h>=pl.y&&b.x+b.w>pl.x&&b.x<pl.x+pl.w){b.y=pl.y-b.h;P.vy=0;P.onGround=true}
   P.x=Math.max(0,Math.min(WORLD_W-e.w,b.x));P.y=b.y}
 let PID=0;
-const SER_SKIP=new Set(['char','pal','hitSet','hit','hitCd','dmgFrom','ai','_sw','_fw','silMsg','_px','_py','_tx','_ty']);
+const SER_SKIP=new Set(['_s','_bx','_by','enMsg','char','pal','hitSet','hit','hitCd','dmgFrom','ai','_sw','_fw','silMsg','_px','_py','_tx','_ty']);
 function ser(v,top){if(v==null)return v;const t=typeof v;if(t==='number')return Math.round(v*100)/100;if(t!=='object')return t==='function'?undefined:v;
   if(v instanceof Set||v instanceof Map)return undefined;if(Array.isArray(v))return v.map(x=>ser(x));
   if(!top&&v.kind&&v.team!=null&&v.id)return{$f:v.id};
   const o={};for(const k in v){if(SER_SKIP.has(k))continue;const s=ser(v[k]);if(s!==undefined)o[k]=s}return o}
+function newOnly(arr,cap){const o=[];for(const x of arr)if(!x._s){x._s=1;o.push(x)}return o.length>cap?o.slice(-cap):o}
 function snapshot(){for(const p of G.projs)if(!p._id)p._id=++PID;
-  return{s:++NET.seq,t:Math.round(G.t*100)/100,f:G.fighters.filter(e=>e.alive!==false||e.netUid).map(e=>{const o=ser(e,true);o.cid=e.char.id;return o}),pj:ser(G.projs),tr:ser(G.terrains),fo:ser(G.foams),sw:ser(G.swords),pi:ser(G.pillars),ha:ser(G.hands),wv:ser(G.waves),fx:ser(G.fx),fl:ser(G.floats),
+  return{s:++NET.seq,t:Math.round(G.t*100)/100,f:G.fighters.filter(e=>e.alive!==false||e.netUid).map(e=>{const o=ser(e,true);o.cid=e.char.id;return o}),pj:ser(G.projs),tr:ser(G.terrains),fo:ser(G.foams),sw:ser(G.swords),pi:ser(G.pillars),ha:ser(G.hands),wv:ser(G.waves),fx:ser(G.fx),fl:ser(newOnly(G.floats,30)),
     bn:ser(G.banner),dm:ser(G.domain),po:ser(G.pool),co:ser(G.court),ex:ser(G.exec),sk:Math.round(G.shake*10)/10,
-    pa:G.parts.slice(-50).map(p=>p.ring?[p.x|0,p.y|0,0,0,'R',+p.life.toFixed(2),p.max]:[p.x|0,p.y|0,p.vx|0,p.vy|0,p.col,+p.life.toFixed(2),p.max,p.size,p.grav|0]),
+    pa:newOnly(G.parts,45).map(p=>p.ring?[p.x|0,p.y|0,0,0,'R',+p.life.toFixed(2),p.max]:[p.x|0,p.y|0,p.vx|0,p.vy|0,p.col,+p.life.toFixed(2),p.max,p.size,p.grav|0]),
     ack:NET.ack,pack:NET.lastP,snd:NET.sndq.splice(0),on:{time:Math.round(G.online.time*10)/10,over:G.online.over,st:G.fighters.filter(e=>e.netUid).map(e=>[e.netUid,e.stocks,e.out?1:0])}}}
 function resolveRefs(v){if(v==null||typeof v!=='object')return v;if(Array.isArray(v)){for(let i=0;i<v.length;i++)v[i]=resolveRefs(v[i]);return v}
   if(v.$f!=null)return NET.fmap.get(v.$f)||null;for(const k in v)v[k]=resolveRefs(v[k]);return v}
@@ -1908,12 +1917,16 @@ function applySnap(S){if(!G||!G.online)return;const now=performance.now(),list=[
     Object.assign(e,fo);e._px=px;e._py=py;e._tx=nx;e._ty=ny;e.x=px;e.y=py;e.char=CHARS.find(c=>c.id===fo.cid)||CHARS[0];e.pal=fo.isClone?(e.char._inv||(e.char._inv=invertPal(e.char.pal))):e.char.pal;list.push(e)}
   for(const id of[...NET.fmap.keys()])if(!S.f.some(f=>f.id===id))NET.fmap.delete(id);
   for(const e of list)resolveRefs(e);
+  {const me=list.find(e=>e.netUid===ME.uid);if(me&&NET.atkLoc&&now-NET.atkPred<(NET.rtt||150)+180&&!(me.atkT>0)){const rem=NET.atkLoc.dur-(now-NET.atkLoc.at)/1000;if(rem>0){me.atkT=rem;me.atkDur=NET.atkLoc.dur;me.combo=NET.atkLoc.combo}}}
   G.fighters=list;G.player=list.find(e=>e.netUid===ME.uid)||G.player;
   const old=new Map(G.projs.map(p=>[p._id,p]));
   G.projs=resolveRefs(S.pj||[]).map(p=>{const o=old.get(p._id);p._px=o?o.x:p.x;p._py=o?o.y:p.y;p._tx=p.x;p._ty=p.y;p.x=p._px;p.y=p._py;return p});
-  G.terrains=resolveRefs(S.tr||[]);G.foams=resolveRefs(S.fo||[]);G.swords=resolveRefs(S.sw||[]);G.pillars=resolveRefs(S.pi||[]);G.hands=resolveRefs(S.ha||[]);G.waves=resolveRefs(S.wv||[]);G.fx=resolveRefs(S.fx||[]);G.floats=S.fl||[];
+  G.terrains=resolveRefs(S.tr||[]);G.foams=resolveRefs(S.fo||[]);G.swords=resolveRefs(S.sw||[]);G.pillars=resolveRefs(S.pi||[]);G.hands=resolveRefs(S.ha||[]);G.waves=resolveRefs(S.wv||[]);G.fx=resolveRefs(S.fx||[]);for(const f of S.fl||[])G.floats.push(f);if(G.floats.length>60)G.floats.splice(0,G.floats.length-60);
   G.banner=S.bn;G.domain=resolveRefs(S.dm);G.pool=resolveRefs(S.po);G.court=resolveRefs(S.co);G.exec=resolveRefs(S.ex);G.shake=S.sk||0;
-  G.parts=(S.pa||[]).map(a=>a[4]==='R'?{ring:1,x:a[0],y:a[1],life:a[5],max:a[6]}:{x:a[0],y:a[1],vx:a[2],vy:a[3],col:a[4],life:a[5],max:a[6],size:a[7],grav:a[8]});
+  for(const a of S.pa||[])G.parts.push(a[4]==='R'?{ring:1,x:a[0],y:a[1],life:a[5],max:a[6]}:{x:a[0],y:a[1],vx:a[2],vy:a[3],col:a[4],life:a[5],max:a[6],size:a[7],grav:a[8]});if(G.parts.length>400)G.parts.splice(0,G.parts.length-400);
+  {const smp=S.t-now/1000;if(NET.off==null||Math.abs(smp-NET.off)>.35)NET.off=smp;else NET.off+=(smp-NET.off)*(smp>NET.off?.25:.03);
+   const fm=new Map(),pm=new Map();for(const fo of S.f)fm.set(fo.id,[fo.x,fo.y,fo.vx||0,fo.vy||0]);for(const pj of G.projs)pm.set(pj._id,[pj._tx,pj._ty,pj.vx||0,pj.vy||0]);
+   NET.sbuf.push({t:S.t,f:fm,p:pm});if(NET.sbuf.length>10)NET.sbuf.shift()}
   if(S.pack&&S.pack[ME.uid])NET.pressAck=Math.max(NET.pressAck,S.pack[ME.uid]);
   {const me=G.player,q=S.ack&&S.ack[ME.uid];if(q&&NET.sentAt[q]){const r=now-NET.sentAt[q];NET.rtt=NET.rtt?NET.rtt*.8+r*.2:r}
     if(me&&NET.pred&&predictable(me)){const fo=S.f.find(f=>f.id===me.id);if(fo){const T=now-(NET.rtt||120);let h=NET.hist[0];for(const x of NET.hist)if(Math.abs(x.t-T)<Math.abs(h.t-T))h=x;
@@ -1922,7 +1935,7 @@ function applySnap(S){if(!G||!G.online)return;const now=performance.now(),list=[
         NET.pred.x+=dx;NET.pred.y+=dy;NET.vo.x-=dx;NET.vo.y-=dy;for(const x of NET.hist){x.x+=dx;x.y+=dy}
         if(fo.onGround&&NET.pred.onGround)NET.pred.jumps=2}}
       me.x=me._px=me._tx=NET.pred.x+NET.vo.x;me.y=me._py=me._ty=NET.pred.y+NET.vo.y;me.vx=NET.pred.vx;me.onGround=NET.pred.onGround;me.walkT=NET.myWalk;if(NET.myFace)me.face=NET.myFace}}
-  G.t=S.t;NET.snapAt=now;for(const n of S.snd||[])sfx(n);
+  if(!NET.tInit){G.t=S.t;NET.tInit=1}NET.snapAt=now;for(const n of S.snd||[])sfx(n);
   G.online.time=S.on.time;G.online.st=S.on.st;}
 function clientFrame(dt){const jp=!!latch.jump,d=clientInput(),now=performance.now(),me=G.player;
   if(me&&me.alive!==false&&predictable(me)){
@@ -1932,9 +1945,16 @@ function clientFrame(dt){const jp=!!latch.jump,d=clientInput(),now=performance.n
     NET.hist.push({t:now,x:NET.pred.x,y:NET.pred.y});while(NET.hist.length&&now-NET.hist[0].t>1500)NET.hist.shift();
   }else{if(NET.pred&&me){NET.stopAt={x:me.x,y:me.y}}NET.pred=null;NET.hist=[];NET.myFace=0}
   {const k=Math.max(0,1-dt*7);NET.vo.x*=k;NET.vo.y*=k;if(Math.abs(NET.vo.x)>220||Math.abs(NET.vo.y)>220)NET.vo={x:0,y:0}}
-  const a=Math.min(1,(performance.now()-NET.snapAt)/(1000*SNAP_EVERY/60));G.t+=dt;
-  for(const e of G.fighters){if(e===me&&NET.pred){e._bx=e._by=null;e.x=NET.pred.x+NET.vo.x;e.y=NET.pred.y+NET.vo.y;e.vx=NET.pred.vx;e.onGround=NET.pred.onGround;e.walkT=NET.myWalk;if(NET.myFace)e.face=NET.myFace;continue}if(e._tx!=null){e.x=e._px+(e._tx-e._px)*a;e.y=e._py+(e._ty-e._py)*a;if(e===me){e._bx=e.x;e._by=e.y;if(NET.stopAt){NET.vo={x:NET.stopAt.x-e.x,y:NET.stopAt.y-e.y};NET.stopAt=null}e.x+=NET.vo.x;e.y+=NET.vo.y}}}
-  for(const p of G.projs)if(p._tx!=null){p.x=p._px+(p._tx-p._px)*a;p.y=p._py+(p._ty-p._py)*a}
+  const iv=snapEvery()/60,rT=now/1000+(NET.off||0)-iv*1.7;{const est=now/1000+(NET.off||0);G.t+=dt;if(Math.abs(G.t-est)>.3)G.t=est;else G.t+=(est-G.t)*.08}
+  const interp=(kind,id,fb)=>{const B=NET.sbuf;if(!B.length)return fb;let A=null,Z=null;for(const s of B){const v=s[kind].get(id);if(!v)continue;if(s.t<=rT)A=[s.t,v];else if(!Z){Z=[s.t,v];break}}
+    if(A&&Z){const k=(rT-A[0])/Math.max(.001,Z[0]-A[0]);return[A[1][0]+(Z[1][0]-A[1][0])*k,A[1][1]+(Z[1][1]-A[1][1])*k]}
+    if(A){const ex=Math.min(.1,rT-A[0]);return[A[1][0]+A[1][2]*ex,A[1][1]+(A[1][3]>0&&A[1][3]<20?0:A[1][3]*ex*.5)]}
+    if(Z){const ex=Math.min(.1,Z[0]-rT);return[Z[1][0]-Z[1][2]*ex,Z[1][1]-Z[1][3]*ex]}return fb};
+  // 遠端角色的動畫計時器在兩次快照之間自己往前走，動作才不會一格一格
+  for(const e of G.fighters){if(e===me&&NET.pred)continue;for(const k of ['atkT','cast','hurt','kbT','stun','ppSwing','punchT'])if(e[k]>0)e[k]=Math.max(0,e[k]-dt);if(e.onGround&&Math.abs(e.vx||0)>15)e.walkT=(e.walkT||0)+dt}
+  if(me&&NET.pred&&me.atkT>0)me.atkT=Math.max(0,me.atkT-dt);
+  for(const e of G.fighters){if(e===me&&NET.pred){e._bx=e._by=null;e.x=NET.pred.x+NET.vo.x;e.y=NET.pred.y+NET.vo.y;e.vx=NET.pred.vx;e.onGround=NET.pred.onGround;e.walkT=NET.myWalk;if(NET.myFace)e.face=NET.myFace;continue}if(e._tx!=null){const q=interp('f',e.id,[e._tx,e._ty]);e.x=q[0];e.y=q[1];if(e===me){e._bx=e.x;e._by=e.y;if(NET.stopAt){NET.vo={x:NET.stopAt.x-e.x,y:NET.stopAt.y-e.y};NET.stopAt=null}e.x+=NET.vo.x;e.y+=NET.vo.y}}}
+  for(const p of G.projs)if(p._tx!=null){const q=interp('p',p._id,[p._tx,p._ty]);p.x=q[0];p.y=q[1]}
   for(const p of G.parts){p.life-=dt;if(!p.ring){p.vy+=p.grav*dt;p.x+=p.vx*dt;p.y+=p.vy*dt}}G.parts=G.parts.filter(p=>p.life>0);
   for(const f of G.floats){f.life-=dt;f.y+=f.vy*dt;f.vy*=.96}G.floats=G.floats.filter(f=>f.life>0);
   if(G.banner){G.banner.t-=dt;if(G.banner.t<=0)G.banner=null}G.shake=Math.max(0,G.shake-dt*20);
@@ -1946,7 +1966,7 @@ function hostAfterUpdate(){if(!G||!G.online)return;NET.tick++;
       else if(teams.size>1){const sc={};for(const f of live)sc[f.team]=(sc[f.team]||0)+f.stocks*10000+Math.max(0,f.hp);let best=-1;for(const t in sc){if(sc[t]>best){best=sc[t];win=+t}else if(sc[t]===best)win=null}}
       G.online.over=true;G.online.win=win;G.banner={text:win==null?'平手！':'勝負已分！',t:2};sfx('verdict');
       setTimeout(()=>{if(NET.room)NET.room.send('end',{win});showResult(win)},1600)}}
-  if(NET.tick%SNAP_EVERY===0&&NET.room)NET.room.send('snap',snapshot())}
+  if(NET.tick%snapEvery()===0&&NET.room)NET.room.send('snap',snapshot())}
 async function showResult(win){if(!G||!G.online||G.online.done)return;G.online.done=true;const me=NET.players.find(p=>p.uid===ME.uid),won=win!=null&&me&&me.team===win;
   state='menu';$('#ctrl').classList.remove('show');playMusic('menu');
   $('#rsTitle').textContent=win==null?'平手':won?'勝利！':'落敗';$('#rsTitle').style.color=won?'#ffd23f':'#cfd2f5';$('#rsInfo').textContent='結算中…';show('result');
