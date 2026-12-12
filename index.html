@@ -99,6 +99,27 @@ table.lb{width:100%;border-collapse:collapse;font-size:13px}table.lb th,table.lb
 #menu .logo,#tap .logo{margin-bottom:14px}#menu .sub,#tap .sub{margin-top:6px;position:relative;z-index:1}
 #tap{cursor:pointer}#tap .logo{font-size:clamp(48px,16vh,110px)}
 .tapgo{margin-top:26px;font-size:22px;color:#fff;letter-spacing:3px;padding:8px 22px;background:var(--bl2);box-shadow:inset 0 3px 0 rgba(255,255,255,.35),inset 0 -4px 0 #26338a,0 -4px 0 var(--ink),0 4px 0 var(--ink),-4px 0 0 var(--ink),4px 0 0 var(--ink);text-shadow:0 2px 0 var(--ink);animation:pxBlink 1.1s steps(2) infinite,pxBob 1.6s steps(3) infinite}
+.olc{position:fixed;top:max(8px,env(safe-area-inset-top));left:max(10px,env(safe-area-inset-left));display:flex;align-items:center;gap:7px;padding:5px 10px;font-size:13px;color:#fff;background:var(--nv);text-shadow:0 2px 0 var(--ink);box-shadow:inset 0 0 0 2px var(--rim),0 -3px 0 var(--ink),0 3px 0 var(--ink),-3px 0 0 var(--ink),3px 0 0 var(--ink);z-index:5}
+.olc.in{position:static;margin:2px 0 4px}
+.olc i{width:10px;height:10px;background:#3cdc6a;box-shadow:0 0 0 2px var(--ink);animation:pxBlink 1.4s steps(2) infinite}
+.olc.off i{background:#888;animation:none}
+#admin .panel{width:min(96vw,900px);max-height:calc(100vh - 220px);min-height:90px;padding:6px 8px}
+@media (max-height:520px){#admin h2{display:none}.adst{gap:6px;margin:2px 0}.adst div{padding:2px 8px;font-size:10px}.adst b{font-size:14px;display:inline;margin-left:4px}#admin .panel{max-height:calc(100vh - 140px)}#admin .row{margin-top:4px}}
+.adst{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:4px 0}
+.adst div{background:var(--nv);color:#fff;padding:5px 12px;text-align:center;font-size:12px;box-shadow:inset 0 0 0 2px var(--rim),0 -3px 0 var(--ink),0 3px 0 var(--ink),-3px 0 0 var(--ink),3px 0 0 var(--ink)}
+.adst b{display:block;font-size:20px;color:var(--y);text-shadow:0 2px 0 var(--ink)}
+.adbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;width:min(96vw,900px);color:var(--ink);font-weight:900;margin:4px 0}
+.adbar input{width:150px;padding:5px 8px;font-size:13px}.adgive input{width:64px}
+table.ad{width:100%;border-collapse:collapse;font-size:12px;color:#fff}
+table.ad th{color:var(--y);text-align:left;padding:4px;position:sticky;top:0;background:var(--nv)}
+table.ad td{padding:3px 4px;border-bottom:3px solid var(--nv2);white-space:nowrap}
+table.ad input{width:62px;padding:3px 5px;font-size:12px;margin:0}table.ad input.nm{width:96px}
+table.ad tr.chg td{background:rgba(247,194,58,.15)}
+table.ad .dot{display:inline-block;width:8px;height:8px;margin-right:4px;background:#3cdc6a;box-shadow:0 0 0 1px var(--ink)}
+table.ad .tm{color:#aeb8ee;font-size:11px}
+table.ad .chip{padding:3px 8px;margin:0 2px;font-size:12px}
+table.ad .chip.del{background:#c8343a;box-shadow:inset 0 -3px 0 #861c21,0 -3px 0 var(--ink),0 3px 0 var(--ink),-3px 0 0 var(--ink),3px 0 0 var(--ink)}
+#bAdGive.sure,table.ad .chip.del.sure{background:#fff;color:#c8343a;text-shadow:none}
 #toast{position:fixed;left:50%;bottom:18px;translate:-50% 0;z-index:80;display:none;max-width:90vw;padding:8px 14px;color:#fff;font-size:14px;text-align:center;background:var(--nv);box-shadow:inset 0 0 0 3px var(--rim),0 -4px 0 var(--ink),0 4px 0 var(--ink),-4px 0 0 var(--ink),4px 0 0 var(--ink)}#toast.show{display:block;animation:pxPop .3s steps(3) both}
 .tapen{font-family:'Press Start 2P',var(--pf)!important;font-size:10px;color:var(--ink);letter-spacing:3px;margin-top:6px}
 @media (max-height:520px){#menu .logo{margin-bottom:10px}#menu .sub{margin-top:4px}}
@@ -258,6 +279,7 @@ table.lb th{color:var(--y)}table.lb th,table.lb td{border-bottom:3px solid var(-
   <button class="mb tog" id="bFs2">全螢幕</button>
   </div></div>
   <div id="acct"></div>
+  <div class="olc" id="olcMenu"><i></i><span>在線 — 人</span></div>
 </div>
 
 <div class="scr" id="login">
@@ -271,7 +293,7 @@ table.lb th{color:var(--y)}table.lb th,table.lb td{border-bottom:3px solid var(-
 </div>
 
 <div class="scr" id="online">
-  <h2>連線對戰</h2><div class="sub2" id="onWho"></div>
+  <h2>連線對戰</h2><div class="sub2" id="onWho"></div><div class="olc in" id="olcLobby"><i></i><span>在線 — 人</span></div>
   <div class="cols">
     <div class="panel"><b>隨機配對</b><div class="mrow" id="qModes"></div><b>友誼賽・建立房間</b><div class="mrow" id="cModes"></div><label class="chk"><input type="checkbox" id="pubRoom"> 公開房間（同意後才會出現在房間列表）</label></div>
     <div class="panel"><b>友誼賽・加入房間</b><div class="jrow"><input id="joinCode" placeholder="房間代碼" maxlength="5" autocapitalize="characters"><button class="mb sm" id="bJoin">加入</button></div><div class="rooms scrollable" id="roomList"></div></div>
@@ -291,6 +313,16 @@ table.lb th{color:var(--y)}table.lb th,table.lb td{border-bottom:3px solid var(-
 </div>
 
 <div class="scr" id="result"><div class="logo" id="rsTitle">勝利！</div><div class="sub2" id="rsInfo"></div><div class="row"><button class="mb" id="bRsLobby">回連線大廳</button><button class="mb c-cy" id="bRsMenu">主選單</button></div></div>
+
+<div class="scr" id="admin">
+  <h2>管理員</h2>
+  <div class="adst" id="adStats"></div>
+  <div class="adbar"><input id="adSearch" placeholder="搜尋玩家名稱"><button class="chip" id="bAdRefresh">重新整理</button>
+    <span class="adgive">全部人金幣 <input id="adGive" type="number" value="10" step="1"><button class="chip" id="bAdGive">發送</button></span></div>
+  <div class="panel scrollable" id="adList"></div>
+  <div class="row"><button class="mb c-cy sm" id="bAdBack">返回</button></div>
+  <div class="msg" id="adMsg"></div>
+</div>
 
 <div class="scr" id="board"><h2>排行榜</h2><div class="panel scrollable" id="bdList"></div><button class="mb ghost sm" id="bBdBack">返回</button></div>
 
@@ -1677,13 +1709,16 @@ function lsGet(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d
 function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}}
 
 // ---------- 帳號 ----------
+const LOCAL_ADMIN=n=>/^jayvan$/i.test(n);
 const AUTH={
   async restore(){
-    if(LOCAL){const s=lsGet('xfb_local_session',null);if(s){const u=lsGet('xfb_local_users',{})[s];if(u)ME={uid:u.uid,name:s,coins:u.coins,wins:u.wins,games:u.games}}return ME}
+    if(LOCAL){const s=lsGet('xfb_local_session',null);if(s){const u=lsGet('xfb_local_users',{})[s];if(u)ME={uid:u.uid,name:s,coins:u.coins,wins:u.wins,games:u.games,admin:LOCAL_ADMIN(s)}}return ME}
     try{const sb=await sbInit();const{data}=await sb.auth.getSession();if(data&&data.session)await AUTH.loadProfile(data.session.user)}catch(_){}return ME},
   async loadProfile(user){const sb=await sbInit();let{data:p}=await sb.from('xfb_profiles').select('*').eq('id',user.id).maybeSingle();
     if(!p){const name=(user.user_metadata&&user.user_metadata.username)||'玩家';const r=await sb.from('xfb_profiles').insert({id:user.id,username:name}).select().single();if(r.error)throw new Error(r.error.message.includes('duplicate')?'這個名稱已被使用':r.error.message);p=r.data}
-    ME={uid:user.id,name:p.username,coins:p.coins,wins:p.wins,games:p.games};return ME},
+    ME={uid:user.id,name:p.username,coins:p.coins,wins:p.wins,games:p.games,admin:false};
+    try{const{data:ad}=await sb.rpc('xfb_is_admin');ME.admin=ad===true}catch(_){}
+    return ME},
   check(name,pw){name=(name||'').trim();if(name.length<2||name.length>12)throw new Error('帳號名稱要 2～12 個字');if(/[\s<>]/.test(name))throw new Error('名稱不能有空白或 < >');if((pw||'').length<6)throw new Error('密碼至少 6 碼');return name},
   async signUp(name,pw){name=AUTH.check(name,pw);
     if(LOCAL){const us=lsGet('xfb_local_users',{});if(us[name])throw new Error('這個名稱已被使用');us[name]={pw,uid:'L'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),coins:0,wins:0,games:0};lsSet('xfb_local_users',us);return AUTH.signIn(name,pw)}
@@ -1691,12 +1726,23 @@ const AUTH={
     const{data,error}=await sb.auth.signUp({email:emailOf(name),password:pw,options:{data:{username:name}}});if(error)throw new Error(error.message.includes('registered')?'這個名稱已被使用':error.message);
     if(!data.session)throw new Error('註冊成功，但伺服器要求信箱驗證：請到 Supabase 關閉「Confirm email」後再登入');return AUTH.loadProfile(data.user)},
   async signIn(name,pw){name=AUTH.check(name,pw);
-    if(LOCAL){const u=lsGet('xfb_local_users',{})[name];if(!u||u.pw!==pw)throw new Error('帳號或密碼錯誤');lsSet('xfb_local_session',name);ME={uid:u.uid,name,coins:u.coins,wins:u.wins,games:u.games};return ME}
+    if(LOCAL){const u=lsGet('xfb_local_users',{})[name];if(!u||u.pw!==pw)throw new Error('帳號或密碼錯誤');lsSet('xfb_local_session',name);ME={uid:u.uid,name,coins:u.coins,wins:u.wins,games:u.games,admin:LOCAL_ADMIN(name)};return ME}
     const sb=await sbInit();const{data,error}=await sb.auth.signInWithPassword({email:emailOf(name),password:pw});if(error)throw new Error('帳號或密碼錯誤');return AUTH.loadProfile(data.user)},
   async signOut(){if(LOCAL)lsSet('xfb_local_session',null);else{try{(await sbInit()).auth.signOut()}catch(_){}}ME=null},
   async report(won){if(!ME)return;
     if(LOCAL){const us=lsGet('xfb_local_users',{});const u=us[ME.name];if(!u)return;u.games++;if(won){u.wins++;u.coins+=5}lsSet('xfb_local_users',us);Object.assign(ME,{coins:u.coins,wins:u.wins,games:u.games});return}
     try{const sb=await sbInit();const{data}=await sb.rpc('xfb_report',{won});if(data)Object.assign(ME,{coins:data.coins,wins:data.wins,games:data.games})}catch(_){}},
+  async adminList(){if(LOCAL){const us=lsGet('xfb_local_users',{});return Object.entries(us).map(([n,u])=>({id:u.uid,username:n,coins:u.coins,wins:u.wins,games:u.games,created_at:new Date(parseInt(u.uid.slice(1,9),36)||Date.now()).toISOString(),last_sign_in_at:null,is_admin:LOCAL_ADMIN(n)}))}
+    const sb=await sbInit();const{data,error}=await sb.rpc('xfb_admin_list');if(error)throw new Error(error.message);return data||[]},
+  async adminStats(list){if(LOCAL){return{users:list.length,today:list.filter(u=>Date.now()-Date.parse(u.created_at)<864e5).length,games:list.reduce((a,u)=>a+u.games,0),coins:list.reduce((a,u)=>a+u.coins,0)}}
+    const sb=await sbInit();const{data,error}=await sb.rpc('xfb_admin_stats');if(error)throw new Error(error.message);return data},
+  async adminUpdate(id,v){if(LOCAL){const us=lsGet('xfb_local_users',{});const old=Object.keys(us).find(n=>us[n].uid===id);if(!old)throw new Error('找不到玩家');
+      if(v.username!==old){if(us[v.username])throw new Error('這個名稱已被使用');us[v.username]=us[old];delete us[old]}Object.assign(us[v.username],{coins:v.coins,wins:v.wins,games:Math.max(v.games,v.wins)});lsSet('xfb_local_users',us);return}
+    const sb=await sbInit();const{error}=await sb.rpc('xfb_admin_update',{p_id:id,p_username:v.username,p_coins:v.coins,p_wins:v.wins,p_games:v.games});if(error)throw new Error(error.message.includes('duplicate')?'這個名稱已被使用':error.message)},
+  async adminGiveAll(n){if(LOCAL){const us=lsGet('xfb_local_users',{});for(const k in us)us[k].coins=Math.max(0,us[k].coins+n);lsSet('xfb_local_users',us);return Object.keys(us).length}
+    const sb=await sbInit();const{data,error}=await sb.rpc('xfb_admin_give_all',{p_amount:n});if(error)throw new Error(error.message);return data},
+  async adminDelete(id){if(LOCAL){const us=lsGet('xfb_local_users',{});const k=Object.keys(us).find(n=>us[n].uid===id);if(k)delete us[k];lsSet('xfb_local_users',us);return}
+    const sb=await sbInit();const{error}=await sb.rpc('xfb_admin_delete',{p_id:id});if(error)throw new Error(error.message.includes('self')?'不能刪除自己':error.message)},
   async board(){if(LOCAL){const us=lsGet('xfb_local_users',{});return Object.entries(us).map(([n,u])=>({username:n,wins:u.wins,games:u.games,coins:u.coins})).sort((a,b)=>b.wins-a.wins||b.coins-a.coins).slice(0,50)}
     const sb=await sbInit();const{data,error}=await sb.from('xfb_profiles').select('username,wins,games,coins').order('wins',{ascending:false}).order('coins',{ascending:false}).limit(50);if(error)throw new Error(error.message);return data}
 };
@@ -1897,8 +1943,48 @@ function netAbort(msg){if(!G||!G.online||G.online.done)return;G.online.done=true
 function netQuit(){if(G&&G.online){G.online.done=true;leaveRoom(true);NET.role=null}}
 
 // ---------- 帳號與排行榜畫面 ----------
-function updAcct(){const a=$('#acct');if(ME)a.innerHTML='<b>'+esc(ME.name)+'</b>　金幣 '+ME.coins+'　勝 '+ME.wins+'　<button class="chip" id="bLogout">登出</button>';else a.innerHTML='<button class="chip" id="bAcct">登入／註冊</button>';
-  const bo=$('#bLogout');if(bo)bo.onclick=async()=>{sfx('ui');leaveLobby();await AUTH.signOut();updAcct()};const bi=$('#bAcct');if(bi)bi.onclick=()=>{sfx('ui');openLogin()}}
+function updAcct(){const a=$('#acct');if(ME)a.innerHTML='<b>'+esc(ME.name)+'</b>　金幣 '+ME.coins+'　勝 '+ME.wins+'　'+(ME.admin?'<button class="chip on" id="bAdmin">管理員</button>':'')+'<button class="chip" id="bLogout">登出</button>';else a.innerHTML='<button class="chip" id="bAcct">登入／註冊</button>';
+  const bo=$('#bLogout');if(bo)bo.onclick=async()=>{sfx('ui');leaveLobby();await AUTH.signOut();updAcct()};const bi=$('#bAcct');if(bi)bi.onclick=()=>{sfx('ui');openLogin()};const ba=$('#bAdmin');if(ba)ba.onclick=()=>{sfx('ui');openAdmin()};presTrack()}
+// ---------- 在線人數 ----------
+const PRES={ch:null,key:'k'+Math.random().toString(36).slice(2,10),list:[],n:0};
+function presMeta(){return{uid:ME?ME.uid:null,name:ME?ME.name:null,t:Date.now()}}
+function presTrack(){if(PRES.ch)PRES.ch.track(presMeta())}
+function presRender(){const n=PRES.n,t=n?'在線 '+n+' 人':'在線 — 人';document.querySelectorAll('.olc').forEach(e=>{e.querySelector('span').textContent=t;e.classList.toggle('off',!n)});
+  if($('#admin').classList.contains('show'))adRenderStats()}
+async function presStart(){if(PRES.ch)return;if(!LOCAL&&!(NET_CFG.url&&NET_CFG.key))return;
+  if(!LOCAL){try{await sbInit()}catch(_){return}}
+  PRES.ch=joinChannel('xfb-online',PRES.key,{onPresence:l=>{PRES.list=l.filter(Boolean);PRES.n=PRES.list.length;presRender()},onReady:()=>presTrack()});
+  presTrack()}
+setTimeout(presStart,300);
+
+// ---------- 管理員 ----------
+const AD={list:[],stats:null};
+function fmtT(t){if(!t)return'—';const d=new Date(t);return(d.getMonth()+1)+'/'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
+function adRenderStats(){const st=AD.stats||{};$('#adStats').innerHTML=[['註冊人數',st.users??'—'],['今天新註冊',st.today??'—'],['目前在線',PRES.n||0],['登入中的玩家',new Set(PRES.list.filter(m=>m.uid).map(m=>m.uid)).size],['總對戰場數',st.games??'—'],['全服金幣',st.coins??'—']].map(([k,v])=>'<div>'+k+'<b>'+v+'</b></div>').join('')}
+function adRenderList(){const q=$('#adSearch').value.trim().toLowerCase(),on=new Set(PRES.list.filter(m=>m.uid).map(m=>m.uid));
+  const rows=AD.list.filter(u=>!q||u.username.toLowerCase().includes(q));
+  $('#adList').innerHTML=rows.length?'<table class="ad"><tr><th>名稱</th><th>金幣</th><th>勝場</th><th>場數</th><th>註冊</th><th>最後登入</th><th></th></tr>'+rows.map(u=>
+    '<tr data-id="'+esc(u.id)+'"><td>'+(on.has(u.id)?'<i class="dot" title="在線"></i>':'')+'<input class="nm" data-f="username" value="'+esc(u.username)+'" maxlength="12">'+(u.is_admin?' ★':'')+'</td>'+
+    '<td><input type="number" data-f="coins" value="'+u.coins+'" min="0"></td><td><input type="number" data-f="wins" value="'+u.wins+'" min="0"></td><td><input type="number" data-f="games" value="'+u.games+'" min="0"></td>'+
+    '<td class="tm">'+fmtT(u.created_at)+'</td><td class="tm">'+fmtT(u.last_sign_in_at)+'</td>'+
+    '<td><button class="chip" data-a="save">儲存</button>'+(ME&&u.id===ME.uid?'':'<button class="chip del" data-a="del">刪除</button>')+'</td></tr>').join('')+'</table>':'<div class="empty">沒有符合的玩家</div>'}
+async function adLoad(keep){const m=$('#adMsg');if(!keep)m.textContent='讀取中…';
+  try{AD.list=await AUTH.adminList();AD.stats=await AUTH.adminStats(AD.list);if(!keep)m.textContent='';adRenderStats();adRenderList()}
+  catch(e){m.textContent=/admin|permission|not find|function/i.test(e.message)?'沒有管理員權限，或還沒在 Supabase 執行管理員 SQL':'讀取失敗：'+e.message}}
+function openAdmin(){if(!ME||!ME.admin)return;show('admin');adRenderStats();adLoad()}
+$('#bAdBack').onclick=()=>{show('menu');updAcct()};$('#bAdRefresh').onclick=()=>{sfx('ui');adLoad()};
+$('#adSearch').addEventListener('input',adRenderList);
+$('#adList').addEventListener('input',e=>{const tr=e.target.closest('tr');if(tr)tr.classList.add('chg')});
+$('#adList').addEventListener('click',async e=>{const b=e.target.closest('button[data-a]');if(!b)return;const tr=b.closest('tr'),id=tr.dataset.id,m=$('#adMsg');sfx('ui');
+  if(b.dataset.a==='save'){const g=f=>tr.querySelector('[data-f="'+f+'"]').value,v={username:g('username').trim(),coins:Math.max(0,parseInt(g('coins'))||0),wins:Math.max(0,parseInt(g('wins'))||0),games:Math.max(0,parseInt(g('games'))||0)};
+    if(v.username.length<2||v.username.length>12||/[\s<>]/.test(v.username)){m.textContent='名稱要 2～12 字、不能有空白或 < >';return}
+    try{await AUTH.adminUpdate(id,v);tr.classList.remove('chg');m.textContent='已儲存：'+v.username;if(ME&&id===ME.uid)Object.assign(ME,{name:v.username,coins:v.coins,wins:v.wins,games:Math.max(v.games,v.wins)});const u=AD.list.find(x=>x.id===id);if(u)Object.assign(u,v);AD.stats=await AUTH.adminStats(AD.list).catch(()=>AD.stats);adRenderStats()}catch(err){m.textContent='儲存失敗：'+err.message}}
+  else if(b.dataset.a==='del'){if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='確定刪除？';setTimeout(()=>{b.classList.remove('sure');b.textContent='刪除'},3000);return}
+    const nm=tr.querySelector('[data-f="username"]').value;try{await AUTH.adminDelete(id);m.textContent='已刪除帳號：'+nm;adLoad(true)}catch(err){m.textContent='刪除失敗：'+err.message}}});
+$('#bAdGive').onclick=async()=>{const b=$('#bAdGive'),n=parseInt($('#adGive').value)||0,m=$('#adMsg');if(!n)return;sfx('ui');
+  if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='確定？';setTimeout(()=>{b.classList.remove('sure');b.textContent='發送'},3000);return}
+  b.classList.remove('sure');b.textContent='發送';try{const c=await AUTH.adminGiveAll(n);m.textContent=(n>0?'已發給 ':'已扣除 ')+c+' 位玩家各 '+Math.abs(n)+' 金幣';adLoad(true)}catch(err){m.textContent='發送失敗：'+err.message}};
+
 let afterLogin=null;
 function openLogin(next){afterLogin=next||null;$('#lgMsg').textContent=LOCAL?'本機測試模式：帳號只存在這個瀏覽器':'';show('login')}
 async function doAuth(up){const m=$('#lgMsg');m.textContent='處理中…';try{await(up?AUTH.signUp:AUTH.signIn)($('#lgName').value,$('#lgPw').value);m.textContent='';$('#lgPw').value='';updAcct();if(afterLogin){const f=afterLogin;afterLogin=null;f()}else show('menu')}catch(e){m.textContent=e.message||'發生錯誤'}}
