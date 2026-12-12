@@ -212,7 +212,7 @@ table.lb th{color:var(--y)}table.lb th,table.lb td{border-bottom:3px solid var(-
 .b{pointer-events:auto;position:absolute;border-radius:50%;background:rgba(18,14,36,.5);border:2px solid rgba(255,255,255,.55);color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;flex-direction:column;line-height:1.05;--p:0}
 .b::after{content:"";position:absolute;inset:-2px;border-radius:50%;background:conic-gradient(rgba(0,0,0,.62) calc(var(--p)*360deg),transparent 0);pointer-events:none}
 .b.on{background:rgba(255,210,63,.6);border-color:#fff}
-.b span{font-size:calc(var(--u)*.3);position:relative;z-index:1}.b em{font-style:normal;font-size:calc(var(--u)*.17);opacity:.85;position:relative;z-index:1}
+.b span{font-size:calc(var(--u)*.3);position:relative;z-index:1;white-space:nowrap;line-height:1.05}.b span.l3{font-size:calc(var(--u)*.23);letter-spacing:-1px}.b span.l4{font-size:calc(var(--u)*.18);letter-spacing:-1px}.b em{font-style:normal;font-size:calc(var(--u)*.17);opacity:.85;position:relative;z-index:1}
 .b .cdn{position:absolute;z-index:2;font-size:calc(var(--u)*.34);color:#fff;text-shadow:0 0 3px #000}
 #atk{width:calc(var(--u)*1.5);height:calc(var(--u)*1.5);right:calc(var(--u)*.3 + env(safe-area-inset-right));bottom:calc(var(--u)*.3)}
 #atk span{font-size:calc(var(--u)*.45)}
@@ -337,8 +337,19 @@ const $=s=>document.querySelector(s);
 const FONT='"Cubic11","DotGothic16","PingFang TC","Noto Sans TC",monospace';
 try{document.fonts&&['11px Cubic11','16px DotGothic16'].forEach(f=>document.fonts.load(f,'興附亂鬥ABC123').catch(()=>{}))}catch(e){}
 
-function fit(){const s=Math.min(innerWidth/W,innerHeight/H);cv.style.width=Math.floor(W*s)+'px';cv.style.height=Math.floor(H*s)+'px'}
-addEventListener('resize',fit);fit();
+let fitKey='';
+function vpSize(){const vv=window.visualViewport,de=document.documentElement;
+  let w=Math.max(innerWidth||0,de.clientWidth||0),h=Math.max(innerHeight||0,de.clientHeight||0);
+  if(vv&&vv.width>0&&vv.scale<=1.01){w=Math.max(w,Math.round(vv.width));h=Math.max(h,Math.round(vv.height))}
+  return[w,h]}
+function fit(force){const[w,h]=vpSize(),k=w+'x'+h;if(!force&&k===fitKey)return;fitKey=k;
+  const s=Math.min(w/W,h/H);cv.style.width=Math.floor(W*s)+'px';cv.style.height=Math.floor(H*s)+'px'}
+function fitSoon(){fit(true);[60,200,450,900].forEach(t=>setTimeout(()=>fit(true),t))}
+addEventListener('resize',fitSoon);addEventListener('orientationchange',fitSoon);addEventListener('pageshow',fitSoon);
+['fullscreenchange','webkitfullscreenchange'].forEach(e=>document.addEventListener(e,fitSoon));
+if(window.visualViewport)visualViewport.addEventListener('resize',fitSoon);
+try{screen.orientation&&screen.orientation.addEventListener('change',fitSoon)}catch(_){}
+setInterval(()=>fit(),300);fit(true);
 
 // 防止手機捲動、縮放、長按
 document.addEventListener('touchmove',e=>{if(e.target.closest&&e.target.closest('.info,.scrollable,input'))return;e.preventDefault()},{passive:false});
@@ -1577,6 +1588,8 @@ function drawCourt(g,C){const t=C.t,a=t<.3?t/.3:t>4.9?Math.max(0,(5.2-t)/.3):1;g
 
 // 冷卻顯示
 const sBtns=[null,$('#s1'),$('#s2'),$('#s3'),$('#s4')];const s2t=$('#s2t');
+{const fitLbl=sp=>{const n=[...sp.textContent].length;sp.classList.toggle('l3',n===3);sp.classList.toggle('l4',n>=4)};
+ document.querySelectorAll('#ctrl .b span').forEach(sp=>{fitLbl(sp);new MutationObserver(()=>fitLbl(sp)).observe(sp,{childList:true,characterData:true,subtree:true})})}
 const ctrlEl=document.getElementById('ctrl');function updButtons(){const p=G.player;if(!p||!p.char)return;const cv2=G.court?'hidden':'';if(ctrlEl.style.visibility!==cv2)ctrlEl.style.visibility=cv2;for(let i=1;i<5;i++){const b=sBtns[i],c=p.cd[i],k=c>0?Math.min(1,c/(i===2&&c<=1.5&&G.domain?1.5:p.char.cd[i])):0;b.style.setProperty('--p',k.toFixed(3));const n=b.querySelector('.cdn');const s=c>0?Math.ceil(c)+'':'';if(n.textContent!==s)n.textContent=s}
   const sw=G.domain&&!G.domain.closing&&G.domain.owner===p?'換位':p.char.btn[1];if(s2t.textContent!==sw)s2t.textContent=sw;
   const s3l=p.char.id==='guangshun'&&G.pool&&!G.pool.closing?'衝刺':p.char.btn[2];const s3e=document.getElementById('s3t');if(s3e.textContent!==s3l)s3e.textContent=s3l}
