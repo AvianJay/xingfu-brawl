@@ -225,10 +225,10 @@ function cloud(g,x,y,s){pcircle(g,x,y,6*s,'#ffffff');pcircle(g,x+8*s,y-3*s,8*s,'
 
 // ================= 背景：興附校園 =================
 function buildSchool(){
-  // ---- 天空（陰天） ----
+  // ---- 天空（晴天） ----
   const[far,f]=mk(W,H);
-  bands(f,W,H,['#aeb6bf','#b9c0c8','#c4cad1','#ced3d9','#d8dce1','#e1e4e8','#e8eaed']);
-  const cl=(x,y,s)=>{pcircle(f,x,y,7*s,'#eef0f2');pcircle(f,x+10*s,y-3*s,9*s,'#eef0f2');pcircle(f,x+22*s,y,7*s,'#eef0f2');f.fillStyle='#d3d8de';f.fillRect(x-7*s,y+4*s,36*s,2*s)};
+  bands(f,W,H,['#2f7fd6','#3c8ee0','#4d9de8','#62adef','#7cbdf4','#98cdf7','#b6dcf9']);pcircle(f,250,62,14,'#fff3b8');pcircle(f,250,62,10,'#fffbe8');
+  const cl=(x,y,s)=>{pcircle(f,x,y,7*s,'#ffffff');pcircle(f,x+10*s,y-3*s,9*s,'#ffffff');pcircle(f,x+22*s,y,7*s,'#ffffff');f.fillStyle='#d6ebfa';f.fillRect(x-7*s,y+4*s,36*s,2*s)};
   cl(40,40,1);cl(200,26,1.2);cl(380,52,1);cl(470,30,.8);
 
   // ---- 教學大樓（正立面、完全平面） ----
