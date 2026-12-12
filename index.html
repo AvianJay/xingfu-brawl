@@ -4,6 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="興附亂鬥">
+<meta name="theme-color" content="#14121f">
 <title>興附亂鬥</title>
 <meta name="claude:search" content="興附亂鬥是一款橫向像素風格的格鬥網頁遊戲，玩家挑選老師角色，在校園場景中對訓練人機施放技能。支援鍵盤與手機觸控按鈕，類似大亂鬥風格的平台格鬥遊戲。">
 <style>
@@ -95,6 +99,7 @@ table.lb{width:100%;border-collapse:collapse;font-size:13px}table.lb th,table.lb
 #menu .logo,#tap .logo{margin-bottom:14px}#menu .sub,#tap .sub{margin-top:6px;position:relative;z-index:1}
 #tap{cursor:pointer}#tap .logo{font-size:clamp(48px,16vh,110px)}
 .tapgo{margin-top:26px;font-size:22px;color:#fff;letter-spacing:3px;padding:8px 22px;background:var(--bl2);box-shadow:inset 0 3px 0 rgba(255,255,255,.35),inset 0 -4px 0 #26338a,0 -4px 0 var(--ink),0 4px 0 var(--ink),-4px 0 0 var(--ink),4px 0 0 var(--ink);text-shadow:0 2px 0 var(--ink);animation:pxBlink 1.1s steps(2) infinite,pxBob 1.6s steps(3) infinite}
+#toast{position:fixed;left:50%;bottom:18px;translate:-50% 0;z-index:80;display:none;max-width:90vw;padding:8px 14px;color:#fff;font-size:14px;text-align:center;background:var(--nv);box-shadow:inset 0 0 0 3px var(--rim),0 -4px 0 var(--ink),0 4px 0 var(--ink),-4px 0 0 var(--ink),4px 0 0 var(--ink)}#toast.show{display:block;animation:pxPop .3s steps(3) both}
 .tapen{font-family:'Press Start 2P',var(--pf)!important;font-size:10px;color:var(--ink);letter-spacing:3px;margin-top:6px}
 @media (max-height:520px){#menu .logo{margin-bottom:10px}#menu .sub{margin-top:4px}}
 .sub,.code{font-family:"Press Start 2P",var(--pf)!important;font-size:11px}
@@ -156,7 +161,7 @@ h2{display:inline-block;margin:0 0 2px;padding:7px 26px 6px;font-size:22px;lette
 .mb.c-nv{background:var(--bl2);--d:#26338a;color:#fff;text-shadow:0 2px 0 var(--ink)}
 .mb[disabled]{filter:grayscale(.8);opacity:.6}
 /* 開關列 */
-.mgrid>.mb.tog:last-child:nth-child(odd){grid-column:1/-1}
+.mgrid>.mb:last-child:nth-child(odd){grid-column:1/-1}
 .mb.tog{display:flex;align-items:center;justify-content:space-between;gap:14px;background:var(--nv2);--d:#121638;color:#fff;text-shadow:0 2px 0 var(--ink)}
 .sw{flex:none;display:inline-flex;width:46px;height:22px;background:#e9ecff;box-shadow:0 -3px 0 var(--ink),0 3px 0 var(--ink),-3px 0 0 var(--ink),3px 0 0 var(--ink);position:relative}
 .sw::before{content:"";position:absolute;top:0;bottom:0;left:0;width:50%;background:#fff;box-shadow:inset 0 -3px 0 #c9cde6}
@@ -250,6 +255,7 @@ table.lb th{color:var(--y)}table.lb th,table.lb td{border-bottom:3px solid var(-
   <button class="mb c-gr" id="bBoard">排行榜</button>
   <button class="mb c-cy" id="bHelp">操作說明</button>
   <button class="mb tog" id="bMus2">音樂</button>
+  <button class="mb tog" id="bFs2">全螢幕</button>
   </div></div>
   <div id="acct"></div>
 </div>
@@ -312,11 +318,13 @@ table.lb th{color:var(--y)}table.lb th,table.lb td{border-bottom:3px solid var(-
   <button class="mb c-pk" id="bQuit">回主選單</button>
   <button class="mb tog" id="bMus">音樂</button>
   <button class="mb tog" id="bSfx">音效</button>
+  <button class="mb tog" id="bFs">全螢幕</button>
   <button class="mb c-gr" id="bDAtk2">人機：不動</button>
   <button class="mb c-cy" id="bResetD">重置人機與統計</button>
   </div></div>
 </div>
 
+<div id="toast"></div>
 <div class="scr" id="rot"><h2>請將手機橫放</h2><div class="sub">ROTATE YOUR PHONE</div></div>
 
 <script>
@@ -1593,10 +1601,29 @@ function musLabel(){const t='<span>音樂</span><i class="sw'+(MUS.on?' on':'')+
 const togMus=()=>{MUS.on=!MUS.on;try{localStorage.setItem('xfb_mus',MUS.on?'1':'0')}catch(_){}musLabel();musSetVol()};
 $('#bMus').onclick=togMus;$('#bMus2').onclick=togMus;
 playMusic('menu');
-{const tap=document.getElementById('tap');let done=false;const go=e=>{if(done)return;done=true;auInit();playMusic('menu',true);try{sfx('ui')}catch(_){}show('menu')};
+{const tap=document.getElementById('tap');let done=false;const go=e=>{if(done)return;done=true;if(e&&FS.can()&&!FS.on())FS.enter().catch(()=>{});auInit();playMusic('menu',true);try{sfx('ui')}catch(_){}show('menu')};
   tap.addEventListener('click',go);
   // 嘗試不經點擊直接播放：瀏覽器允許就跳過開始畫面
-  try{auInit();const chk=()=>{if(!done&&AU.ctx&&AU.ctx.state==='running')go()};if(AU.ctx){AU.ctx.resume().then(chk).catch(()=>{});AU.ctx.onstatechange=chk}setTimeout(chk,400)}catch(_){}addEventListener('keydown',e=>{if(document.getElementById('tap').classList.contains('show'))go()})}
+  try{auInit();const chk=()=>{if(!done&&AU.ctx&&AU.ctx.state==='running')go()};if(AU.ctx){AU.ctx.resume().then(chk).catch(()=>{});AU.ctx.onstatechange=chk}setTimeout(chk,400)}catch(_){}addEventListener('keydown',e=>{if(document.getElementById('tap').classList.contains('show'))go(e)})}
+// ===== 全螢幕 =====
+const FS={el:document.documentElement,
+  can(){const d=this.el;return!!(d.requestFullscreen||d.webkitRequestFullscreen)},
+  on(){return!!(document.fullscreenElement||document.webkitFullscreenElement)||matchMedia('(display-mode: fullscreen),(display-mode: standalone)').matches||navigator.standalone===true},
+  enter(){const d=this.el,f=d.requestFullscreen||d.webkitRequestFullscreen;if(!f)return Promise.reject();
+    let r;try{r=f.call(d,{navigationUI:'hide'})}catch(e){return Promise.reject(e)}
+    return Promise.resolve(r).then(()=>{try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})}catch(_){}})},
+  exit(){const f=document.exitFullscreen||document.webkitExitFullscreen;if(f&&(document.fullscreenElement||document.webkitFullscreenElement))try{Promise.resolve(f.call(document)).catch(()=>{})}catch(_){}}};
+let toastT=0;function toast(t){const e=$('#toast');e.textContent=t;e.classList.remove('show');void e.offsetWidth;e.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('show'),3800)}
+function fsLabel(){const t='<span>全螢幕</span><i class="sw'+(FS.on()?' on':'')+'"></i>';['#bFs','#bFs2'].forEach(q=>{const b=$(q);if(b)b.innerHTML=t})}
+function fsToggle(){if(document.fullscreenElement||document.webkitFullscreenElement){FS.exit();return}
+  if(FS.on()){toast('已經是全螢幕（從主畫面開啟）');return}
+  if(!FS.can()){toast(/iPhone|iPod/.test(navigator.userAgent)?'iPhone 請用 Safari 的「分享 → 加入主畫面」，從主畫面開啟就是全螢幕':'這個瀏覽器不支援全螢幕');return}
+  FS.enter().catch(()=>toast('無法進入全螢幕，請再試一次'))}
+['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,()=>{fsLabel();setTimeout(()=>dispatchEvent(new Event('resize')),60)}));
+$('#bFs').onclick=fsToggle;$('#bFs2').onclick=fsToggle;fsLabel();
+// 加到主畫面時以全螢幕橫向開啟
+try{const mf={name:'興附亂鬥 SHCH Brawl',short_name:'興附亂鬥',start_url:location.href.split('#')[0],scope:location.href.split('#')[0].replace(/[^/]*$/,''),display:'fullscreen',orientation:'landscape',background_color:'#14121f',theme_color:'#14121f'};
+  const l=document.createElement('link');l.rel='manifest';l.href=URL.createObjectURL(new Blob([JSON.stringify(mf)],{type:'application/manifest+json'}));document.head.appendChild(l)}catch(_){}
 window.__xf={AU,MUS,dT:drawTeacher,bb:baseBody,CH:CHARS,get G(){return G},NET};
 function sfxLabel(){$('#bSfx').innerHTML='<span>音效</span><i class="sw'+(AU.on?' on':'')+'"></i>'}sfxLabel();
 $('#bSfx').onclick=()=>{AU.on=!AU.on;try{localStorage.setItem('xfb_sfx',AU.on?'1':'0')}catch(_){}sfxLabel()};
