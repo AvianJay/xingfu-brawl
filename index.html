@@ -46,8 +46,9 @@ h2{margin:0;font-size:24px;color:var(--acc);text-shadow:3px 3px 0 #000}
 .info,.info *{touch-action:pan-y}
 @media (max-height:620px) and (orientation:landscape){
  .selw{flex-direction:row;align-items:stretch;gap:14px;height:100%;width:100%;max-width:980px}
- .selL{flex:none;justify-content:center}.selR{flex:1;justify-content:center}
- #sel .grid{display:grid;grid-template-columns:repeat(3,auto);gap:6px}
+ .selL{flex:none;justify-content:flex-start;height:100%;gap:6px}.selR{flex:1;justify-content:center}
+ #sel .grid{display:grid;grid-template-columns:repeat(3,auto);gap:6px;align-content:start;flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;padding:4px 6px 18px;-webkit-mask-image:linear-gradient(#000 calc(100% - 22px),transparent);mask-image:linear-gradient(#000 calc(100% - 22px),transparent)}
+ #sel .selL h2{flex:none;margin:4px 0 0}
  #sel .info{max-height:none;flex:0 1 auto;min-height:0}
  #sel .row{flex:none}
  #help .info{max-height:calc(100dvh - 110px)}}
@@ -372,7 +373,7 @@ table.lb th{color:var(--y)}table.lb th,table.lb td{border-bottom:3px solid var(-
 
 <div class="scr" id="sel">
   <div class="selw">
-    <div class="selL"><h2>選擇老師</h2><div class="grid" id="cards"></div></div>
+    <div class="selL"><h2>選擇老師</h2><div class="grid scrollable" id="cards"></div></div>
     <div class="selR"><div class="info" id="cinfo"></div>
     <div class="row"><button class="mb ghost" id="bBack">返回</button><button class="mb c-gr" id="bDAtk">人機：不動</button><button class="mb" id="bGo">開始戰鬥</button></div></div>
   </div>
@@ -2135,10 +2136,10 @@ requestAnimationFrame(loop);
 
 // ================= 選單 =================
 function show(id){document.querySelectorAll('.scr').forEach(s=>{if(s.id!=='rot')s.classList.toggle('show',s.id===id)})}
-function buildCards(){$('#bDAtk').style.display=selMode==='solo'?'':'none';$('#bGo').textContent=selMode==='solo'?'開始戰鬥':'選好了';const box=$('#cards');box.innerHTML='';CHARS.forEach((c,i)=>{const d=document.createElement('div');d.className='card'+(c.ok?'':' lock')+(i===selChar?' sel':'');
+function buildCards(){$('#bDAtk').style.display=selMode==='solo'?'':'none';$('#bGo').textContent=selMode==='solo'?'開始戰鬥':'選好了';const box=$('#cards');const st0=box.scrollTop;box.innerHTML='';CHARS.forEach((c,i)=>{const d=document.createElement('div');d.className='card'+(c.ok?'':' lock')+(i===selChar?' sel':'');
   const[pc,pg]=mk(24,40);if(c.ok){drawTeacher(pg,baseBody({kind:'teacher',char:c,name:'',x:5,y:4,w:14,h:34,pal:c.pal,face:1,onGround:true}),0,0)}else{pg.fillStyle='#3b3360';pg.fillRect(6,8,12,28);pg.fillStyle='#8a83b8';pg.font='14px '+FONT;pg.textAlign='center';pg.textBaseline='middle';pg.fillText("?",12,22)}
   d.appendChild(pc);d.insertAdjacentHTML('beforeend','<b>'+(c.ok?c.name:'？？？')+'</b><i>'+(c.ok?c.sub:'敬請期待')+'</i>');
-  if(c.ok)d.onclick=()=>{selChar=i;buildCards()};box.appendChild(d)});
+  if(c.ok)d.onclick=()=>{selChar=i;buildCards()};box.appendChild(d)});box.scrollTop=st0;
   $('#cinfo').innerHTML=CHARS[selChar].info}
 function startGame(){newGame();playMusic('battle');const b=CHARS[selChar].btn;$('#s1t').textContent=b[0];$('#s3t').textContent=b[2];$('#s4t').textContent=b[3];state='play';show(null);$('#ctrl').classList.add('show');last=performance.now();acc=0}
 function setPause(v){if(!G)return;if(G.online){sfx('pause');show(v?'pause':null);$('#bDAtk2').style.display=$('#bResetD').style.display='none';$('#bResume').textContent='繼續（對戰不會暫停）';return}$('#bDAtk2').style.display=$('#bResetD').style.display='';$('#bResume').textContent='繼續';sfx('pause');G.paused=v;show(v?'pause':null);musSetVol()}
