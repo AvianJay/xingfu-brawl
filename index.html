@@ -2177,7 +2177,7 @@ requestAnimationFrame(loop);
 
 // ================= 選單 =================
 function show(id){document.querySelectorAll('.scr').forEach(s=>{if(s.id!=='rot')s.classList.toggle('show',s.id===id)})}
-function buildCards(){$('#bDAtk').style.display=selMode==='solo'?'':'none';$('#bGo').textContent=selMode==='solo'?'開始戰鬥':'選好了';const box=$('#cards');const st0=box.scrollTop;box.innerHTML='';CHARS.forEach((c,i)=>{const d=document.createElement('div');const lk=c.ok&&!unlocked(c);d.className='card'+(c.ok?'':' lock')+(lk?' lk':'')+(i===selChar?' sel':'');
+function buildCards(){$('#bDAtk').style.display=selMode==='solo'?'':'none';$('#bGo').textContent=selMode==='solo'?'開始戰鬥':'選好了';const box=$('#cards');const st0=box.scrollTop;box.innerHTML='';CHARS.forEach((c,i)=>{if(c.id==='maoniang')return;const d=document.createElement('div');const lk=c.ok&&!unlocked(c);d.className='card'+(c.ok?'':' lock')+(lk?' lk':'')+(i===selChar?' sel':'');
   const[pc,pg]=mk(24,40);if(c.ok){drawTeacher(pg,baseBody({kind:'teacher',char:c,name:'',x:5,y:4,w:14,h:34,pal:c.pal,face:1,onGround:true}),0,0);if(lk){pg.globalCompositeOperation='source-atop';pg.fillStyle='rgba(20,18,31,.82)';pg.fillRect(0,0,24,40)}}else{pg.fillStyle='#3b3360';pg.fillRect(6,8,12,28);pg.fillStyle='#8a83b8';pg.font='14px '+FONT;pg.textAlign='center';pg.textBaseline='middle';pg.fillText("?",12,22)}
   d.appendChild(pc);d.insertAdjacentHTML('beforeend','<b>'+(c.ok?c.name:'？？？')+'</b><i>'+(lk?'🔒 故事解鎖':c.ok?c.sub:'敬請期待')+'</i>');
   if(c.ok)d.onclick=()=>{selChar=i;buildCards()};box.appendChild(d)});box.scrollTop=st0;
@@ -2217,8 +2217,8 @@ try{const mf={name:'興附亂鬥 SHCH Brawl',short_name:'興附亂鬥',start_url
 // ===================== 故事模式・貓娘・解鎖 =====================
 // ---------- 解鎖 ----------
 const UNL={def:['maoniang','guangshun','shishi'],set:new Set(lsGet('xfb_unlock',[]))};
-function unlocked(c){return!!(c&&c.ok&&(UNL.def.includes(c.id)||UNL.set.has(c.id)))}
-function selOK(){return unlocked(CHARS[selChar])?selChar:Math.max(0,mnIdx())}
+function unlocked(c){return!!(c&&c.ok&&c.id!=='maoniang')}
+function selOK(){return unlocked(CHARS[selChar])?selChar:Math.max(0,CHARS.findIndex(c=>unlocked(c)))}
 function unlockChar(id){if(UNL.set.has(id)||UNL.def.includes(id))return false;UNL.set.add(id);lsSet('xfb_unlock',[...UNL.set]);
   if(ME&&!LOCAL)sbInit().then(sb=>sb.rpc('xfb_unlock',{cid:id})).catch(()=>{});return true}
 function unlSync(list){if(!Array.isArray(list))return;let ch=false;for(const id of list)if(!UNL.set.has(id)){UNL.set.add(id);ch=true}if(ch)lsSet('xfb_unlock',[...UNL.set]);
@@ -2478,7 +2478,7 @@ function sceneUpdate(dt){if(!G||!SC)return;G.t+=dt;SC.t+=dt;const st=SC.st,S=G.s
 function storyClear(st){const S=G.story,id=S.S.id,ci=S.ci,c=CHARS.find(x=>x.id===id);const fresh=unlockChar(id);
   $('#dlg').style.display='none';SC=null;state='over';playMusic('menu');
   $('#seT').textContent=st.end?'第一部・完':S.S.ch+' 通關！';
-  $('#seI').innerHTML=(fresh?'解鎖新角色：':'已解鎖：')+'<b>'+c.name+'（'+c.sub+'）</b><br>可以在單人訓練與連線對戰使用了！'+(st.end?'<br><br>未完待續……下一站：<b>游泳池</b>':'');
+  $('#seI').innerHTML='成功把<b>'+c.name+'（'+c.sub+'）</b>從黑霧中救回來了！'+(st.end?'<br><br>未完待續……下一站：<b>游泳池</b>':'');
   spriteTo($('#seC'),CHARS.indexOf(c),false);$('#seC').style.display='';
   $('#bSeNext').style.display=ci+1<STORY.length?'':'none';$('#bSeNext').textContent='下一章';$('#bSeNext').onclick=()=>storyStart(ci+1);
   show('stEnd');if(fresh)sfx('bell')}
@@ -2542,7 +2542,7 @@ function buildStory(){const box=$('#chList');box.innerHTML='';STORY.forEach((S,i
   const d=document.createElement('div');d.className='chc'+(open?'':' lock')+(done?' done':'');
   const cv=document.createElement('canvas');cv.width=48;cv.height=80;spriteTo(cv,CHARS.indexOf(c),!open);
   d.innerHTML='<em>'+S.ch+'</em><b>'+(open?S.name:'？？？')+'</b>';d.appendChild(cv);
-  d.insertAdjacentHTML('beforeend','<i>'+(done?'★ 已通關・'+c.name+' 已解鎖':open?'挑戰：'+c.name:'🔒 先通過上一章')+'</i>');
+  d.insertAdjacentHTML('beforeend','<i>'+(done?'★ 已通關・已救回'+c.name:open?'挑戰：'+c.name:'🔒 先通過上一章')+'</i>');
   d.onclick=()=>{auInit();sfx('ui');if(!open){toast('先通過'+STORY[i-1].ch+'才能挑戰');return}storyStart(i)};box.appendChild(d)})}
 
 window.__xf={get state(){return state},kb,latch,SC:()=>SC,ST:STORY,UNL,ss:storyStart,sk:scSkip,tap:scTap,AU,MUS,us:useSkill,pm:playMusic,mk:makeTeacher,ip:initPassives,SONGS,prepSong,musStep,dT:drawTeacher,bb:baseBody,CH:CHARS,get G(){return G},NET};
