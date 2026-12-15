@@ -2692,8 +2692,8 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='p
 // 留空時是「本機測試模式」：同一台電腦開兩個分頁就能互相對戰（帳號存在瀏覽器）。
 const NET_CFG={url:'https://fastixpasptbvyoexyzp.supabase.co',key:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZhc3RpeHBhc3B0YnZ5b2V4eXpwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5OTA4NTQsImV4cCI6MjExMjU2Njg1NH0.MezY6BTTMfLzYp1aID5nHpSHBaqN5Oi1cveEiIFrNsQ'};
 const LOCAL=!NET_CFG.url||location.hash==='#local';
-const MODES={'1v1':{n:2,teams:[1,2],label:'1v1'},'2v2':{n:4,teams:[1,1,2,2],label:'2v2'},'1v1v1':{n:3,teams:[1,2,3],label:'1v1v1'},'1v1v1v1':{n:4,teams:[1,2,3,4],label:'1v1v1v1'}};
-const TEAMCOL={1:'#ffd23f',2:'#5fb8ff',3:'#ff6a6a',4:'#7aff9a'};
+const MODES={'1v1':{n:2,teams:[1,2],label:'1v1'},'2v2':{n:4,teams:[1,1,2,2],label:'2v2'},'1v1v1':{n:3,teams:[1,2,3],label:'3人亂鬥'},'1v1v1v1':{n:4,teams:[1,2,3,4],label:'4人亂鬥'},'1v1v1v1v1':{n:5,teams:[1,2,3,4,5],label:'5人亂鬥'}};
+const TEAMCOL={1:'#ffd23f',2:'#5fb8ff',3:'#ff6a6a',4:'#7aff9a',5:'#d58aff'};
 const STOCKS=3,MATCH_TIME=180,IN_HEARTBEAT=200,IN_TIMEOUT=700;
 function snapEvery(){return NET.snapEvery||4}
 // 每位玩家自己的輸入頻道：輸入只送給房主，不再廣播給所有人
@@ -2805,7 +2805,7 @@ async function enterLobby(){if(!ME){openLogin();return}
 function leaveLobby(){if(NET.lobby){NET.lobby.leave();NET.lobby=null}}
 function onMsg(t){const m=$('#onMsg');if(m)m.textContent=t||''}
 function renderOnline(){$('#onWho').textContent=(LOCAL?'【本機測試模式】':'')+(ME?ME.name+'　金幣 '+ME.coins+'　勝場 '+ME.wins:'')+'　角色：'+CHARS[selOK()].name;
-  const mk2=(id,fn)=>{$(id).innerHTML=Object.keys(MODES).map(m=>'<button class="chip" data-m="'+m+'">'+m+'</button>').join('');$(id).querySelectorAll('.chip').forEach(b=>b.onclick=()=>{sfx('ui');fn(b.dataset.m)})};
+  const mk2=(id,fn)=>{$(id).innerHTML=Object.keys(MODES).map(m=>'<button class="chip" data-m="'+m+'">'+MODES[m].label+'</button>').join('');$(id).querySelectorAll('.chip').forEach(b=>b.onclick=()=>{sfx('ui');fn(b.dataset.m)})};
   mk2('#qModes',startQueue);mk2('#cModes',m=>createRoom(m));renderRooms()}
 function renderRooms(){const box=$('#roomList');if(!box)return;const rs=NET.lobbyList.filter(m=>m.st==='host'&&m.room&&m.room.count<m.room.max);
   const html=rs.length?rs.map(m=>'<div class="rm"><span><b>'+esc(m.room.code)+'</b>　'+esc(m.room.mode)+'　'+m.room.count+'/'+m.room.max+'<br><i>房主：'+esc(m.name)+'</i></span><button class="chip" data-c="'+esc(m.room.code)+'" data-m="'+esc(m.room.mode)+'">加入</button></div>').join(''):'<div class="empty">目前沒有開放的房間</div>';
@@ -2873,7 +2873,7 @@ function hostStart(){const n=MODES[NET.mode].n;if(!NET.host||NET.members.length!
   NET.room.send('start',{players,mode:NET.mode});beginOnline(players,NET.mode,'host')}
 
 // ---------- 對戰 ----------
-const SPAWNS={2:[200,900],3:[180,550,920],4:[150,420,680,950]};
+const SPAWNS={2:[200,900],3:[180,550,920],4:[150,420,680,950],5:[130,340,550,760,970]};
 function beginOnline(players,mode,role){clearTimeout(NET.autoTimer);NET.started=true;NET.role=role;NET.queueMode=null;NET.inputs={};NET.pend={};NET.ack={};NET.lastP={};NET.pressQ=[];NET.pressId=0;NET.pressAck=0;NET.pressSent=0;NET.vo={x:0,y:0};NET.wasPred=false;NET.inAt={};NET.q=0;NET.sentAt={};NET.rtt=0;NET.pred=null;NET.hist=[];NET.myWalk=0;NET.fmap=new Map();NET.sndq=[];NET.seq=0;NET.tick=0;NET.snapAt=0;NET.players=players;NET.snapEvery=players.length<=2?3:4;NET.sbuf=[];NET.off=null;NET.atkPred=0;inChOpen(players);NET.p2pN=0;NET.p2pTot=0;NET.p2pSnapAt=0;NET.lastS=0;setTimeout(()=>{if(G&&G.online&&NET.room)p2pStart(players)},NET.role==='host'?700:0);if(NET.role!=='host'){NET.peers={}}
   if(NET.lobby)NET.lobby.track(lobbyMeta({st:'play'}));
   newGame();G.fighters=[];G.dummy=null;G.player=null;G.online={mode,time:MATCH_TIME,over:false,players};
