@@ -295,7 +295,7 @@ table.lb th{color:var(--y)}table.lb th,table.lb td{border-bottom:3px solid var(-
 
 /* 故事模式 */
 .chs{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;max-width:100%}
-.chc{width:136px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 6px;background:var(--nv);border:3px solid #14121f;box-shadow:inset 0 0 0 2px var(--rim),0 4px 0 #000;cursor:pointer;text-align:center}
+.chc{width:clamp(96px,calc((100vw - 140px)/6),136px);display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 6px;background:var(--nv);border:3px solid #14121f;box-shadow:inset 0 0 0 2px var(--rim),0 4px 0 #000;cursor:pointer;text-align:center}
 .chc em{font-style:normal;font-size:11px;color:#9aa3d6}.chc b{font-size:14px;color:var(--acc);min-height:1.2em}.chc i{font-style:normal;font-size:10px;color:#cfd2f5}
 .chc canvas{width:48px;height:80px;image-rendering:pixelated}
 .chc.done{box-shadow:inset 0 0 0 2px #f7c23a,0 4px 0 #000}.chc.done i{color:#ffd23f}
@@ -309,7 +309,21 @@ table.lb th{color:var(--y)}table.lb th,table.lb td{border-bottom:3px solid var(-
 .dtx{flex:1;min-width:0}#dlgN{display:block;font-size:14px;margin-bottom:4px}#dlgT{margin:0;font-size:17px;line-height:1.5;color:#fff;white-space:pre-wrap}
 .dnx{position:absolute;right:12px;bottom:6px;font-style:normal;color:#ffd23f;animation:pxBob 1s steps(2) infinite}
 #dlg.nar #dlgT{color:#d8dbf5;font-style:italic}#dlg.fogv .dbox{border-color:#c08aff;background:rgba(26,8,36,.95)}#dlg.fogv #dlgT{color:#e8d0ff}
-@media (max-height:420px){.dbox{min-height:66px;padding:7px 10px;bottom:max(10px,env(safe-area-inset-bottom))}#dlgP{width:48px;height:48px}#dlgT{font-size:14px}#dlgN{font-size:12px;margin-bottom:2px}.chc{width:118px;padding:5px}.chc canvas{width:36px;height:60px}#stEnd canvas{width:48px;height:80px}}
+@media (max-height:420px){.dbox{min-height:66px;padding:7px 10px;bottom:max(10px,env(safe-area-inset-bottom))}#dlgP{width:48px;height:48px}#dlgT{font-size:14px}#dlgN{font-size:12px;margin-bottom:2px}.chc{padding:5px}.chc canvas{width:36px;height:60px}#stEnd canvas{width:48px;height:80px}}
+
+/* 聊天室 */
+#bChat{position:relative}#chatBadge{position:absolute;top:-6px;right:-6px;min-width:20px;padding:1px 5px;font-style:normal;font-size:12px;color:#fff;background:#e03a4a;box-shadow:0 0 0 2px var(--ink)}
+#chat .cbox{width:min(720px,92vw);display:flex;flex-direction:column;gap:6px;flex:1 1 auto;min-height:0}
+#chat{justify-content:flex-start;padding-top:max(10px,env(safe-area-inset-top))}
+.clist{flex:1 1 auto;min-height:90px;max-height:calc(100dvh - 210px);overflow-y:auto;padding:8px;background:var(--nv);box-shadow:inset 0 0 0 3px var(--rim),0 0 0 3px var(--ink);display:flex;flex-direction:column;gap:5px}
+.cm{display:flex;gap:8px;align-items:baseline;font-size:14px;line-height:1.45;color:#fff;word-break:break-word}
+.cm b{flex:none;color:#7fd3f7}.cm.gs b{color:#b8bccf}.cm.me b{color:#ffd23f}.cm span{flex:1}.cm i{flex:none;font-style:normal;font-size:11px;color:#8a8fb5}
+.cm.bc{background:#5a1a2a;padding:4px 8px;box-shadow:inset 0 0 0 2px #ff6a7a}.cm.bc b{color:#ffd23f}
+.crow{display:flex;gap:6px}.crow input{flex:1;min-width:0;font:inherit;font-size:16px;padding:8px 10px;color:#14121f;background:#fff;border:3px solid var(--ink)}
+.crow.bcm input{background:#ffe9ec;border-color:#e03a4a}
+.cfoot{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;color:#fff;flex-wrap:wrap;padding:5px 10px;background:var(--nv);box-shadow:0 0 0 3px var(--ink)}.cfoot>span:last-child{display:flex;align-items:center;gap:8px}.cfoot label{display:flex;align-items:center;gap:5px;color:#ffd23f;white-space:nowrap;cursor:pointer}.cfoot input[type=checkbox]{all:revert;width:16px;height:16px;margin:0;accent-color:#e03a4a}
+#bcast{position:fixed;left:50%;top:max(10px,env(safe-area-inset-top));translate:-50% -160%;z-index:90;max-width:min(680px,92vw);display:flex;gap:10px;align-items:center;padding:8px 16px;color:#fff;font-size:15px;background:#5a1a2a;box-shadow:inset 0 0 0 3px #ff6a7a,0 0 0 3px var(--ink),0 6px 0 #000;transition:translate .35s steps(6);pointer-events:auto}
+#bcast.show{translate:-50% 0}#bcast b{flex:none;color:#ffd23f}
 </style>
 <div id="ctrl">
   <div id="pad"><div data-d="left">◀</div><div data-d="right">▶</div><i class="knob"></i></div>
@@ -337,8 +351,9 @@ table.lb th{color:var(--y)}table.lb th,table.lb td{border-bottom:3px solid var(-
   <button class="mb c-y" id="bStory">故事模式<small>拯救興附的老師們</small></button>
   <button class="mb c-gr" id="bSolo">單人訓練<small>對戰人機</small></button>
   <button class="mb c-pk" id="bOnline">連線對戰<small>隨機配對／友誼賽</small></button>
-  <button class="mb c-cy" id="bBoard">排行榜</button>
+  <button class="mb c-gr" id="bBoard">排行榜</button>
   <button class="mb c-cy" id="bHelp">操作說明</button>
+  <button class="mb c-pk" id="bChat">聊天室<small>全服一起聊</small><em id="chatBadge" style="display:none">0</em></button>
   <button class="mb tog" id="bMus2">音樂</button>
   <button class="mb tog" id="bFs2">全螢幕</button>
   </div></div>
@@ -409,7 +424,7 @@ table.lb th{color:var(--y)}table.lb th,table.lb td{border-bottom:3px solid var(-
   <button class="mb" id="bHelpBack">知道了</button>
 </div>
 
-<div class="scr" id="story"><h2>故事模式</h2><div class="sub2">黑霧籠罩興附・第一部</div><div class="chs" id="chList"></div><div class="row"><button class="mb ghost sm" id="bStBack">返回</button></div></div>
+<div class="scr" id="story"><h2>故事模式</h2><div class="sub2">黑霧籠罩興附</div><div class="chs" id="chList"></div><div class="row"><button class="mb ghost sm" id="bStBack">返回</button></div></div>
 <div class="scr" id="stEnd"><div class="logo" id="seT">通關！</div><canvas id="seC" width="48" height="80"></canvas><div class="sub2" id="seI"></div><div class="row"><button class="mb" id="bSeNext">下一章</button><button class="mb c-cy" id="bSeMenu">故事選單</button></div></div>
 <div id="dlg"><button id="dlgSkip">跳過 ▶▶</button><div class="dbox"><canvas id="dlgP" width="40" height="40"></canvas><div class="dtx"><b id="dlgN"></b><p id="dlgT"></p></div><i class="dnx">▼</i></div></div>
 <div class="scr" id="pause">
@@ -425,6 +440,12 @@ table.lb th{color:var(--y)}table.lb th,table.lb td{border-bottom:3px solid var(-
 </div>
 
 <div id="toast"></div>
+<div id="bcast"><b>📢 全服廣播</b><span></span></div>
+<div class="scr" id="chat"><h2>全服聊天室</h2><div class="olc in"><i></i><span>在線 — 人</span></div>
+  <div class="cbox"><div class="clist scrollable" id="chatList"></div>
+  <div class="crow" id="chatRow"><input id="chatIn" maxlength="100" placeholder="輸入訊息…（最多 100 字）" autocomplete="off" enterkeyhint="send"><button class="mb sm" id="chatSend">送出</button></div>
+  <div class="cfoot"><span id="chatMe"></span><span id="chatAdm" style="display:none"><label><input type="checkbox" id="chatBc"> 全服廣播</label><button class="chip del" id="chatClr">清空聊天室</button></span></div></div>
+  <div class="row"><button class="mb ghost sm" id="bChatBack">返回</button></div></div>
 <div class="scr" id="rot"><h2>請將手機橫放</h2><div class="sub">ROTATE YOUR PHONE</div></div>
 
 <script>
@@ -2225,7 +2246,7 @@ try{const mf={name:'興附亂鬥 SHCH Brawl',short_name:'興附亂鬥',start_url
 const UNL={def:['maoniang','guangshun','shishi'],set:new Set(lsGet('xfb_unlock',[]))};
 function unlocked(c){return!!(c&&c.ok&&c.id!=='maoniang')}
 function selOK(){return unlocked(CHARS[selChar])?selChar:Math.max(0,CHARS.findIndex(c=>unlocked(c)))}
-function unlockChar(id){if(UNL.set.has(id)||UNL.def.includes(id))return false;UNL.set.add(id);lsSet('xfb_unlock',[...UNL.set]);
+function unlockChar(id){if(UNL.set.has(id))return false;UNL.set.add(id);lsSet('xfb_unlock',[...UNL.set]);
   if(ME&&!LOCAL)sbInit().then(sb=>sb.rpc('xfb_unlock',{cid:id})).catch(()=>{});return true}
 function unlSync(list){if(!Array.isArray(list))return;let ch=false;for(const id of list)if(!UNL.set.has(id)){UNL.set.add(id);ch=true}if(ch)lsSet('xfb_unlock',[...UNL.set]);
   if(!LOCAL)for(const id of UNL.set)if(!list.includes(id))sbInit().then(sb=>sb.rpc('xfb_unlock',{cid:id})).catch(()=>{})}
@@ -2363,21 +2384,89 @@ const STORY=[
    post:[{fx:'revert'},{s:'b',t:'天啊，這可以當作文題材了'},{s:'mn',t:'現在不是時候，老師你對天上的黑霧有概念嗎？'},{s:'b',t:'我也不太確定，但是我上次聽到蒼哥有在討論什麼黑霧的。'},{s:'mn',t:'好的，謝謝老師'},{fx:'clear'}]},
   {id:'cangge',ch:'第四章',name:'說謊的味道',title:'黑霧魔化・審判長蒼哥',song:'doom',hp:4300,dm:1.35,enR:3.5,cdm:1.5,
    pre:[{s:'mn',t:'蒼哥蒼哥，天空那一坨到底是什麼'},{s:'b',t:'我…我怎麼知道！'},{s:'mn',t:'是說謊的味道喔，你不說我要跟儀姐告狀喔！'},{s:'b',t:'我真的不…知…道…'},{fx:'transform'},{s:'mn',t:'為什麼每次都這樣🥀'},{fx:'boss'},{fx:'fight'}],
-   post:[{fx:'revert'},{s:'mn',t:'老實交代！'},{s:'b',t:'好啦好啦我招我招，但我只是受到指示的，那天…'},{fx:'mem',on:1},
+   post:[{fx:'revert'},{s:'mn',t:'老實交代！'},{s:'b',t:'好啦好啦我招我招，但我只是受到指示的，那天…'},{fx:'mem',on:1,bg:'pool'},
      {s:'fog',t:'你也受夠了學生一直說你在碎碎念吧，想要重新獲得大家的喜愛嗎？'},{s:'fog',t:'只要在 6 月 7 日這天到游泳池做三次 67，我就可以讓你重新受到尊重。'},{fx:'mem',on:0},
-     {s:'mn',t:'…你確定要繼續講幹話'},{s:'b',t:'真的啦！我一開始也不信，但是我做完 3 次 67 以後就變成現在這樣了，我也不知道為什麼！'},{s:'mn',t:'好，那就先去游泳池調查。'},{fx:'clear',end:1}]}];
+     {s:'mn',t:'…你確定要繼續講幹話'},{s:'b',t:'真的啦！我一開始也不信，但是我做完 3 次 67 以後就變成現在這樣了，我也不知道為什麼！'},{s:'mn',t:'好，那就先去游泳池調查。'},{fx:'clear'}]},
+  {id:'guangshun',ch:'第五章',name:'泳池底下的聲音',title:'黑霧魔化・浪裡白條廣順',song:'peak',bg:'pool',hp:4600,dm:1.35,enR:4,cdm:1.5,
+   pre:[{s:'nar',t:'興附游泳池。池水不知道什麼時候變成了深紫色，水面上還飄著一層薄薄的黑霧。'},
+     {s:'mn',t:'好臭……這水是不是該換了'},
+     {s:'b',t:'貓娘？這時間你跑來游泳池幹嘛，不用上課嗎'},
+     {s:'mn',t:'廣順老師！蒼哥說他 6 月 7 日在這裡做了三次 67，然後就變成那樣了'},
+     {s:'b',t:'喔對，那天我在顧泳池，看他一個人在池邊比 67，我還以為是什麼新的伸展操'},
+     {s:'b',t:'那天之後，池底的排水孔就一直冒泡泡。我撈了好幾次，什麼都撈不到'},
+     {s:'mn',t:'該不會……黑霧就是從這裡跑出來的吧'},
+     {s:'fog',t:'（……又來一個……從來沒在聽的人……）'},
+     {s:'mn',t:'老師，你剛剛有沒有聽到什麼聲音？'},
+     {s:'b',t:'聲音？我只聽到我的膝蓋在響'},
+     {s:'mn',t:'算了，那我們一起下去找吧。這就叫做……'},
+     {s:'mn',t:'「泳」往直前！',rim:1},
+     {s:'b',t:'…………'},
+     {s:'nar',t:'池水突然翻湧，黑霧從排水孔竄出來，一口氣灌進廣順老師的身體。'},
+     {fx:'transform'},{s:'mn',t:'我真的不是故意的🥀'},{fx:'boss'},{fx:'fight'}],
+   post:[{fx:'revert'},
+     {s:'b',t:'咳咳……我剛剛是不是喝了一整池的水'},
+     {s:'mn',t:'老師你剛剛差點把我淹死'},
+     {s:'b',t:'抱歉抱歉。不過我在黑霧裡面的時候，好像聽到一大堆人在講話……'},
+     {s:'b',t:'有人說「作業太多」、有人說「上課好無聊」，也有人說「學生都不聽我講話」……全部擠在一起，吵到我頭好痛'},
+     {s:'mn',t:'聽起來很像我們班的 Line 群組'},
+     {s:'nar',t:'黑霧散去之後，排水孔旁邊慢慢浮上來一個泡爛的木箱子。'},
+     {s:'mn',t:'這是……「興附意見箱」？'},
+     {s:'b',t:'這個我有印象，是公民科之前上「公共參與」用的，後來就不見了'},
+     {s:'b',t:'要問的話，應該去找儀姐'},
+     {s:'mn',t:'儀姐……就是蒼哥的老婆……我上次才說要跟她告狀耶'},
+     {fx:'clear'}]},
+  {id:'shishi',ch:'第六章',name:'沒人讀過的紙條',title:'黑霧魔化・經濟恐慌儀姐',song:'finale',hp:4900,dm:1.4,enR:4,cdm:1.5,
+   pre:[{s:'nar',t:'公民科辦公室。桌上堆滿了經濟學考卷，空氣裡飄著淡淡的黑霧。'},
+     {s:'mn',t:'儀姐……那個，我有東西想給你看'},
+     {s:'b',t:'貓娘同學。聽說你上次威脅我老公，說要跟我告狀？'},
+     {s:'mn',t:'那是策略！是策略！'},
+     {s:'b',t:'嗯哼。那這個箱子是怎麼回事'},
+     {s:'mn',t:'這是在游泳池底下撈到的。廣順老師說，是公民課的意見箱'},
+     {s:'b',t:'……是我的沒錯。去年上「公共參與」，我讓大家匿名寫下對學校的想法，丟進這個箱子'},
+     {s:'b',t:'後來箱子不見了，我還以為被誰丟掉了。裡面的紙條……我一張都還沒讀過'},
+     {s:'fog',t:'（沒讀過……對……從來沒有人讀過……）'},
+     {s:'nar',t:'意見箱的縫隙裡，黑霧一絲一絲地滲了出來。'},
+     {s:'b',t:'貓娘，退後'},
+     {s:'mn',t:'等一下，這種時候大家要冷靜，千萬不要有……'},
+     {s:'mn',t:'「儀」見不合！',rim:1},
+     {s:'b',t:'…………你知道嗎，這就叫做市場失靈'},
+     {fx:'transform'},{s:'mn',t:'每一關都是我害的對不對🥀'},{fx:'boss'},{fx:'fight'}],
+   post:[{fx:'revert'},
+     {s:'b',t:'……我剛剛是不是把整間學校的股市都弄崩了'},
+     {s:'mn',t:'你剛剛還宣布我破產'},
+     {s:'b',t:'對不起。不過被黑霧附身的時候，我終於聽懂它在說什麼了'},
+     {s:'b',t:'它不是從外面來的。它就是這個箱子裡的紙條——所有寫了，卻沒有人讀過的話'},
+     {s:'mn',t:'那蒼哥那天在泳池做 67……'},
+     {s:'b',t:'67 是你們每天掛在嘴邊、卻沒有任何意思的話。它就是借著那些話，從池底爬出來的'},
+     {fx:'mem',on:1,label:'～ 黑霧的聲音 ～',hide:1},
+     {s:'fog',t:'你們每天都在說話。學生抱怨老師，老師抱怨學生'},
+     {s:'fog',t:'可是沒有人在聽。一句都沒有'},
+     {s:'fog',t:'所以我讓他們變強、變大聲。這樣……總該有人聽見了吧'},
+     {fx:'mem',on:0},
+     {s:'mn',t:'所以黑霧想要的……是「被聽見」？'},
+     {s:'b',t:'大概吧。可是它用的方法，只會讓大家更害怕彼此'},
+     {s:'nar',t:'儀姐打開意見箱。紙條幾乎都泡爛了，只剩最底下一張還看得清楚。'},
+     {s:'mn',t:'這個字……'},
+     {s:'mn',t:'這是我的字？可是我不記得我有寫過……'},
+     {s:'nar',t:'紙條上只寫了一句話——「拜託有人看看我。」'},
+     {s:'mn',t:'……'},
+     {s:'b',t:'箱子已經空了，黑霧的本體不在這裡。它會去找下一個「想被聽見」的人'},
+     {s:'mn',t:'好。那我們就去把它找出來'},
+     {fx:'clear',end:'未完待續……',next:'黑霧的本體，到底躲在興附的哪裡？'}]}];
 const BOSS_AI={
   guoshi:{1:[20,240],2:[130,320],3:[0,170]},
   junbao:{1:[0,210],2:[50,280],3:[0,320],4:[0,380]},
   yingzhu:{1:[0,210],2:[0,170],3:[30,250],4:[0,999]},
-  cangge:{1:[0,170],2:[60,320],3:[0,140],4:[0,999]}};
+  cangge:{1:[0,170],2:[60,320],3:[0,140],4:[0,999]},
+  guangshun:{1:[40,400],2:[0,200],3:[30,260],4:[0,999]},
+  shishi:{1:[20,260],2:[40,200],3:[0,9999],4:[0,999]}};
 
 // ---------- 故事對戰 ----------
 function chapterOpen(i){return i===0||UNL.set.has(STORY[i-1].id)}
 function newStoryGame(ci){const S=STORY[ci];newGame();G.fighters=[];G.dummy=null;
   const p=makeTeacher(mnIdx(),250,1),b=makeTeacher(CHARS.findIndex(c=>c.id===S.id),330,2);b.name='';
   p.face=1;b.face=-1;p.stocks=3;p.spawnX=140;b.spawnX=560;G.player=p;G.fighters.push(p,b);G.fogs=[];
-  G.story={ci,S,boss:b,fighting:0,mem:0,won:0,lost:0};G.camX=Math.max(0,Math.min(WORLD_W-W,(cx(p)+cx(b))/2-W/2))}
+  G.story={ci,S,boss:b,fighting:0,mem:0,won:0,lost:0,bg:S.bg||null};G.camX=Math.max(0,Math.min(WORLD_W-W,(cx(p)+cx(b))/2-W/2))}
 function setBossForm(b,k){const s=1+.5*Math.max(0,Math.min(1,k)),feet=b.y+b.h;b.scale=s>1.001?s:0;b.w=Math.round(14*(b.scale||1));b.h=Math.round(34*(b.scale||1));b.y=feet-b.h}
 function storyFight(){const S=G.story,C=S.S,b=S.boss,p=G.player;S.fighting=1;S.lift=0;state='play';$('#dlg').style.display='none';
   b.boss={ph2:0,cdm:C.cdm,enR:C.enR,fog:6,cl:4,echo:[],wk:12,weakT:0};b.maxHp=b.hp=C.hp;b.dmgMul=C.dm;b.name='';b.en=0;b.x=Math.max(b.x,cx(p)+150);fixOverlap(b);
@@ -2392,7 +2481,7 @@ function bossIntent(e){const it={mx:0,jump:false,atk:false,s:[0,0,0,0,0],h2:fals
   const B=e.boss,A=e.ai||(e.ai={th:.8,lastX:e.x,stuck:0});A.th-=1/60;
   const dx=cx(p)-cx(e),adx=Math.abs(dx),dy=(p.y+p.h)-(e.y+e.h);
   if(A.th<=0&&e.cast<=0&&e.atkT<=0){A.th=(B.ph2?.3:.5)+Math.random()*.3;const tab=BOSS_AI[e.char.id]||{};
-    for(const n of[4,1,2,3].sort(()=>Math.random()-.5)){const r=tab[n];if(!r)continue;if(n===4&&(e.en||0)<EN_MAX)continue;if(n<4&&e.cd[n]>0)continue;
+    for(const n of[4,1,2,3].sort(()=>Math.random()-.5)){const r=tab[n];if(!r)continue;if(n===4&&(e.en||0)<EN_MAX)continue;if(n<4&&e.cd[n]>0)continue;if(e.char.id==='shishi'&&n===3&&e.hp>e.maxHp*.75)continue;if(n===4&&e.char.id==='guangshun'&&G.pool)continue;
       if(adx<r[0]||adx>r[1])continue;if(n<4&&Math.abs(dy)>70&&n!==2)continue;if(Math.random()<.35)continue;
       e.face=Math.sign(dx)||e.face;it.s[n]=true;return it}}
   const reach=e.w/2+p.w/2+(e.char.atk[1].range*(e.scale||1))*.7;
@@ -2453,7 +2542,7 @@ function scNext(){if(!SC)return;SC.i++;const st=SC.steps[SC.i];if(!st)return;SC.
   if(st.fx==='transform'){SC.dur=3;sfx('doom');playMusic(S.S.song)}
   else if(st.fx==='revert'){SC.dur=1.8;sfx('summon')}
   else if(st.fx==='boss'){SC.dur=2.4;sfx('cutIn');G.shake=6}
-  else if(st.fx==='mem'){S.mem=st.on;S.bg=st.on?'pool':null;if(st.on){S.memX=b.x;b.x=G.camX+W/2-b.w/2;b.face=1}else{b.x=S.memX;b.face=-1}sfx('swap');scNext()}
+  else if(st.fx==='mem'){S.mem=st.on;S.memLabel=st.label||'～ 回憶 ～';S.memHide=!!st.hide;S.bg=st.on?(st.bg||S.S.bg||null):(S.S.bg||null);if(st.on){S.memX=b.x;b.x=G.camX+W/2-b.w/2;b.face=1}else{b.x=S.memX;b.face=-1}sfx('swap');scNext()}
   else if(st.fx==='fight'){storyFight()}
   else if(st.fx==='clear'){storyClear(st)}}
 function scFinishFx(st){const b=G.story.boss;if(st.fx==='transform'){setBossForm(b,1);b.redEye=1}else if(st.fx==='revert'){setBossForm(b,0);b.redEye=0}}
@@ -2461,7 +2550,7 @@ function scTap(){if(!SC||state!=='scene'||!SC.st)return;const st=SC.st;if(st.fx)
   if(SC.typ&&SC.typ.t*36<SC.typ.full.length){SC.typ.t=99;$('#dlgT').textContent=SC.typ.full;return}scNext()}
 function scSkip(){if(!SC||state!=='scene')return;let i=SC.i;if(SC.st&&SC.st.fx&&(SC.st.fx==='transform'||SC.st.fx==='revert'))scFinishFx(SC.st);
   for(i=SC.i+1;i<SC.steps.length;i++){const st=SC.steps[i];if(st.fx==='fight'||st.fx==='clear')break;
-    if(st.fx==='transform'||st.fx==='revert')scFinishFx(st);if(st.fx==='mem'){const S=G.story,b=S.boss;S.mem=st.on;S.bg=st.on?'pool':null;if(!st.on&&S.memX!=null){b.x=S.memX;b.face=-1}}}
+    if(st.fx==='transform'||st.fx==='revert')scFinishFx(st);if(st.fx==='mem'){const S=G.story,b=S.boss;S.mem=st.on;S.memLabel=st.label||'～ 回憶 ～';S.memHide=!!st.hide;S.bg=st.on?(st.bg||S.S.bg||null):(S.S.bg||null);if(!st.on&&S.memX!=null){b.x=S.memX;b.face=-1}}}
   SC.i=i-1;SC.rim=0;scNext()}
 function sceneUpdate(dt){if(!G||!SC)return;G.t+=dt;SC.t+=dt;const st=SC.st,S=G.story,b=S.boss,p=G.player;S.lift=(S.lift||0)+(40-(S.lift||0))*Math.min(1,dt*4);
   for(const q of G.parts){q.life-=dt;if(!q.ring){q.vy+=q.grav*dt;q.x+=q.vx*dt;q.y+=q.vy*dt}}G.parts=G.parts.filter(q=>q.life>0);
@@ -2470,7 +2559,7 @@ function sceneUpdate(dt){if(!G||!SC)return;G.t+=dt;SC.t+=dt;const st=SC.st,S=G.s
   for(const f of G.fighters){f.hurt=Math.max(0,f.hurt-dt);if(!f.onGround){f.vy=Math.min(f.vy+GRAV*dt,620);f.y+=f.vy*dt;if(f.y+f.h>=GROUND_Y){f.y=GROUND_Y-f.h;f.vy=0;f.onGround=true}}}
   const mid=S.mem?cx(b):(cx(p)+cx(b))/2,tg=Math.max(0,Math.min(WORLD_W-W,mid-W/2));G.camX+=(tg-G.camX)*Math.min(1,dt*4);
   if(SC.rim!=null&&SC.rim>0){SC.rim-=dt;if(SC.rim<=0){SC.rim=0;sfx('rim');floatT(cx(p)+14,p.y-30,'咚 咚 吃～','#ffd23f',12,1.6,-14)}}
-  if(S.mem&&Math.random()<dt*1.4)floatT(cx(b)+(Math.random()<.5?-10:10),b.y-8,Math.random()<.5?'6～':'7～','#ffe8a8',10,1,-25);
+  if(S.mem&&S.S.id==='cangge'&&Math.random()<dt*1.4)floatT(cx(b)+(Math.random()<.5?-10:10),b.y-8,Math.random()<.5?'6～':'7～','#ffe8a8',10,1,-25);
   if(SC.typ){SC.typ.t+=dt;const n=Math.min(SC.typ.full.length,Math.floor(SC.typ.t*36));const s=[...SC.typ.full].slice(0,n).join('');if($('#dlgT').textContent!==s&&SC.typ.t<99)$('#dlgT').textContent=s}
   if(!st||!st.fx)return;const k=SC.t/SC.dur;
   if(st.fx==='transform'){
@@ -2483,8 +2572,8 @@ function sceneUpdate(dt){if(!G||!SC)return;G.t+=dt;SC.t+=dt;const st=SC.st,S=G.s
   else if(st.fx==='boss'){if(k>=1)scNext()}}
 function storyClear(st){const S=G.story,id=S.S.id,ci=S.ci,c=CHARS.find(x=>x.id===id);const fresh=unlockChar(id);
   $('#dlg').style.display='none';SC=null;state='over';playMusic('menu');
-  $('#seT').textContent=st.end?'第一部・完':S.S.ch+' 通關！';
-  $('#seI').innerHTML='成功把<b>'+c.name+'（'+c.sub+'）</b>從黑霧中救回來了！'+(st.end?'<br><br>未完待續……下一站：<b>游泳池</b>':'');
+  $('#seT').textContent=st.end||S.S.ch+' 通關！';
+  $('#seI').innerHTML='成功把<b>'+c.name+'（'+c.sub+'）</b>從黑霧中救回來了！'+(st.next?'<br><br><b>'+st.next+'</b>':'');
   spriteTo($('#seC'),CHARS.indexOf(c),false);$('#seC').style.display='';
   $('#bSeNext').style.display=ci+1<STORY.length?'':'none';$('#bSeNext').textContent='下一章';$('#bSeNext').onclick=()=>storyStart(ci+1);
   show('stEnd');if(fresh)sfx('bell')}
@@ -2510,7 +2599,7 @@ function drawStoryWorld(g,ox,t){const S=G.story,b=S&&S.boss;
     else{const k=(f.t-.9)/.5,h=Math.round(150*Math.min(1,k*4)),w=Math.round(30*(1-k*.6));g.globalAlpha=1-k*.7;
       g.fillStyle='#14081c';g.fillRect(x-w/2-2,GROUND_Y-h,w+4,h);g.fillStyle='#4a1a6a';g.fillRect(x-w/2,GROUND_Y-h,w,h);g.fillStyle='#c08aff';g.fillRect(x-2,GROUND_Y-h,4,h);g.globalAlpha=1}}}
 function drawFighter(g,e,ox,t){
-  if(G.story&&G.story.mem&&e===G.player)return;
+  if(G.story&&G.story.mem&&(e===G.player||G.story.memHide))return;
   if(e.scale){g.save();g.translate(Math.round(cx(e)-ox),Math.round(e.y+e.h));g.scale(e.scale,e.scale);const s={x:e.x,y:e.y,w:e.w,h:e.h};e.w=14;e.h=34;e.x=-7;e.y=-34;
     try{drawTeacher(g,e,0,t);drawStars(g,e,0,t);drawStatus(g,e,0,t)}finally{Object.assign(e,s)}g.restore();return}
   if(e.kind==='dummy')drawDummy(g,e,ox,t);else drawTeacher(g,e,ox,t);drawStars(g,e,ox,t);drawStatus(g,e,ox,t)}
@@ -2521,7 +2610,7 @@ function redEyes(g,e,ox,t){const f=e.face,X=Math.round(e.x+e.w/2-ox),by=Math.rou
 function drawStoryHUD(g){const S=G.story,p=G.player,b=S.boss;
   if(S.mem){g.save();g.globalCompositeOperation='color';g.fillStyle='rgba(176,138,90,.85)';g.fillRect(0,0,W,H);g.restore();
     g.fillStyle='rgba(30,20,10,.35)';g.fillRect(0,0,W,10);g.fillRect(0,H-10,W,10);g.fillRect(0,0,14,H);g.fillRect(W-14,0,14,H);
-    drawFogFace(g,W/2,64,22,G.t);txt(g,'～ 回憶 ～',W/2,22,'#f2e2c0',10,'center')}
+    drawFogFace(g,W/2,64,22,G.t);txt(g,S.memLabel||'～ 回憶 ～',W/2,22,'#f2e2c0',10,'center')}
   if(state==='scene'){g.fillStyle='#000';g.fillRect(0,0,W,16);g.fillRect(0,H-16,W,16);
     const st=SC&&SC.st;
     if(st&&st.fx==='transform'){const k=SC.t/SC.dur;g.fillStyle='rgba(20,6,30,'+Math.min(.5,k*.9)+')';g.fillRect(0,16,W,H-32);if(k>.55&&k<.62){g.fillStyle='rgba(255,255,255,.7)';g.fillRect(0,0,W,H)}}
@@ -2551,7 +2640,7 @@ function buildStory(){const box=$('#chList');box.innerHTML='';STORY.forEach((S,i
   d.insertAdjacentHTML('beforeend','<i>'+(done?'★ 已通關・已救回'+c.name:open?'挑戰：'+c.name:'🔒 先通過上一章')+'</i>');
   d.onclick=()=>{auInit();sfx('ui');if(!open){toast('先通過'+STORY[i-1].ch+'才能挑戰');return}storyStart(i)};box.appendChild(d)})}
 
-window.__xf={get state(){return state},kb,latch,SC:()=>SC,ST:STORY,UNL,ss:storyStart,sk:scSkip,tap:scTap,AU,MUS,us:useSkill,pm:playMusic,mk:makeTeacher,ip:initPassives,SONGS,prepSong,musStep,dT:drawTeacher,bb:baseBody,CH:CHARS,get G(){return G},NET};
+window.__xf={get state(){return state},get AUTH(){return AUTH},upd:()=>updAcct(),kb,latch,SC:()=>SC,ST:STORY,UNL,ss:storyStart,sk:scSkip,tap:scTap,AU,MUS,us:useSkill,pm:playMusic,mk:makeTeacher,ip:initPassives,SONGS,prepSong,musStep,dT:drawTeacher,bb:baseBody,CH:CHARS,get G(){return G},NET};
 function sfxLabel(){$('#bSfx').innerHTML='<span>音效</span><i class="sw'+(AU.on?' on':'')+'"></i>'}sfxLabel();
 $('#bSfx').onclick=()=>{AU.on=!AU.on;try{localStorage.setItem('xfb_sfx',AU.on?'1':'0')}catch(_){}sfxLabel()};
 document.querySelectorAll('.mb,.card').forEach(b=>b.addEventListener('click',()=>{auInit();sfx('ui')}));
@@ -2890,6 +2979,62 @@ async function presStart(){if(PRES.ch)return;if(!LOCAL&&!(NET_CFG.url&&NET_CFG.k
   PRES.ch=joinChannel('xfb-online',PRES.key,{onPresence:l=>{PRES.list=l.filter(Boolean);PRES.n=PRES.list.length;presRender()},onReady:()=>presTrack()});
   presTrack()}
 setTimeout(presStart,300);
+// ---------- 全服聊天室 ----------
+const CHAT={list:[],unread:0,open:false,ch:null,ready:false,last:0,
+  guest:LOCAL?(()=>{try{return JSON.parse(sessionStorage.getItem('xfb_guest')||'null')}catch(_){return null}})():lsGet('xfb_guest',null),
+  gkey:LOCAL?('g'+Math.random().toString(36).slice(2,10)):(lsGet('xfb_gkey',null)||(()=>{const k='g'+Math.random().toString(36).slice(2,12);lsSet('xfb_gkey',k);return k})())};
+function chatSaveGuest(n){CHAT.guest=n;if(LOCAL){try{sessionStorage.setItem('xfb_guest',JSON.stringify(n))}catch(_){}}else lsSet('xfb_guest',n)}
+async function chatEnsureGuest(){if(CHAT.guest)return CHAT.guest;
+  if(LOCAL){const n=(lsGet('xfb_local_gseq',0)||0)+1;lsSet('xfb_local_gseq',n);chatSaveGuest(n);return n}
+  try{const sb=await sbInit();const{data,error}=await sb.rpc('xfb_guest_no');if(!error&&data)chatSaveGuest(Number(data))}catch(_){}return CHAT.guest}
+function chatName(){return ME?ME.name:(CHAT.guest?'訪客'+CHAT.guest:'訪客')}
+function chatAdd(m,fresh){if(!m||CHAT.list.some(x=>x.id===m.id))return;CHAT.list.push(m);CHAT.list.sort((a,b)=>a.id-b.id);if(CHAT.list.length>80)CHAT.list.splice(0,CHAT.list.length-80);
+  if(fresh){if(m.kind==='bc')chatBanner(m);else if(!CHAT.open&&!chatMine(m)){CHAT.unread++;chatBadge()}}
+  if(CHAT.open)chatRender()}
+function chatMine(m){return ME?m.uid===ME.uid:(m.gkey&&m.gkey===CHAT.gkey)}
+function chatDel(id){const i=CHAT.list.findIndex(x=>x.id===id);if(i>=0){CHAT.list.splice(i,1);if(CHAT.open)chatRender()}}
+function chatBadge(){const b=$('#chatBadge');if(!b)return;b.textContent=CHAT.unread>99?'99+':CHAT.unread;b.style.display=CHAT.unread?'':'none'}
+function chatTime(t){const d=new Date(t);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
+function chatRender(){const box=$('#chatList');const atBottom=box.scrollHeight-box.scrollTop-box.clientHeight<40;
+  box.innerHTML=CHAT.list.length?CHAT.list.map(m=>m.kind==='bc'?'<div class="cm bc"><b>📢 全服廣播</b><span>'+esc(m.msg)+'</span><i>'+chatTime(m.created_at)+'</i></div>':
+    '<div class="cm'+(chatMine(m)?' me':'')+(m.uid?'':' gs')+'"><b>'+esc(m.name)+'</b><span>'+esc(m.msg)+'</span><i>'+chatTime(m.created_at)+'</i></div>').join(''):'<div class="empty">還沒有人說話，來打聲招呼吧！</div>';
+  if(atBottom||CHAT.forceDown){box.scrollTop=box.scrollHeight;CHAT.forceDown=false}
+  $('#chatMe').textContent='你的名字：'+chatName();
+  const ad=!!(ME&&ME.admin);$('#chatAdm').style.display=ad?'':'none'}
+let bcT=0;function chatBanner(m){const e=$('#bcast');e.querySelector('span').textContent=m.msg;e.classList.remove('show');void e.offsetWidth;e.classList.add('show');sfx('bell');clearTimeout(bcT);bcT=setTimeout(()=>e.classList.remove('show'),Math.min(14000,6000+m.msg.length*120))}
+async function chatStart(){if(CHAT.ch)return;if(!ME)chatEnsureGuest();
+  if(LOCAL){const bc=new BroadcastChannel('xfb:chat');CHAT.ch=bc;CHAT.ready=true;
+    for(const m of lsGet('xfb_local_chat',[]))chatAdd(m,false);
+    bc.onmessage=ev=>{const d=ev.data;if(d.t==='ins')chatAdd(d.m,true);else if(d.t==='clr'){CHAT.list=[];if(CHAT.open)chatRender()}};return}
+  if(!(NET_CFG.url&&NET_CFG.key))return;
+  let sb;try{sb=await sbInit()}catch(_){return}
+  try{const{data}=await sb.from('xfb_chat').select('*').order('id',{ascending:false}).limit(60);if(data)for(const m of data.reverse())chatAdd(m,false)}catch(_){}
+  CHAT.ch=sb.channel('xfb-chat-db').on('postgres_changes',{event:'INSERT',schema:'public',table:'xfb_chat'},p=>chatAdd(p.new,true))
+    .on('postgres_changes',{event:'DELETE',schema:'public',table:'xfb_chat'},p=>{if(p.old&&p.old.id!=null)chatDel(p.old.id)})
+    .subscribe(s=>{CHAT.ready=s==='SUBSCRIBED'})}
+async function chatSend(){const inp=$('#chatIn'),msg=inp.value.trim(),bcMode=$('#chatBc').checked&&ME&&ME.admin;if(!msg)return;
+  if(msg.length>(bcMode?200:100)){toast('訊息太長了（最多 '+(bcMode?200:100)+' 字）');return}
+  if(Date.now()-CHAT.last<1500){toast('說慢一點～');return}CHAT.last=Date.now();
+  if(!ME)await chatEnsureGuest();
+  if(LOCAL){const m={id:Date.now(),created_at:new Date().toISOString(),uid:ME?ME.uid:null,gkey:ME?null:CHAT.gkey,name:bcMode?ME.name:chatName(),msg,kind:bcMode?'bc':'chat'};
+    const ls=lsGet('xfb_local_chat',[]);ls.push(m);lsSet('xfb_local_chat',ls.slice(-60));CHAT.ch.postMessage({t:'ins',m});inp.value='';CHAT.forceDown=true;chatAdd(m,bcMode);return}
+  try{const sb=await sbInit();const r=bcMode?await sb.rpc('xfb_chat_broadcast',{p_msg:msg}):await sb.rpc('xfb_chat_send',{p_msg:msg,p_guest:ME?null:CHAT.guest,p_gkey:ME?null:CHAT.gkey});
+    if(r.error)throw r.error;inp.value='';CHAT.forceDown=true;if(bcMode){$('#chatBc').checked=false;chatBcUI()}}
+  catch(e){const t=(e&&e.message)||'';toast(/too fast/.test(t)?'說慢一點～':/not admin/.test(t)?'沒有管理員權限':/function|schema|relation/.test(t)?'聊天室還沒在 Supabase 設定好（請執行 xfb_chat.sql）':'傳送失敗：'+t)}}
+async function chatClear(){if(!(ME&&ME.admin))return;if(!confirmTap('#chatClr'))return;
+  if(LOCAL){lsSet('xfb_local_chat',[]);CHAT.list=[];CHAT.ch.postMessage({t:'clr'});chatRender();return}
+  try{const sb=await sbInit();const r=await sb.rpc('xfb_chat_clear');if(r.error)throw r.error;CHAT.list=[];chatRender();toast('聊天室已清空')}catch(e){toast('清空失敗：'+((e&&e.message)||''))}}
+function confirmTap(sel){const b=$(sel);if(b.dataset.arm==='1'){b.dataset.arm='';b.textContent='清空聊天室';return true}b.dataset.arm='1';b.textContent='再按一次確定清空';setTimeout(()=>{b.dataset.arm='';b.textContent='清空聊天室'},3000);return false}
+function chatBcUI(){const on=$('#chatBc').checked;$('#chatIn').placeholder=on?'輸入全服廣播內容（所有人畫面上方都會跳出）':'輸入訊息…（最多 100 字）';$('#chatIn').maxLength=on?200:100;$('#chatRow').classList.toggle('bcm',on)}
+function openChat(){CHAT.open=true;CHAT.unread=0;chatBadge();CHAT.forceDown=true;show('chat');chatRender();if(!CHAT.ch)chatStart()}
+$('#bChat').onclick=()=>{sfx('ui');openChat()};
+$('#bChatBack').onclick=()=>{sfx('ui');CHAT.open=false;show('menu')};
+$('#chatSend').onclick=()=>{chatSend()};
+$('#chatIn').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();chatSend()}});
+$('#chatBc').onchange=chatBcUI;$('#chatClr').onclick=()=>chatClear();
+$('#bcast').onclick=()=>$('#bcast').classList.remove('show');
+setTimeout(chatStart,600);
+
 
 // ---------- 管理員 ----------
 const AD={list:[],stats:null};
