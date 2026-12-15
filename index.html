@@ -2278,7 +2278,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.1,(now-last)/1
 requestAnimationFrame(loop);
 
 // ================= 選單 =================
-function show(id){document.querySelectorAll('.scr').forEach(s=>{if(s.id!=='rot')s.classList.toggle('show',s.id===id)});if(id==='menu'&&typeof dockLayout==='function')requestAnimationFrame(dockLayout)}
+function show(id){document.querySelectorAll('.scr').forEach(s=>{if(s.id!=='rot')s.classList.toggle('show',s.id===id)});try{if(id!=='chat')CHAT.open=false;if(id==='menu'||id==='room'){dockMove(id);requestAnimationFrame(()=>{try{dockLayout()}catch(_){}})}}catch(_){}}
 function buildCards(){$('#bDAtk').style.display=selMode==='solo'?'':'none';$('#bGo').textContent=selMode==='solo'?'開始戰鬥':'選好了';const box=$('#cards');const st0=box.scrollTop;box.innerHTML='';CHARS.forEach((c,i)=>{if(c.id==='maoniang')return;const d=document.createElement('div');const lk=c.ok&&!unlocked(c);d.className='card'+(c.ok?'':' lock')+(lk?' lk':'')+(i===selChar?' sel':'');
   const[pc,pg]=mk(24,40);if(c.ok){drawTeacher(pg,baseBody({kind:'teacher',char:c,name:'',x:5,y:4,w:14,h:34,pal:c.pal,face:1,onGround:true}),0,0);if(lk){pg.globalCompositeOperation='source-atop';pg.fillStyle='rgba(20,18,31,.82)';pg.fillRect(0,0,24,40)}}else{pg.fillStyle='#3b3360';pg.fillRect(6,8,12,28);pg.fillStyle='#8a83b8';pg.font='14px '+FONT;pg.textAlign='center';pg.textBaseline='middle';pg.fillText("?",12,22)}
   d.appendChild(pc);d.insertAdjacentHTML('beforeend','<b>'+(c.ok?c.name:'？？？')+'</b><i>'+(lk?'🔒 故事解鎖':c.ok?c.sub:'敬請期待')+'</i>');
@@ -3136,29 +3136,33 @@ async function chatClear(){if(!(ME&&ME.admin))return;if(!confirmTap('#chatClr'))
   try{const sb=await sbInit();const r=await sb.rpc('xfb_chat_clear');if(r.error)throw r.error;CHAT.list=[];chatRender();toast('聊天室已清空')}catch(e){toast('清空失敗：'+((e&&e.message)||''))}}
 function confirmTap(sel){const b=$(sel);if(b.dataset.arm==='1'){b.dataset.arm='';b.textContent='清空聊天室';return true}b.dataset.arm='1';b.textContent='再按一次確定清空';setTimeout(()=>{b.dataset.arm='';b.textContent='清空聊天室'},3000);return false}
 function chatBcUI(){const on=$('#chatBc').checked;$('#chatIn').placeholder=on?'輸入全服廣播內容（所有人畫面上方都會跳出）':'輸入訊息…（最多 100 字）';$('#chatIn').maxLength=on?200:100;$('#chatRow').classList.toggle('bcm',on)}
-function openChat(){CHAT.open=true;CHAT.unread=0;chatBadge();CHAT.forceDown=true;show('chat');chatRender();if(!CHAT.ch)chatStart()}
+function openChat(){CHAT.from=$('#room').classList.contains('show')?'room':'menu';CHAT.open=true;CHAT.unread=0;chatBadge();CHAT.forceDown=true;show('chat');chatRender();if(!CHAT.ch)chatStart()}
 $('#bChat').onclick=()=>{sfx('ui');openChat()};
-$('#bChatBack').onclick=()=>{sfx('ui');CHAT.open=false;show('menu')};
+$('#bChatBack').onclick=()=>{sfx('ui');CHAT.open=false;if(CHAT.from==='room'&&NET.room&&!NET.started){show('room');renderRoom()}else show('menu')};
 $('#chatSend').onclick=()=>{chatSend($('#chatIn'))};$('#dockSend').onclick=()=>{chatSend($('#dockIn'))};
 $('#dockIn').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();chatSend($('#dockIn'))}});
 $('#chatIn').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();chatSend($('#chatIn'))}});
 $('#chatBc').onchange=chatBcUI;$('#chatClr').onclick=()=>chatClear();
 $('#bcast').onclick=()=>$('#bcast').classList.remove('show');
 const DOCK={min:lsGet('xfb_dock_min',false),tight:false};
-function dockShown(){return $('#menu').classList.contains('show')&&!DOCK.min&&!DOCK.tight}
-function dockLayout(){const d=$('#chatDock'),mini=$('#dockMini'),win=$('#menu .win');if(!d||!win)return;
-  d.style.width='';d.classList.remove('hid');const L=d.getBoundingClientRect().left||12,wl=win.getBoundingClientRect().left,w=Math.floor(wl-L-14);
+function dockHost(){return $('#room').classList.contains('show')?'room':'menu'}
+function dockMove(id){const sc=$('#'+id),d=$('#chatDock'),mi=$('#dockMini');if(!sc||!d)return;if(d.parentNode!==sc){sc.appendChild(d);sc.appendChild(mi);CHAT.forceDown=true;if(typeof chatRender==='function')chatRender()}}
+function dockShown(){return $('#'+dockHost()).classList.contains('show')&&!DOCK.min&&!DOCK.tight}
+function dockLayout(){const d=$('#chatDock'),mini=$('#dockMini'),host=dockHost(),win=host==='room'?null:$('#menu .win');if(!d||(host==='menu'&&!win))return;
+  d.style.width='';d.classList.remove('hid');const L=d.getBoundingClientRect().left||12;
+  let wl;if(win)wl=win.getBoundingClientRect().left;else{wl=innerWidth;for(const c of $('#room').children){if(c===d||c===mini)continue;const r=c.getBoundingClientRect();if(r.width>0&&r.height>0)wl=Math.min(wl,r.left)}}
+  const w=Math.floor(wl-L-14);
   DOCK.tight=w<150;if(!DOCK.tight)d.style.width=Math.min(280,w)+'px';
   const hide=DOCK.min||DOCK.tight;d.classList.toggle('hid',hide);mini.classList.toggle('hid',!hide);
   if(!hide&&CHAT.unread){CHAT.unread=0;chatBadge()}
-  const fb=$('#formBox'),ac=$('#acct');if(fb){const wr=win.getBoundingClientRect().right,R0=innerWidth-wr,ab=ac&&ac.offsetParent?ac.getBoundingClientRect().bottom:50,
+  const fb=host==='menu'?$('#formBox'):null,ac=$('#acct');if(fb){const wr=win.getBoundingClientRect().right,R0=innerWidth-wr,ab=ac&&ac.offsetParent?ac.getBoundingClientRect().bottom:50,
     sr=Math.max(12,innerWidth-(ac&&ac.offsetParent?ac.getBoundingClientRect().right:innerWidth-12)),fw=Math.floor(R0-sr-14);
     fb.style.right=sr+'px';fb.style.top=Math.round(ab+22)+'px';fb.classList.toggle('sm',fw<150);fb.style.width=fw>=150?Math.min(230,fw)+'px':'';fb.style.display=fw<70?'none':''}}
 $('#bDockMin').onclick=()=>{sfx('ui');DOCK.min=true;lsSet('xfb_dock_min',true);dockLayout()};
 $('#dockMini').onclick=()=>{sfx('ui');DOCK.min=false;lsSet('xfb_dock_min',false);dockLayout();if(DOCK.tight){openChat()}else{CHAT.forceDown=true;chatRender()}};
 addEventListener('resize',()=>setTimeout(dockLayout,60));if(window.visualViewport)visualViewport.addEventListener('resize',()=>setTimeout(dockLayout,60));
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>dockLayout()).catch(()=>{});
-setTimeout(()=>{chatStart();chatRender();dockLayout()},600);setInterval(()=>{if($('#menu').classList.contains('show'))dockLayout()},1500);
+setTimeout(()=>{chatStart();chatRender();dockLayout()},600);setInterval(()=>{if($('#menu').classList.contains('show')||$('#room').classList.contains('show'))dockLayout()},1500);
 
 
 // ---------- 管理員 ----------
