@@ -332,7 +332,9 @@ table.lb th{color:var(--y)}table.lb th,table.lb td{border-bottom:3px solid var(-
 .clist.dl{max-height:none;flex:1 1 auto;min-height:0;padding:5px;gap:3px;box-shadow:none;background:rgba(0,0,0,.25)}
 .dl .cm{display:block;font-size:12px;line-height:1.4}.dl .cm i{display:none}.dl .cm b{font-size:12px;margin-right:5px}.dl .cm.bc b{display:block}.dl .cm.bc{padding:3px 5px}.dl .empty{font-size:12px}
 .drow{display:flex;gap:4px}.drow input{flex:1;min-width:0;font:inherit;font-size:16px;padding:5px 7px;color:#14121f;background:#fff;border:2px solid var(--ink)}
-@media (max-width:620px),(max-height:300px){.dock{display:none}}
+#dockMini{position:absolute;left:max(12px,calc(env(safe-area-inset-left) + 6px));top:max(54px,calc(env(safe-area-inset-top) + 46px));z-index:2;font-size:14px;padding:8px 12px}
+#dockMini em{position:absolute;top:-8px;right:-8px;min-width:20px;padding:1px 5px;font-style:normal;font-size:12px;color:#fff;background:#e03a4a;box-shadow:0 0 0 2px var(--ink)}
+.dock.hid,#dockMini.hid{display:none!important}.dhd span{display:flex;gap:5px}
 </style>
 <div id="ctrl">
   <div id="pad"><div data-d="left">◀</div><div data-d="right">▶</div><i class="knob"></i></div>
@@ -367,9 +369,10 @@ table.lb th{color:var(--y)}table.lb th,table.lb td{border-bottom:3px solid var(-
   </div></div>
   <div id="acct"></div>
   <div class="olc" id="olcMenu"><i></i><span>在線 — 人</span></div>
-  <div class="dock" id="chatDock"><div class="dhd"><b>💬 聊天室</b><button class="chip" id="bChat">展開</button></div>
+  <div class="dock" id="chatDock"><div class="dhd"><b>💬 聊天室</b><span><button class="chip" id="bChat" style="display:none">廣播</button><button class="chip" id="bDockMin">縮小</button></span></div>
     <div class="clist dl scrollable" id="dockList"></div>
     <div class="drow"><input id="dockIn" maxlength="100" placeholder="說點什麼…" autocomplete="off" enterkeyhint="send"><button class="chip on" id="dockSend">送</button></div></div>
+  <button class="chip on" id="dockMini">💬 聊天室<em id="chatBadge" style="display:none">0</em></button>
 </div>
 
 <div class="scr" id="login">
@@ -2214,7 +2217,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.1,(now-last)/1
 requestAnimationFrame(loop);
 
 // ================= 選單 =================
-function show(id){document.querySelectorAll('.scr').forEach(s=>{if(s.id!=='rot')s.classList.toggle('show',s.id===id)})}
+function show(id){document.querySelectorAll('.scr').forEach(s=>{if(s.id!=='rot')s.classList.toggle('show',s.id===id)});if(id==='menu'&&typeof dockLayout==='function')requestAnimationFrame(dockLayout)}
 function buildCards(){$('#bDAtk').style.display=selMode==='solo'?'':'none';$('#bGo').textContent=selMode==='solo'?'開始戰鬥':'選好了';const box=$('#cards');const st0=box.scrollTop;box.innerHTML='';CHARS.forEach((c,i)=>{if(c.id==='maoniang')return;const d=document.createElement('div');const lk=c.ok&&!unlocked(c);d.className='card'+(c.ok?'':' lock')+(lk?' lk':'')+(i===selChar?' sel':'');
   const[pc,pg]=mk(24,40);if(c.ok){drawTeacher(pg,baseBody({kind:'teacher',char:c,name:'',x:5,y:4,w:14,h:34,pal:c.pal,face:1,onGround:true}),0,0);if(lk){pg.globalCompositeOperation='source-atop';pg.fillStyle='rgba(20,18,31,.82)';pg.fillRect(0,0,24,40)}}else{pg.fillStyle='#3b3360';pg.fillRect(6,8,12,28);pg.fillStyle='#8a83b8';pg.font='14px '+FONT;pg.textAlign='center';pg.textBaseline='middle';pg.fillText("?",12,22)}
   d.appendChild(pc);d.insertAdjacentHTML('beforeend','<b>'+(c.ok?c.name:'？？？')+'</b><i>'+(lk?'🔒 故事解鎖':c.ok?c.sub:'敬請期待')+'</i>');
@@ -3006,17 +3009,17 @@ async function chatEnsureGuest(){if(CHAT.guest)return CHAT.guest;
   try{const sb=await sbInit();const{data,error}=await sb.rpc('xfb_guest_no');if(!error&&data)chatSaveGuest(Number(data))}catch(_){}return CHAT.guest}
 function chatName(){return ME?ME.name:(CHAT.guest?'訪客'+CHAT.guest:'訪客')}
 function chatAdd(m,fresh){if(!m||m.id==null||typeof m.msg!=='string'||CHAT.list.some(x=>x.id===m.id))return;CHAT.list.push(m);CHAT.list.sort((a,b)=>a.id-b.id);if(CHAT.list.length>80)CHAT.list.splice(0,CHAT.list.length-80);
-  if(fresh){if(m.kind==='bc')chatBanner(m);else if(!CHAT.open&&!chatMine(m)){CHAT.unread++;chatBadge()}}
+  if(fresh){if(m.kind==='bc')chatBanner(m);else if(!CHAT.open&&!dockShown()&&!chatMine(m)){CHAT.unread++;chatBadge()}}
   chatRender()}
 function chatMine(m){return ME?m.uid===ME.uid:(m.gkey&&m.gkey===CHAT.gkey)}
 function chatDel(id){const i=CHAT.list.findIndex(x=>x.id===id);if(i>=0){CHAT.list.splice(i,1);chatRender()}}
 function chatBadge(){const b=$('#chatBadge');if(!b)return;b.textContent=CHAT.unread>99?'99+':CHAT.unread;b.style.display=CHAT.unread?'':'none'}
 function chatTime(t){const d=new Date(t);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
 function chatRender(){const html=CHAT.list.length?CHAT.list.map(m=>m.kind==='bc'?'<div class="cm bc"><b>📢 全服廣播</b><span>'+esc(m.msg)+'</span><i>'+chatTime(m.created_at)+'</i></div>':
-    '<div class="cm'+(chatMine(m)?' me':'')+(m.uid?'':' gs')+'"><b>'+esc(m.name)+'</b><span>'+esc(m.msg)+'</span><i>'+chatTime(m.created_at)+'</i></div>').join(''):'<div class="empty">還沒有人說話，來打聲招呼吧！</div>';
-  for(const box of[$('#chatList'),$('#dockList')]){if(!box)continue;const atBottom=box.scrollHeight-box.scrollTop-box.clientHeight<40||!box.dataset.init;box.innerHTML=html;if(atBottom||CHAT.forceDown){box.scrollTop=box.scrollHeight;box.dataset.init=1}}CHAT.forceDown=false;
+    '<div class="cm'+(chatMine(m)?' me':'')+(m.uid?'':' gs')+'"><b>'+esc(m.name)+'</b><span>'+esc(m.msg)+'</span><i>'+chatTime(m.created_at)+'</i></div>').join(''):'<div class="empty">還沒有人說話，來打聲招呼吧！</div>';const html2=CHAT.err?'<div class="cm bc"><b>⚠️</b><span>'+esc(CHAT.err)+'</span></div>'+html:html;
+  for(const box of[$('#chatList'),$('#dockList')]){if(!box)continue;const atBottom=box.scrollHeight-box.scrollTop-box.clientHeight<40||!box.dataset.init;box.innerHTML=html2;if(atBottom||CHAT.forceDown){box.scrollTop=box.scrollHeight;box.dataset.init=1}}CHAT.forceDown=false;
   $('#chatMe').textContent='你的名字：'+chatName();
-  const ad=!!(ME&&ME.admin);$('#chatAdm').style.display=ad?'':'none'}
+  const ad=!!(ME&&ME.admin);$('#chatAdm').style.display=ad?'':'none';$('#bChat').style.display=ad?'':'none'}
 let bcT=0;function chatBanner(m){const e=$('#bcast');e.querySelector('span').textContent=m.msg;e.classList.remove('show');void e.offsetWidth;e.classList.add('show');sfx('bell');clearTimeout(bcT);bcT=setTimeout(()=>e.classList.remove('show'),Math.min(14000,6000+m.msg.length*120))}
 async function chatStart(){if(CHAT.ch)return;if(!ME)chatEnsureGuest();
   if(LOCAL){const bc=new BroadcastChannel('xfb:chat');CHAT.ch=bc;CHAT.ready=true;
@@ -3024,15 +3027,16 @@ async function chatStart(){if(CHAT.ch)return;if(!ME)chatEnsureGuest();
     bc.onmessage=ev=>{const d=ev.data;if(d.t==='ins')chatAdd(d.m,true);else if(d.t==='clr'){CHAT.list=[];chatRender()}};return}
   if(!(NET_CFG.url&&NET_CFG.key))return;
   let sb;try{sb=await sbInit()}catch(_){return}
-  try{const{data}=await sb.from('xfb_chat').select('*').order('id',{ascending:false}).limit(60);if(data)for(const m of data.reverse())chatAdd(m,false)}catch(_){}
+  try{const{data,error}=await sb.from('xfb_chat').select('*').order('id',{ascending:false}).limit(60);if(error)chatErr(error);else{CHAT.err='';if(data)for(const m of data.reverse())chatAdd(m,false)}}catch(e){chatErr(e)}
   CHAT.ch=sb.channel('xfb-chat-db').on('postgres_changes',{event:'INSERT',schema:'public',table:'xfb_chat'},p=>{const m=p&&p.new;if(m&&m.id!=null&&typeof m.msg==='string')chatAdd(m,true);else chatFetchNew()})
     .on('postgres_changes',{event:'DELETE',schema:'public',table:'xfb_chat'},p=>{if(p.old&&p.old.id!=null)chatDel(p.old.id)})
     .subscribe(s=>{CHAT.ready=s==='SUBSCRIBED'})}
 let chatFetching=false;
 async function chatFetchNew(){if(LOCAL||chatFetching)return;chatFetching=true;
   try{const sb=await sbInit(),mx=CHAT.list.reduce((a,m)=>Math.max(a,m.id),0);
-    const{data}=await sb.from('xfb_chat').select('*').gt('id',mx).order('id',{ascending:true}).limit(60);
-    if(data)for(const m of data)chatAdd(m,mx>0)}catch(_){}chatFetching=false}
+    const{data,error}=await sb.from('xfb_chat').select('*').gt('id',mx).order('id',{ascending:true}).limit(60);
+    if(error)chatErr(error);else{if(CHAT.err){CHAT.err='';chatRender()}if(data)for(const m of data)chatAdd(m,mx>0)}}catch(e){chatErr(e)}chatFetching=false}
+function chatErr(e){const t=(e&&e.message)||String(e);CHAT.err=/permission|denied|42501/i.test(t)?'讀不到聊天紀錄：資料表沒有開放讀取權限（請執行 xfb_chat_fix.sql）':'讀取聊天失敗：'+t;chatRender()}
 setInterval(()=>{if(!LOCAL&&CHAT.ch&&!document.hidden)chatFetchNew()},8000);
 async function chatSend(inp){inp=inp||$('#chatIn');const msg=inp.value.trim(),bcMode=inp.id==='chatIn'&&$('#chatBc').checked&&ME&&ME.admin;if(!msg)return;
   if(msg.length>(bcMode?200:100)){toast('訊息太長了（最多 '+(bcMode?200:100)+' 字）');return}
@@ -3056,7 +3060,18 @@ $('#dockIn').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){
 $('#chatIn').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();chatSend($('#chatIn'))}});
 $('#chatBc').onchange=chatBcUI;$('#chatClr').onclick=()=>chatClear();
 $('#bcast').onclick=()=>$('#bcast').classList.remove('show');
-setTimeout(()=>{chatStart();chatRender()},600);
+const DOCK={min:lsGet('xfb_dock_min',false),tight:false};
+function dockShown(){return $('#menu').classList.contains('show')&&!DOCK.min&&!DOCK.tight}
+function dockLayout(){const d=$('#chatDock'),mini=$('#dockMini'),win=$('#menu .win');if(!d||!win)return;
+  d.style.width='';d.classList.remove('hid');const L=d.getBoundingClientRect().left||12,wl=win.getBoundingClientRect().left,w=Math.floor(wl-L-14);
+  DOCK.tight=w<150;if(!DOCK.tight)d.style.width=Math.min(280,w)+'px';
+  const hide=DOCK.min||DOCK.tight;d.classList.toggle('hid',hide);mini.classList.toggle('hid',!hide);
+  if(!hide&&CHAT.unread){CHAT.unread=0;chatBadge()}}
+$('#bDockMin').onclick=()=>{sfx('ui');DOCK.min=true;lsSet('xfb_dock_min',true);dockLayout()};
+$('#dockMini').onclick=()=>{sfx('ui');DOCK.min=false;lsSet('xfb_dock_min',false);dockLayout();if(DOCK.tight){openChat()}else{CHAT.forceDown=true;chatRender()}};
+addEventListener('resize',()=>setTimeout(dockLayout,60));if(window.visualViewport)visualViewport.addEventListener('resize',()=>setTimeout(dockLayout,60));
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>dockLayout()).catch(()=>{});
+setTimeout(()=>{chatStart();chatRender();dockLayout()},600);setInterval(()=>{if($('#menu').classList.contains('show'))dockLayout()},1500);
 
 
 // ---------- 管理員 ----------
