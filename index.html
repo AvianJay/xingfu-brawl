@@ -340,6 +340,9 @@ table.lb th{color:var(--y)}table.lb th,table.lb td{border-bottom:3px solid var(-
 #dockMini em{position:absolute;top:-8px;right:-8px;min-width:20px;padding:1px 5px;font-style:normal;font-size:12px;color:#fff;background:#e03a4a;box-shadow:0 0 0 2px var(--ink)}
 .dock.hid,#dockMini.hid{display:none!important}.dhd span{display:flex;gap:5px}
 #adStats .vs b{color:#7fd3f7}
+.fbox{position:absolute;z-index:2;display:flex;flex-direction:column;gap:4px;padding:10px 12px;color:#fff;text-decoration:none;background:var(--nv);box-shadow:inset 0 0 0 3px #f7c23a,0 0 0 3px var(--ink),0 5px 0 #000;touch-action:manipulation}
+.fbox b{color:#ffd23f;font-size:15px}.fbox span{font-size:12px;line-height:1.45;color:#dfe2ff}.fbox i{font-style:normal;font-size:13px;color:#14121f;background:#ffd23f;padding:5px 8px;text-align:center;margin-top:2px;box-shadow:inset 0 -3px 0 #c8962a}
+.fbox:active{translate:0 2px}.fbox.sm{padding:8px}.fbox.sm span,.fbox.sm i{display:none}
 </style>
 <div id="ctrl">
   <div id="pad"><div data-d="left">◀</div><div data-d="right">▶</div><i class="knob"></i></div>
@@ -377,6 +380,7 @@ table.lb th{color:var(--y)}table.lb th,table.lb td{border-bottom:3px solid var(-
   <div class="dock" id="chatDock"><div class="dhd"><b>💬 聊天室</b><span><button class="chip" id="bChat" style="display:none">廣播</button><button class="chip" id="bDockMin">縮小</button></span></div>
     <div class="clist dl scrollable" id="dockList"></div>
     <div class="drow"><input id="dockIn" maxlength="100" placeholder="說點什麼…" autocomplete="off" enterkeyhint="send"><button class="chip on" id="dockSend">送</button></div></div>
+  <a class="fbox" id="formBox" href="https://forms.gle/JDYXbBCn6sGCC1ZNA" target="_blank" rel="noopener"><b>📮 老師投稿</b><span>想看到哪位老師加入遊戲？<br>也可以回報 Bug</span><i>點我填表單 ▶</i></a>
   <button class="chip on" id="dockMini">💬 聊天室<em id="chatBadge" style="display:none">0</em></button>
 </div>
 
@@ -3071,7 +3075,10 @@ function dockLayout(){const d=$('#chatDock'),mini=$('#dockMini'),win=$('#menu .w
   d.style.width='';d.classList.remove('hid');const L=d.getBoundingClientRect().left||12,wl=win.getBoundingClientRect().left,w=Math.floor(wl-L-14);
   DOCK.tight=w<150;if(!DOCK.tight)d.style.width=Math.min(280,w)+'px';
   const hide=DOCK.min||DOCK.tight;d.classList.toggle('hid',hide);mini.classList.toggle('hid',!hide);
-  if(!hide&&CHAT.unread){CHAT.unread=0;chatBadge()}}
+  if(!hide&&CHAT.unread){CHAT.unread=0;chatBadge()}
+  const fb=$('#formBox'),ac=$('#acct');if(fb){const wr=win.getBoundingClientRect().right,R0=innerWidth-wr,ab=ac&&ac.offsetParent?ac.getBoundingClientRect().bottom:50,
+    sr=Math.max(12,innerWidth-(ac&&ac.offsetParent?ac.getBoundingClientRect().right:innerWidth-12)),fw=Math.floor(R0-sr-14);
+    fb.style.right=sr+'px';fb.style.top=Math.round(ab+22)+'px';fb.classList.toggle('sm',fw<150);fb.style.width=fw>=150?Math.min(230,fw)+'px':'';fb.style.display=fw<70?'none':''}}
 $('#bDockMin').onclick=()=>{sfx('ui');DOCK.min=true;lsSet('xfb_dock_min',true);dockLayout()};
 $('#dockMini').onclick=()=>{sfx('ui');DOCK.min=false;lsSet('xfb_dock_min',false);dockLayout();if(DOCK.tight){openChat()}else{CHAT.forceDown=true;chatRender()}};
 addEventListener('resize',()=>setTimeout(dockLayout,60));if(window.visualViewport)visualViewport.addEventListener('resize',()=>setTimeout(dockLayout,60));
