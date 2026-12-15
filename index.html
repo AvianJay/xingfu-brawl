@@ -339,6 +339,7 @@ table.lb th{color:var(--y)}table.lb th,table.lb td{border-bottom:3px solid var(-
 #dockMini{position:absolute;left:max(12px,calc(env(safe-area-inset-left) + 6px));top:max(54px,calc(env(safe-area-inset-top) + 46px));z-index:2;font-size:14px;padding:8px 12px}
 #dockMini em{position:absolute;top:-8px;right:-8px;min-width:20px;padding:1px 5px;font-style:normal;font-size:12px;color:#fff;background:#e03a4a;box-shadow:0 0 0 2px var(--ink)}
 .dock.hid,#dockMini.hid{display:none!important}.dhd span{display:flex;gap:5px}
+#adStats .vs b{color:#7fd3f7}
 </style>
 <div id="ctrl">
   <div id="pad"><div data-d="left">◀</div><div data-d="right">▶</div><i class="knob"></i></div>
@@ -3081,7 +3082,14 @@ setTimeout(()=>{chatStart();chatRender();dockLayout()},600);setInterval(()=>{if(
 // ---------- 管理員 ----------
 const AD={list:[],stats:null};
 function fmtT(t){if(!t)return'—';const d=new Date(t);return(d.getMonth()+1)+'/'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
-function adRenderStats(){const st=AD.stats||{};$('#adStats').innerHTML=[['註冊人數',st.users??'—'],['今天新註冊',st.today??'—'],['目前在線',PRES.n||0],['登入中的玩家',new Set(PRES.list.filter(m=>m.uid).map(m=>m.uid)).size],['總對戰場數',st.games??'—'],['全服金幣',st.coins??'—']].map(([k,v])=>'<div>'+k+'<b>'+v+'</b></div>').join('')}
+function adRenderStats(){const st=AD.stats||{};$('#adStats').innerHTML=[['註冊人數',st.users??'—'],['今天新註冊',st.today??'—'],['目前在線',PRES.n||0],['登入中的玩家',new Set(PRES.list.filter(m=>m.uid).map(m=>m.uid)).size],['總對戰場數',st.games??'—'],['全服金幣',st.coins??'—']].map(([k,v])=>'<div>'+k+'<b>'+v+'</b></div>').join('')+adVisitHtml()}
+function adVisitHtml(){const v=AD.visits;if(v===undefined)return'';if(v&&v.err)return'<div class="vs">網頁造訪<b style="font-size:12px">'+esc(v.err)+'</b></div>';const f=x=>x==null?'—':Number(x).toLocaleString();return[['網頁總造訪',v&&v.total],['今天造訪',v&&v.today],['近 7 天造訪',v&&v.week],['不重複裝置',v&&v.devices],['今天不重複裝置',v&&v.today_devices]].map(([k,x])=>'<div class="vs">'+k+'<b>'+f(x)+'</b></div>').join('')}
+async function adLoadVisits(){if(LOCAL){const v=lsGet('xfb_local_visits',[]),t0=new Date();t0.setHours(0,0,0,0);AD.visits={total:v.length,today:v.filter(t=>t>=+t0).length,week:v.filter(t=>Date.now()-t<6048e5).length,devices:1,today_devices:v.some(t=>t>=+t0)?1:0};adRenderStats();return}
+  try{const sb=await sbInit();const{data,error}=await sb.rpc('xfb_visit_stats');if(error)throw error;AD.visits=data}catch(e){AD.visits={err:/function|schema/i.test((e&&e.message)||'')?'請先在 Supabase 執行 xfb_visits.sql':'讀取失敗'}}adRenderStats()}
+function trackVisit(){try{if(sessionStorage.getItem('xfb_vis'))return;sessionStorage.setItem('xfb_vis','1')}catch(_){}
+  if(LOCAL){const v=lsGet('xfb_local_visits',[]);v.push(Date.now());lsSet('xfb_local_visits',v.slice(-5000));return}
+  if(!(NET_CFG.url&&NET_CFG.key))return;sbInit().then(sb=>sb.rpc('xfb_visit',{p_dkey:CHAT.gkey})).catch(()=>{})}
+setTimeout(trackVisit,1500);
 function adRenderList(){const q=$('#adSearch').value.trim().toLowerCase(),on=new Set(PRES.list.filter(m=>m.uid).map(m=>m.uid));
   const rows=AD.list.filter(u=>!q||u.username.toLowerCase().includes(q));
   $('#adList').innerHTML=rows.length?'<table class="ad"><tr><th>名稱</th><th>金幣</th><th>勝場</th><th>場數</th><th>註冊</th><th>最後登入</th><th></th></tr>'+rows.map(u=>
@@ -3090,7 +3098,7 @@ function adRenderList(){const q=$('#adSearch').value.trim().toLowerCase(),on=new
     '<td class="tm">'+fmtT(u.created_at)+'</td><td class="tm">'+fmtT(u.last_sign_in_at)+'</td>'+
     '<td><button class="chip" data-a="save">儲存</button>'+(ME&&u.id===ME.uid?'':'<button class="chip del" data-a="del">刪除</button>')+'</td></tr>').join('')+'</table>':'<div class="empty">沒有符合的玩家</div>'}
 async function adLoad(keep){const m=$('#adMsg');if(!keep)m.textContent='讀取中…';
-  try{AD.list=await AUTH.adminList();AD.stats=await AUTH.adminStats(AD.list);if(!keep)m.textContent='';adRenderStats();adRenderList()}
+  adLoadVisits();try{AD.list=await AUTH.adminList();AD.stats=await AUTH.adminStats(AD.list);if(!keep)m.textContent='';adRenderStats();adRenderList()}
   catch(e){m.textContent=/admin|permission|not find|function/i.test(e.message)?'沒有管理員權限，或還沒在 Supabase 執行管理員 SQL':'讀取失敗：'+e.message}}
 function openAdmin(){if(!ME||!ME.admin)return;show('admin');adRenderStats();adLoad()}
 $('#bAdBack').onclick=()=>{show('menu');updAcct()};$('#bAdRefresh').onclick=()=>{sfx('ui');adLoad()};
