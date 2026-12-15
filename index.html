@@ -294,8 +294,9 @@ table.lb th{color:var(--y)}table.lb th,table.lb td{border-bottom:3px solid var(-
 @media (pointer:fine){#ctrl .b,#pad{opacity:.55}}
 
 /* 故事模式 */
-.chs{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;max-width:100%}
-.chc{width:clamp(96px,calc((100vw - 140px)/6),136px);display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 6px;background:var(--nv);border:3px solid #14121f;box-shadow:inset 0 0 0 2px var(--rim),0 4px 0 #000;cursor:pointer;text-align:center}
+.chs{display:flex;flex-wrap:nowrap;gap:12px;justify-content:flex-start;width:100%;max-width:100%;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity;padding:6px max(12px,env(safe-area-inset-right)) 12px max(12px,env(safe-area-inset-left));scrollbar-width:none;cursor:grab}.chs::-webkit-scrollbar{display:none}.chs.drag{cursor:grabbing;scroll-snap-type:none}
+.scrollx,.scrollx *{touch-action:pan-x!important}.chs>.chc{flex:none;scroll-snap-align:center}.chs>.chc:first-child{margin-left:auto}.chs>.chc:last-child{margin-right:auto}
+.chc{width:150px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 6px;background:var(--nv);border:3px solid #14121f;box-shadow:inset 0 0 0 2px var(--rim),0 4px 0 #000;cursor:pointer;text-align:center}
 .chc em{font-style:normal;font-size:11px;color:#9aa3d6}.chc b{font-size:14px;color:var(--acc);min-height:1.2em}.chc i{font-style:normal;font-size:10px;color:#cfd2f5}
 .chc canvas{width:48px;height:80px;image-rendering:pixelated}
 .chc.done{box-shadow:inset 0 0 0 2px #f7c23a,0 4px 0 #000}.chc.done i{color:#ffd23f}
@@ -309,7 +310,7 @@ table.lb th{color:var(--y)}table.lb th,table.lb td{border-bottom:3px solid var(-
 .dtx{flex:1;min-width:0}#dlgN{display:block;font-size:14px;margin-bottom:4px}#dlgT{margin:0;font-size:17px;line-height:1.5;color:#fff;white-space:pre-wrap}
 .dnx{position:absolute;right:12px;bottom:6px;font-style:normal;color:#ffd23f;animation:pxBob 1s steps(2) infinite}
 #dlg.nar #dlgT{color:#d8dbf5;font-style:italic}#dlg.fogv .dbox{border-color:#c08aff;background:rgba(26,8,36,.95)}#dlg.fogv #dlgT{color:#e8d0ff}
-@media (max-height:420px){.dbox{min-height:66px;padding:7px 10px;bottom:max(10px,env(safe-area-inset-bottom))}#dlgP{width:48px;height:48px}#dlgT{font-size:14px}#dlgN{font-size:12px;margin-bottom:2px}.chc{padding:5px}.chc canvas{width:36px;height:60px}#stEnd canvas{width:48px;height:80px}}
+@media (max-height:420px){.dbox{min-height:66px;padding:7px 10px;bottom:max(10px,env(safe-area-inset-bottom))}#dlgP{width:48px;height:48px}#dlgT{font-size:14px}#dlgN{font-size:12px;margin-bottom:2px}.chc{padding:5px;width:128px}.chc canvas{width:36px;height:60px}#stEnd canvas{width:48px;height:80px}}
 
 /* 聊天室 */
 #bChat{position:relative}#chatBadge{position:absolute;top:-6px;right:-6px;min-width:20px;padding:1px 5px;font-style:normal;font-size:12px;color:#fff;background:#e03a4a;box-shadow:0 0 0 2px var(--ink)}
@@ -324,6 +325,14 @@ table.lb th{color:var(--y)}table.lb th,table.lb td{border-bottom:3px solid var(-
 .cfoot{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;color:#fff;flex-wrap:wrap;padding:5px 10px;background:var(--nv);box-shadow:0 0 0 3px var(--ink)}.cfoot>span:last-child{display:flex;align-items:center;gap:8px}.cfoot label{display:flex;align-items:center;gap:5px;color:#ffd23f;white-space:nowrap;cursor:pointer}.cfoot input[type=checkbox]{all:revert;width:16px;height:16px;margin:0;accent-color:#e03a4a}
 #bcast{position:fixed;left:50%;top:max(10px,env(safe-area-inset-top));translate:-50% -160%;z-index:90;max-width:min(680px,92vw);display:flex;gap:10px;align-items:center;padding:8px 16px;color:#fff;font-size:15px;background:#5a1a2a;box-shadow:inset 0 0 0 3px #ff6a7a,0 0 0 3px var(--ink),0 6px 0 #000;transition:translate .35s steps(6);pointer-events:auto}
 #bcast.show{translate:-50% 0}#bcast b{flex:none;color:#ffd23f}
+
+/* 主選單常駐聊天側欄 */
+.dock{position:absolute;left:max(12px,calc(env(safe-area-inset-left) + 6px));top:max(54px,calc(env(safe-area-inset-top) + 46px));bottom:max(12px,env(safe-area-inset-bottom));width:min(270px,calc(50vw - 200px));display:flex;flex-direction:column;gap:5px;padding:6px;background:rgba(20,18,40,.88);box-shadow:inset 0 0 0 3px var(--rim),0 0 0 3px var(--ink),0 5px 0 #000;z-index:2}
+.dhd{display:flex;justify-content:space-between;align-items:center;color:#fff;font-size:13px;padding:0 2px}.dhd b{color:#ffd23f}
+.clist.dl{max-height:none;flex:1 1 auto;min-height:0;padding:5px;gap:3px;box-shadow:none;background:rgba(0,0,0,.25)}
+.dl .cm{display:block;font-size:12px;line-height:1.4}.dl .cm i{display:none}.dl .cm b{font-size:12px;margin-right:5px}.dl .cm.bc b{display:block}.dl .cm.bc{padding:3px 5px}.dl .empty{font-size:12px}
+.drow{display:flex;gap:4px}.drow input{flex:1;min-width:0;font:inherit;font-size:16px;padding:5px 7px;color:#14121f;background:#fff;border:2px solid var(--ink)}
+@media (max-width:620px),(max-height:300px){.dock{display:none}}
 </style>
 <div id="ctrl">
   <div id="pad"><div data-d="left">◀</div><div data-d="right">▶</div><i class="knob"></i></div>
@@ -353,12 +362,14 @@ table.lb th{color:var(--y)}table.lb th,table.lb td{border-bottom:3px solid var(-
   <button class="mb c-pk" id="bOnline">連線對戰<small>隨機配對／友誼賽</small></button>
   <button class="mb c-gr" id="bBoard">排行榜</button>
   <button class="mb c-cy" id="bHelp">操作說明</button>
-  <button class="mb c-pk" id="bChat">聊天室<small>全服一起聊</small><em id="chatBadge" style="display:none">0</em></button>
   <button class="mb tog" id="bMus2">音樂</button>
   <button class="mb tog" id="bFs2">全螢幕</button>
   </div></div>
   <div id="acct"></div>
   <div class="olc" id="olcMenu"><i></i><span>在線 — 人</span></div>
+  <div class="dock" id="chatDock"><div class="dhd"><b>💬 聊天室</b><button class="chip" id="bChat">展開</button></div>
+    <div class="clist dl scrollable" id="dockList"></div>
+    <div class="drow"><input id="dockIn" maxlength="100" placeholder="說點什麼…" autocomplete="off" enterkeyhint="send"><button class="chip on" id="dockSend">送</button></div></div>
 </div>
 
 <div class="scr" id="login">
@@ -424,7 +435,7 @@ table.lb th{color:var(--y)}table.lb th,table.lb td{border-bottom:3px solid var(-
   <button class="mb" id="bHelpBack">知道了</button>
 </div>
 
-<div class="scr" id="story"><h2>故事模式</h2><div class="sub2">黑霧籠罩興附</div><div class="chs" id="chList"></div><div class="row"><button class="mb ghost sm" id="bStBack">返回</button></div></div>
+<div class="scr" id="story"><h2>故事模式</h2><div class="sub2">黑霧籠罩興附</div><div class="chs scrollx" id="chList"></div><div class="row"><button class="mb ghost sm" id="bStBack">返回</button></div></div>
 <div class="scr" id="stEnd"><div class="logo" id="seT">通關！</div><canvas id="seC" width="48" height="80"></canvas><div class="sub2" id="seI"></div><div class="row"><button class="mb" id="bSeNext">下一章</button><button class="mb c-cy" id="bSeMenu">故事選單</button></div></div>
 <div id="dlg"><button id="dlgSkip">跳過 ▶▶</button><div class="dbox"><canvas id="dlgP" width="40" height="40"></canvas><div class="dtx"><b id="dlgN"></b><p id="dlgT"></p></div><i class="dnx">▼</i></div></div>
 <div class="scr" id="pause">
@@ -473,7 +484,7 @@ try{screen.orientation&&screen.orientation.addEventListener('change',fitSoon)}ca
 setInterval(()=>fit(),300);fit(true);
 
 // 防止手機捲動、縮放、長按
-document.addEventListener('touchmove',e=>{if(e.target.closest&&e.target.closest('.info,.scrollable,input'))return;e.preventDefault()},{passive:false});
+document.addEventListener('touchmove',e=>{if(e.target.closest&&e.target.closest('.info,.scrollable,.scrollx,input'))return;e.preventDefault()},{passive:false});
 document.addEventListener('gesturestart',e=>e.preventDefault());
 document.addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('dblclick',e=>e.preventDefault());
@@ -2633,12 +2644,18 @@ function spriteTo(cv,ci,lock){const g=cv.getContext('2d');g.imageSmoothingEnable
   const[pc,pg]=mk(24,40);drawTeacher(pg,baseBody({kind:'teacher',char:c,name:'',x:5,y:4,w:14,h:34,pal:c.pal,face:1,onGround:true}),0,0);
   if(lock){pg.globalCompositeOperation='source-atop';pg.fillStyle='#14121f';pg.fillRect(0,0,24,40)}g.drawImage(pc,0,0,cv.width,cv.height)}
 function setBtnLabels(c){const b=c.btn;$('#s1t').textContent=b[0];$('#s3t').textContent=b[2];$('#s4t').textContent=b[3];if(typeof s2t!=='undefined'&&s2t)s2t.textContent=b[1]}
-function buildStory(){const box=$('#chList');box.innerHTML='';STORY.forEach((S,i)=>{const open=chapterOpen(i),done=UNL.set.has(S.id),c=CHARS.find(x=>x.id===S.id);
+function buildStory(){const box=$('#chList');box.innerHTML='';chsDrag(box);STORY.forEach((S,i)=>{const open=chapterOpen(i),done=UNL.set.has(S.id),c=CHARS.find(x=>x.id===S.id);
   const d=document.createElement('div');d.className='chc'+(open?'':' lock')+(done?' done':'');
   const cv=document.createElement('canvas');cv.width=48;cv.height=80;spriteTo(cv,CHARS.indexOf(c),!open);
   d.innerHTML='<em>'+S.ch+'</em><b>'+(open?S.name:'？？？')+'</b>';d.appendChild(cv);
   d.insertAdjacentHTML('beforeend','<i>'+(done?'★ 已通關・已救回'+c.name:open?'挑戰：'+c.name:'🔒 先通過上一章')+'</i>');
-  d.onclick=()=>{auInit();sfx('ui');if(!open){toast('先通過'+STORY[i-1].ch+'才能挑戰');return}storyStart(i)};box.appendChild(d)})}
+  d.onclick=()=>{if(box._moved)return;auInit();sfx('ui');if(!open){toast('先通過'+STORY[i-1].ch+'才能挑戰');return}storyStart(i)};box.appendChild(d)});
+  const cur=[...box.children][Math.max(0,STORY.findIndex((S,i)=>chapterOpen(i)&&!UNL.set.has(S.id)))]||box.lastChild;requestAnimationFrame(()=>{if(cur)box.scrollLeft=cur.offsetLeft-(box.clientWidth-cur.offsetWidth)/2})}
+function chsDrag(box){if(box._dg)return;box._dg=1;let down=false,sx=0,sl=0;
+  box.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')return;down=true;box._moved=false;sx=e.clientX;sl=box.scrollLeft});
+  addEventListener('pointermove',e=>{if(!down)return;const dx=e.clientX-sx;if(Math.abs(dx)>5){box._moved=true;box.classList.add('drag')}box.scrollLeft=sl-dx});
+  addEventListener('pointerup',()=>{if(!down)return;down=false;box.classList.remove('drag');setTimeout(()=>box._moved=false,0)});
+  box.addEventListener('wheel',e=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX)){box.scrollLeft+=e.deltaY;e.preventDefault()}},{passive:false})}
 
 window.__xf={get state(){return state},get AUTH(){return AUTH},upd:()=>updAcct(),kb,latch,SC:()=>SC,ST:STORY,UNL,ss:storyStart,sk:scSkip,tap:scTap,AU,MUS,us:useSkill,pm:playMusic,mk:makeTeacher,ip:initPassives,SONGS,prepSong,musStep,dT:drawTeacher,bb:baseBody,CH:CHARS,get G(){return G},NET};
 function sfxLabel(){$('#bSfx').innerHTML='<span>音效</span><i class="sw'+(AU.on?' on':'')+'"></i>'}sfxLabel();
@@ -2988,38 +3005,43 @@ async function chatEnsureGuest(){if(CHAT.guest)return CHAT.guest;
   if(LOCAL){const n=(lsGet('xfb_local_gseq',0)||0)+1;lsSet('xfb_local_gseq',n);chatSaveGuest(n);return n}
   try{const sb=await sbInit();const{data,error}=await sb.rpc('xfb_guest_no');if(!error&&data)chatSaveGuest(Number(data))}catch(_){}return CHAT.guest}
 function chatName(){return ME?ME.name:(CHAT.guest?'訪客'+CHAT.guest:'訪客')}
-function chatAdd(m,fresh){if(!m||CHAT.list.some(x=>x.id===m.id))return;CHAT.list.push(m);CHAT.list.sort((a,b)=>a.id-b.id);if(CHAT.list.length>80)CHAT.list.splice(0,CHAT.list.length-80);
+function chatAdd(m,fresh){if(!m||m.id==null||typeof m.msg!=='string'||CHAT.list.some(x=>x.id===m.id))return;CHAT.list.push(m);CHAT.list.sort((a,b)=>a.id-b.id);if(CHAT.list.length>80)CHAT.list.splice(0,CHAT.list.length-80);
   if(fresh){if(m.kind==='bc')chatBanner(m);else if(!CHAT.open&&!chatMine(m)){CHAT.unread++;chatBadge()}}
-  if(CHAT.open)chatRender()}
+  chatRender()}
 function chatMine(m){return ME?m.uid===ME.uid:(m.gkey&&m.gkey===CHAT.gkey)}
-function chatDel(id){const i=CHAT.list.findIndex(x=>x.id===id);if(i>=0){CHAT.list.splice(i,1);if(CHAT.open)chatRender()}}
+function chatDel(id){const i=CHAT.list.findIndex(x=>x.id===id);if(i>=0){CHAT.list.splice(i,1);chatRender()}}
 function chatBadge(){const b=$('#chatBadge');if(!b)return;b.textContent=CHAT.unread>99?'99+':CHAT.unread;b.style.display=CHAT.unread?'':'none'}
 function chatTime(t){const d=new Date(t);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
-function chatRender(){const box=$('#chatList');const atBottom=box.scrollHeight-box.scrollTop-box.clientHeight<40;
-  box.innerHTML=CHAT.list.length?CHAT.list.map(m=>m.kind==='bc'?'<div class="cm bc"><b>📢 全服廣播</b><span>'+esc(m.msg)+'</span><i>'+chatTime(m.created_at)+'</i></div>':
+function chatRender(){const html=CHAT.list.length?CHAT.list.map(m=>m.kind==='bc'?'<div class="cm bc"><b>📢 全服廣播</b><span>'+esc(m.msg)+'</span><i>'+chatTime(m.created_at)+'</i></div>':
     '<div class="cm'+(chatMine(m)?' me':'')+(m.uid?'':' gs')+'"><b>'+esc(m.name)+'</b><span>'+esc(m.msg)+'</span><i>'+chatTime(m.created_at)+'</i></div>').join(''):'<div class="empty">還沒有人說話，來打聲招呼吧！</div>';
-  if(atBottom||CHAT.forceDown){box.scrollTop=box.scrollHeight;CHAT.forceDown=false}
+  for(const box of[$('#chatList'),$('#dockList')]){if(!box)continue;const atBottom=box.scrollHeight-box.scrollTop-box.clientHeight<40||!box.dataset.init;box.innerHTML=html;if(atBottom||CHAT.forceDown){box.scrollTop=box.scrollHeight;box.dataset.init=1}}CHAT.forceDown=false;
   $('#chatMe').textContent='你的名字：'+chatName();
   const ad=!!(ME&&ME.admin);$('#chatAdm').style.display=ad?'':'none'}
 let bcT=0;function chatBanner(m){const e=$('#bcast');e.querySelector('span').textContent=m.msg;e.classList.remove('show');void e.offsetWidth;e.classList.add('show');sfx('bell');clearTimeout(bcT);bcT=setTimeout(()=>e.classList.remove('show'),Math.min(14000,6000+m.msg.length*120))}
 async function chatStart(){if(CHAT.ch)return;if(!ME)chatEnsureGuest();
   if(LOCAL){const bc=new BroadcastChannel('xfb:chat');CHAT.ch=bc;CHAT.ready=true;
     for(const m of lsGet('xfb_local_chat',[]))chatAdd(m,false);
-    bc.onmessage=ev=>{const d=ev.data;if(d.t==='ins')chatAdd(d.m,true);else if(d.t==='clr'){CHAT.list=[];if(CHAT.open)chatRender()}};return}
+    bc.onmessage=ev=>{const d=ev.data;if(d.t==='ins')chatAdd(d.m,true);else if(d.t==='clr'){CHAT.list=[];chatRender()}};return}
   if(!(NET_CFG.url&&NET_CFG.key))return;
   let sb;try{sb=await sbInit()}catch(_){return}
   try{const{data}=await sb.from('xfb_chat').select('*').order('id',{ascending:false}).limit(60);if(data)for(const m of data.reverse())chatAdd(m,false)}catch(_){}
-  CHAT.ch=sb.channel('xfb-chat-db').on('postgres_changes',{event:'INSERT',schema:'public',table:'xfb_chat'},p=>chatAdd(p.new,true))
+  CHAT.ch=sb.channel('xfb-chat-db').on('postgres_changes',{event:'INSERT',schema:'public',table:'xfb_chat'},p=>{const m=p&&p.new;if(m&&m.id!=null&&typeof m.msg==='string')chatAdd(m,true);else chatFetchNew()})
     .on('postgres_changes',{event:'DELETE',schema:'public',table:'xfb_chat'},p=>{if(p.old&&p.old.id!=null)chatDel(p.old.id)})
     .subscribe(s=>{CHAT.ready=s==='SUBSCRIBED'})}
-async function chatSend(){const inp=$('#chatIn'),msg=inp.value.trim(),bcMode=$('#chatBc').checked&&ME&&ME.admin;if(!msg)return;
+let chatFetching=false;
+async function chatFetchNew(){if(LOCAL||chatFetching)return;chatFetching=true;
+  try{const sb=await sbInit(),mx=CHAT.list.reduce((a,m)=>Math.max(a,m.id),0);
+    const{data}=await sb.from('xfb_chat').select('*').gt('id',mx).order('id',{ascending:true}).limit(60);
+    if(data)for(const m of data)chatAdd(m,mx>0)}catch(_){}chatFetching=false}
+setInterval(()=>{if(!LOCAL&&CHAT.ch&&!document.hidden)chatFetchNew()},8000);
+async function chatSend(inp){inp=inp||$('#chatIn');const msg=inp.value.trim(),bcMode=inp.id==='chatIn'&&$('#chatBc').checked&&ME&&ME.admin;if(!msg)return;
   if(msg.length>(bcMode?200:100)){toast('訊息太長了（最多 '+(bcMode?200:100)+' 字）');return}
   if(Date.now()-CHAT.last<1500){toast('說慢一點～');return}CHAT.last=Date.now();
   if(!ME)await chatEnsureGuest();
   if(LOCAL){const m={id:Date.now(),created_at:new Date().toISOString(),uid:ME?ME.uid:null,gkey:ME?null:CHAT.gkey,name:bcMode?ME.name:chatName(),msg,kind:bcMode?'bc':'chat'};
     const ls=lsGet('xfb_local_chat',[]);ls.push(m);lsSet('xfb_local_chat',ls.slice(-60));CHAT.ch.postMessage({t:'ins',m});inp.value='';CHAT.forceDown=true;chatAdd(m,bcMode);return}
   try{const sb=await sbInit();const r=bcMode?await sb.rpc('xfb_chat_broadcast',{p_msg:msg}):await sb.rpc('xfb_chat_send',{p_msg:msg,p_guest:ME?null:CHAT.guest,p_gkey:ME?null:CHAT.gkey});
-    if(r.error)throw r.error;inp.value='';CHAT.forceDown=true;if(bcMode){$('#chatBc').checked=false;chatBcUI()}}
+    if(r.error)throw r.error;inp.value='';CHAT.forceDown=true;setTimeout(chatFetchNew,300);if(bcMode){$('#chatBc').checked=false;chatBcUI()}}
   catch(e){const t=(e&&e.message)||'';toast(/too fast/.test(t)?'說慢一點～':/not admin/.test(t)?'沒有管理員權限':/function|schema|relation/.test(t)?'聊天室還沒在 Supabase 設定好（請執行 xfb_chat.sql）':'傳送失敗：'+t)}}
 async function chatClear(){if(!(ME&&ME.admin))return;if(!confirmTap('#chatClr'))return;
   if(LOCAL){lsSet('xfb_local_chat',[]);CHAT.list=[];CHAT.ch.postMessage({t:'clr'});chatRender();return}
@@ -3029,11 +3051,12 @@ function chatBcUI(){const on=$('#chatBc').checked;$('#chatIn').placeholder=on?'�
 function openChat(){CHAT.open=true;CHAT.unread=0;chatBadge();CHAT.forceDown=true;show('chat');chatRender();if(!CHAT.ch)chatStart()}
 $('#bChat').onclick=()=>{sfx('ui');openChat()};
 $('#bChatBack').onclick=()=>{sfx('ui');CHAT.open=false;show('menu')};
-$('#chatSend').onclick=()=>{chatSend()};
-$('#chatIn').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();chatSend()}});
+$('#chatSend').onclick=()=>{chatSend($('#chatIn'))};$('#dockSend').onclick=()=>{chatSend($('#dockIn'))};
+$('#dockIn').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();chatSend($('#dockIn'))}});
+$('#chatIn').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();chatSend($('#chatIn'))}});
 $('#chatBc').onchange=chatBcUI;$('#chatClr').onclick=()=>chatClear();
 $('#bcast').onclick=()=>$('#bcast').classList.remove('show');
-setTimeout(chatStart,600);
+setTimeout(()=>{chatStart();chatRender()},600);
 
 
 // ---------- 管理員 ----------
