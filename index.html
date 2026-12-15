@@ -349,6 +349,7 @@ table.lb th{color:var(--y)}table.lb th,table.lb td{border-bottom:3px solid var(-
 #adStats .vs b{color:#7fd3f7}
 .fbox{position:absolute;z-index:2;display:flex;flex-direction:column;gap:4px;padding:10px 12px;color:#fff;text-decoration:none;background:var(--nv);box-shadow:inset 0 0 0 3px #f7c23a,0 0 0 3px var(--ink),0 5px 0 #000;touch-action:manipulation}
 .fbox b{color:#ffd23f;font-size:15px}.fbox span{font-size:12px;line-height:1.45;color:#dfe2ff}.fbox i{font-style:normal;font-size:13px;color:#14121f;background:#ffd23f;padding:5px 8px;text-align:center;margin-top:2px;box-shadow:inset 0 -3px 0 #c8962a}
+.fbox.ig{box-shadow:inset 0 0 0 3px #e85db0,0 0 0 3px var(--ink),0 5px 0 #000}.fbox.ig b{color:#ff9ad5}.fbox.ig i{color:#fff;background:linear-gradient(90deg,#f9a23a,#e8457c 50%,#8a4cf0);box-shadow:inset 0 -3px 0 rgba(0,0,0,.25)}
 .fbox:active{translate:0 2px}.fbox.sm{padding:8px}.fbox.sm span,.fbox.sm i{display:none}
 
 /* 商店 */
@@ -431,6 +432,7 @@ b.rb{background:linear-gradient(90deg,#ff7a7a,#ffd23f,#7aff9a,#7fe0ff,#d0a0ff);-
     <div class="clist dl scrollable" id="dockList"></div>
     <div class="drow"><input id="dockIn" maxlength="100" placeholder="說點什麼…" autocomplete="off" enterkeyhint="send"><button class="chip on" id="dockSend">送</button></div></div>
   <a class="fbox" id="formBox" href="https://forms.gle/JDYXbBCn6sGCC1ZNA" target="_blank" rel="noopener"><b>📮 老師投稿</b><span>想看到哪位老師加入遊戲？<br>也可以回報 Bug</span><i>點我填表單 ▶</i></a>
+  <a class="fbox ig" id="igBox" href="https://www.instagram.com/shch_brawl/" target="_blank" rel="noopener"><b>📸 追蹤官方 IG</b><span>最新角色、更新消息<br>都在這裡公布！</span><i>@shch_brawl ▶</i></a>
   <button class="chip on" id="dockMini">💬 聊天室<em id="chatBadge" style="display:none">0</em></button>
 </div>
 
@@ -3191,7 +3193,9 @@ function dockLayout(){const d=$('#chatDock'),mini=$('#dockMini'),host=dockHost()
   if(!hide&&CHAT.unread){CHAT.unread=0;chatBadge()}
   const fb=host==='menu'?$('#formBox'):null,ac=$('#acct');if(fb){const wr=win.getBoundingClientRect().right,R0=innerWidth-wr,ab=ac&&ac.offsetParent?ac.getBoundingClientRect().bottom:50,
     sr=Math.max(12,innerWidth-(ac&&ac.offsetParent?ac.getBoundingClientRect().right:innerWidth-12)),fw=Math.floor(R0-sr-14);
-    fb.style.right=sr+'px';fb.style.top=Math.round(ab+22)+'px';fb.classList.toggle('sm',fw<150);fb.style.width=fw>=150?Math.min(230,fw)+'px':'';fb.style.display=fw<70?'none':''}}
+    fb.style.right=sr+'px';fb.style.top=Math.round(ab+22)+'px';fb.classList.toggle('sm',fw<150);fb.style.width=fw>=150?Math.min(230,fw)+'px':'';fb.style.display=fw<70?'none':'';
+    const ig=$('#igBox');if(ig){ig.style.right=sr+'px';ig.style.bottom='max(14px,env(safe-area-inset-bottom))';ig.style.top='';ig.classList.toggle('sm',fw<150);ig.style.width=fw>=150?Math.min(230,fw)+'px':'';ig.style.display=fw<70?'none':'';
+      if(ig.style.display===''){const fr=fb.style.display===''?fb.getBoundingClientRect().bottom:0;if(ig.getBoundingClientRect().top<fr+12){ig.classList.add('sm');if(ig.getBoundingClientRect().top<fr+8)ig.style.display='none'}}}}}
 $('#bDockMin').onclick=()=>{sfx('ui');DOCK.min=true;lsSet('xfb_dock_min',true);dockLayout()};
 $('#dockMini').onclick=()=>{sfx('ui');DOCK.min=false;lsSet('xfb_dock_min',false);dockLayout();if(DOCK.tight){openChat()}else{CHAT.forceDown=true;chatRender()}};
 addEventListener('resize',()=>setTimeout(dockLayout,60));if(window.visualViewport)visualViewport.addEventListener('resize',()=>setTimeout(dockLayout,60));
