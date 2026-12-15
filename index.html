@@ -80,6 +80,13 @@ input:focus{outline:none;border-color:#ffd23f}
 .empty{color:#7d77a8;font-size:13px;text-align:center;padding:8px}
 .scrollable{overflow-y:auto;-webkit-overflow-scrolling:touch}.scrollable,.scrollable *{touch-action:pan-y!important}
 #rmList{width:min(520px,100%);max-height:38vh}
+#invBox{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(8,6,20,.72);z-index:6}#invBox.show{display:flex}
+.invw{display:flex;flex-direction:column;align-items:center;gap:10px;width:min(440px,92vw);max-height:92%;padding:14px;background:var(--nv);box-shadow:inset 0 0 0 3px var(--rim),0 0 0 4px var(--ink),0 6px 0 #000}
+.invw h3{margin:0;color:#ffd23f;font-size:18px;text-shadow:0 2px 0 var(--ink)}#invList{width:100%;max-height:52vh;overflow:auto}#invList .chip[disabled]{opacity:.5}
+#invList .empty{text-align:center;color:#aeb8ee;font-size:13px;padding:10px}
+#invPop{position:fixed;left:50%;top:max(12px,env(safe-area-inset-top));translate:-50% 0;z-index:90;display:none;flex-direction:column;align-items:center;gap:8px;padding:10px 16px;color:#fff;font-size:14px;text-align:center;background:var(--nv);box-shadow:inset 0 0 0 3px var(--rim),0 0 0 4px var(--ink),0 6px 0 #000}
+#invPop.show{display:flex;animation:invIn .3s ease-out}#invPop b{color:#ffd23f}#invPop .row{gap:10px}
+@keyframes invIn{from{transform:translateY(-30px);opacity:0}to{transform:none;opacity:1}}
 .code{color:#ffd23f;letter-spacing:4px}
 #bdList{width:min(560px,100%);max-height:62vh}
 table.lb{width:100%;border-collapse:collapse;font-size:13px}table.lb th,table.lb td{padding:5px 6px;text-align:left;border-bottom:1px solid #2a2448}table.lb td:nth-child(n+3),table.lb th:nth-child(n+3){text-align:right}table.lb tr.me td{color:#ffd23f}
@@ -453,9 +460,11 @@ b.rb{background:linear-gradient(90deg,#ff7a7a,#ffd23f,#7aff9a,#7fe0ff,#d0a0ff);-
   <h2>房間代碼 <span id="rmCode" class="code"></span></h2><div class="sub2" id="rmMode"></div>
   <div class="mrow" id="rmModes"></div>
   <div class="panel scrollable" id="rmList"></div>
-  <div class="row"><button class="mb c-pk sm" id="bRmLeave">離開</button><button class="mb c-gr sm" id="bRmChar">換角色</button><button class="mb c-nv sm" id="bRmTeam">換隊</button><button class="mb sm" id="bRmStart">開始對戰</button></div>
+  <div class="row"><button class="mb c-pk sm" id="bRmLeave">離開</button><button class="mb c-gr sm" id="bRmChar">換角色</button><button class="mb c-nv sm" id="bRmTeam">換隊</button><button class="mb c-cy sm" id="bRmInv">邀請</button><button class="mb sm" id="bRmStart">開始對戰</button></div>
   <div class="msg" id="rmMsg"></div>
+  <div id="invBox"><div class="invw"><h3>邀請在線玩家</h3><div class="sub2" id="invHint"></div><div class="panel scrollable" id="invList"></div><button class="mb c-cy sm" id="bInvClose">關閉</button></div></div>
 </div>
+<div id="invPop"><div id="invTxt"></div><div class="row"><button class="mb sm" id="bInvYes">加入</button><button class="mb c-pk sm" id="bInvNo">忽略</button></div></div>
 
 <div class="scr" id="result"><div class="rsConf" id="rsConf"></div><div class="logo" id="rsTitle">勝利！</div><div class="rsBoard" id="rsBoard"></div><div class="sub2" id="rsInfo"></div><div class="row"><button class="mb" id="bRsRoom">回到房間</button><button class="mb" id="bRsLobby">回連線大廳</button><button class="mb c-cy" id="bRsMenu">主選單</button></div></div>
 <div id="cdOv"><b id="cdNum"></b></div>
@@ -2896,7 +2905,7 @@ function joinRoom(code,host,auto,mode,uids){code=(code||'').toUpperCase().trim()
         if(NET.hostSeen||NET.members.some(m=>m.host)){NET.hostSeen=NET.hostSeen||Date.now();$('#rmMsg').textContent='';if(tries>12)clearInterval(NET.helloTimer)}
         else{NET.room.send('hello',{u:ME.uid});if(++tries>=12){clearInterval(NET.helloTimer);leaveRoom();onMsg('找不到這個房間（可能已關閉）')}}},1000);
       setTimeout(()=>NET.room&&NET.room.send('hello',{u:ME.uid}),400)}}}
-function leaveRoom(silent){clearTimeout(NET.autoTimer);inChClose();clearInterval(NET.helloTimer);if(NET.room){if(NET.host)NET.room.send('close',{});NET.room.leave();NET.room=null}NET.members=[];NET.code=null;NET.host=false;NET.started=false;
+function leaveRoom(silent){try{invClose()}catch(_){}clearTimeout(NET.autoTimer);inChClose();clearInterval(NET.helloTimer);if(NET.room){if(NET.host)NET.room.send('close',{});NET.room.leave();NET.room=null}NET.members=[];NET.code=null;NET.host=false;NET.started=false;
   if(NET.lobby)NET.lobby.track(lobbyMeta({st:'idle'}));if(!silent){show('online');renderOnline()}}
 function hostMeta(){return NET.members.find(m=>m.host)}
 function roomPresence(list){NET.members=list.slice().sort((a,b)=>a.t-b.t||(a.uid<b.uid?-1:1));const H=hostMeta();
@@ -2918,7 +2927,7 @@ function roomMsg(e,d){
   else if(e==='snap'&&NET.role==='client'){if(performance.now()-(NET.p2pSnapAt||0)>400)applySnap(d)}
   else if(e==='end'&&NET.role==='client')showResult(d.win,d.teams);
   else if(e==='close'&&!NET.host){if(NET.started&&state==='play'&&!(G&&G.online&&G.online.over))netAbort('房主離線，對戰中止');else if(!NET.started){leaveRoom();onMsg('房主已關閉房間')}}}
-function renderRoom(){const n=MODES[NET.mode].n;$('#rmCode').textContent=NET.code||'';$('#rmMode').textContent='模式 '+NET.mode+'　'+NET.members.length+' / '+n+' 人'+(NET.host?'　（你是房主）':'');
+function renderRoom(){{const bi=$('#bRmInv');if(bi)bi.style.display=NET.auto?'none':'';if($('#invBox').classList.contains('show'))setTimeout(invRender,0)}const n=MODES[NET.mode].n;$('#rmCode').textContent=NET.code||'';$('#rmMode').textContent='模式 '+NET.mode+'　'+NET.members.length+' / '+n+' 人'+(NET.host?'　（你是房主）':'');
   $('#rmModes').innerHTML=NET.host?Object.keys(MODES).map(m=>'<button class="chip'+(m===NET.mode?' on':'')+'" data-m="'+m+'">'+m+'</button>').join(''):'';
   if(NET.host)$('#rmModes').insertAdjacentHTML('beforeend','<button class="chip'+(NET.pub?' on':'')+'" id="bPub">'+(NET.pub?'公開中 ✓':'設為公開')+'</button>');
   $('#rmModes').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{sfx('ui');NET.mode=b.dataset.m;NET.room.track(roomMeta());hostLobby();renderRoom()});
@@ -3074,15 +3083,40 @@ function updAcct(){const a=$('#acct');if(ME)a.innerHTML='<b>'+esc(ME.name)+'</b>
   const bo=$('#bLogout');if(bo)bo.onclick=async()=>{sfx('ui');leaveLobby();await AUTH.signOut();updAcct()};const bi=$('#bAcct');if(bi)bi.onclick=()=>{sfx('ui');openLogin()};const ba=$('#bAdmin');if(ba)ba.onclick=()=>{sfx('ui');openAdmin()};presTrack()}
 // ---------- 在線人數 ----------
 const PRES={ch:null,key:'k'+Math.random().toString(36).slice(2,10),list:[],n:0};
-function presMeta(){return{uid:ME?ME.uid:null,name:ME?ME.name:null,t:Date.now()}}
+function presSt(){return state==='play'&&G?'play':NET.room?(NET.started?'play':'room'):'idle'}
+function presMeta(){PRES.st=presSt();return{uid:ME?ME.uid:null,name:ME?ME.name:null,st:PRES.st,t:PRES.t0||(PRES.t0=Date.now())}}
 function presTrack(){if(PRES.ch)PRES.ch.track(presMeta())}
 function presRender(){const n=PRES.n,t=n?'在線 '+n+' 人':'在線 — 人';document.querySelectorAll('.olc').forEach(e=>{e.querySelector('span').textContent=t;e.classList.toggle('off',!n)});
   if($('#admin').classList.contains('show'))adRenderStats()}
 async function presStart(){if(PRES.ch)return;if(!LOCAL&&!(NET_CFG.url&&NET_CFG.key))return;
   if(!LOCAL){try{await sbInit()}catch(_){return}}
-  PRES.ch=joinChannel('xfb-online',PRES.key,{onPresence:l=>{PRES.list=l.filter(Boolean);PRES.n=PRES.list.length;presRender()},onReady:()=>presTrack()});
+  PRES.ch=joinChannel('xfb-online',PRES.key,{onPresence:l=>{PRES.list=l.filter(Boolean);PRES.n=PRES.list.length;presRender();if($('#invBox').classList.contains('show'))invRender()},onMsg:(e,d)=>{if(e==='inv')invRecv(d)},onReady:()=>presTrack()});
   presTrack()}
 setTimeout(presStart,300);
+setInterval(()=>{if(PRES.ch&&presSt()!==PRES.st)presTrack()},1500);
+// ---------- 邀請在線玩家進房間 ----------
+const INV={sent:{},pop:null,popT:0};
+function invOpen(){if(!NET.room||NET.auto)return;sfx('ui');$('#invBox').classList.add('show');invRender()}
+function invClose(){$('#invBox').classList.remove('show')}
+function invRender(){const box=$('#invList');if(!box)return;const inRoom=new Set(NET.members.map(m=>m.uid)),seen=new Map();
+  for(const m of PRES.list){if(!m||!m.uid||m.uid===ME.uid)continue;const o=seen.get(m.uid);if(!o||(o.st!=='idle'&&m.st==='idle'))seen.set(m.uid,m)}
+  const full=NET.members.length>=MODES[NET.mode].n,L=[...seen.values()].sort((a,b)=>(a.st==='idle'?0:1)-(b.st==='idle'?0:1)||String(a.name).localeCompare(String(b.name)));
+  $('#invHint').textContent=full?'房間已滿，無法再邀請':'在線的登入玩家 '+L.length+' 人（訪客要先登入才能被邀請）';
+  if(!L.length){box.innerHTML='<div class="empty">目前沒有其他登入中的玩家</div>';return}
+  box.innerHTML=L.map(m=>{const inr=inRoom.has(m.uid),cd=INV.sent[m.uid]&&Date.now()-INV.sent[m.uid]<15000,busy=m.st!=='idle';
+    const tag=inr?'已在房間':busy?(m.st==='play'?'遊戲中':'在別的房間'):'閒置中';
+    const dis=inr||full||cd;return '<div class="rm"><span>'+esc(m.name||'玩家')+' <i>'+tag+'</i></span><button class="chip'+(dis?'':' on')+'" data-u="'+esc(m.uid)+'"'+(dis?' disabled':'')+'>'+(cd?'已邀請':'邀請')+'</button></div>'}).join('');
+  box.querySelectorAll('button[data-u]').forEach(b=>b.onclick=()=>invSend(b.dataset.u))}
+function invSend(uid){if(!PRES.ch||!NET.room)return;const m=PRES.list.find(x=>x&&x.uid===uid);
+  PRES.ch.send('inv',{to:uid,from:ME.uid,name:ME.name,code:NET.code,mode:NET.mode,id:Math.random().toString(36).slice(2,8)});
+  INV.sent[uid]=Date.now();sfx('ui');toast('已邀請 '+((m&&m.name)||'玩家'));invRender();setTimeout(()=>{if($('#invBox').classList.contains('show'))invRender()},15100)}
+function invRecv(d){if(!d||!ME||d.to!==ME.uid||d.from===ME.uid)return;if(NET.room||(state==='play'&&G))return;
+  INV.pop=d;$('#invTxt').innerHTML='<b>'+esc(d.name||'玩家')+'</b> 邀請你加入房間<br><span class="code">'+esc(d.code)+'</span>　模式 '+esc(d.mode||'1v1');
+  const e=$('#invPop');e.classList.remove('show');void e.offsetWidth;e.classList.add('show');sfx('ui');clearTimeout(INV.popT);INV.popT=setTimeout(()=>e.classList.remove('show'),20000)}
+async function invAccept(){const d=INV.pop;$('#invPop').classList.remove('show');clearTimeout(INV.popT);if(!d||NET.room)return;if(state==='play'&&G){toast('請先結束目前的遊戲');return}
+  sfx('ui');if(!NET.lobby)await enterLobby();if(!NET.room)joinRoom(d.code,false,false)}
+$('#bRmInv').onclick=invOpen;$('#bInvClose').onclick=()=>{sfx('ui');invClose()};
+$('#bInvYes').onclick=invAccept;$('#bInvNo').onclick=()=>{sfx('ui');$('#invPop').classList.remove('show');clearTimeout(INV.popT)};
 // ---------- 全服聊天室 ----------
 const CHAT={list:[],unread:0,open:false,ch:null,ready:false,last:0,
   guest:LOCAL?(()=>{try{return JSON.parse(sessionStorage.getItem('xfb_guest')||'null')}catch(_){return null}})():lsGet('xfb_guest',null),
