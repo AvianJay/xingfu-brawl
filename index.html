@@ -3283,7 +3283,7 @@ $('#shopList').addEventListener('click',e=>{const b=e.target.closest('[data-a]')
 $('#shopPrev').onclick=()=>{sfx('ui');do{SHOP.ci=(SHOP.ci-1+CHARS.length)%CHARS.length}while(!unlocked(CHARS[SHOP.ci]))};
 $('#shopNext').onclick=()=>{sfx('ui');do{SHOP.ci=(SHOP.ci+1)%CHARS.length}while(!unlocked(CHARS[SHOP.ci]))};
 $('#shopUlt').onclick=()=>{sfx('cutIn');SHOP.fxT=1.8};$('#shopEmo').onclick=()=>{sfx('ui');SHOP.emoT=2.4};
-$('#bShop').onclick=()=>{sfx('ui');shopOpen()};const SHOP_ON=false;if(!SHOP_ON&&!SHOP_DEMO)$('#bShop').style.display='none';$('#bShopBack').onclick=()=>{sfx('ui');show('menu')};
+$('#bShop').onclick=()=>{sfx('ui');shopOpen()};const SHOP_ON=true;if(!SHOP_ON&&!SHOP_DEMO)$('#bShop').style.display='none';$('#bShopBack').onclick=()=>{sfx('ui');show('menu')};
 
 function adRenderList(){const q=$('#adSearch').value.trim().toLowerCase(),on=new Set(PRES.list.filter(m=>m.uid).map(m=>m.uid));
   const rows=AD.list.filter(u=>!q||u.username.toLowerCase().includes(q));
