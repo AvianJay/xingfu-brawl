@@ -1559,8 +1559,8 @@ function xiaojieSkill(e,n){
     else G.projs.push({type:'xjshoe',x:cx(e)+e.face*6-4,y:e.y+4,w:9,h:6,vx:e.face*230,vy:-250,life:9,owner:e,rot:0,land:0,age:0});
     return true}
   if(n===4){// 萬有引力
-    e.cast=.8;e.castType=4;e.cd[4]=cd[4];e.atkT=0;e.xjGrav=5;
-    for(const t of enemiesOf(e)){t.gravT=t.boss?2.5:5;t.vy=650;t.onGround=false;t.pp=null;t.dash=null;t.channel=null;t.gdive=null;t.swimD=null}
+    e.cast=.8;e.castType=4;e.cd[4]=cd[4];e.atkT=0;const gd=e.boss?2.5:5;e.xjGrav=gd;
+    for(const t of enemiesOf(e)){t.gravT=t.boss?2.5:gd;t.vy=650;t.onGround=false;t.pp=null;t.dash=null;t.channel=null;t.gdive=null;t.swimD=null}
     G.banner={text:'萬有引力！',t:1.8};sfx('doom');G.shake=12;
     G.parts.push({ring:1,x:cx(e),y:e.y+e.h/2,life:.5,max:.5});burst(cx(e),e.y+10,30,['#b57aff','#7a3cff','#e8d4ff','#ffffff'],220,.7,2);
     floatT(cx(e),e.y-30,'F = GMm / r²','#d6b8ff',13,1.8,-12);
@@ -1599,7 +1599,7 @@ function xjTick(e,dt){
 
 function xjPickShoe(p,f,enemy){p.life=0;const o=p.owner;
   burst(p.x+4,p.y+3,10,enemy?['#5a3a22','#c8a070','#ffffff']:['#7dff9a','#ffffff'],90,.4);
-  if(enemy){f.rootT=Math.max(f.rootT||0,f.boss?1.2:3);f.vx=0;f.xjDot={t:3,acc:0,src:o,gv:p.gv?1:0};damage(o,f,6,{col:'#c8a070',ult:p.gv?1:0});floatT(cx(f),f.y-24,'撿到臭鞋！定身','#e0b080',10,1.1,-20);sfx('stun')}
+  if(enemy){f.rootT=Math.max(f.rootT||0,f.boss?1.2:(o&&o.boss)?1.5:3);f.vx=0;f.xjDot={t:3,acc:0,src:o,gv:p.gv?1:0};damage(o,f,6,{col:'#c8a070',ult:p.gv?1:0});floatT(cx(f),f.y-24,'撿到臭鞋！定身','#e0b080',10,1.1,-20);sfx('stun')}
   else{f.xjHeal={t:3,acc:0};floatT(cx(f),f.y-24,'撿鞋運動！回血','#7dff9a',10,1.1,-20);sfx('refill')}}
 
 function xjProj(p,dt){
@@ -2920,7 +2920,62 @@ const STORY=[
      {s:'mn',t:'……'},
      {s:'b',t:'箱子已經空了，黑霧的本體不在這裡。它會去找下一個「想被聽見」的人'},
      {s:'mn',t:'好。那我們就去把它找出來'},
-     {fx:'clear',end:'未完待續……',next:'黑霧的本體，到底躲在興附的哪裡？'}]}];
+     {fx:'clear'}]},
+  {id:'xiaojie',ch:'第七章',name:'共振',title:'黑霧魔化・重力場小介',song:'throne',hp:5200,dm:1.45,enR:4,cdm:1.5,
+   pre:[{s:'nar',t:'物理實驗室。所有的單擺都在同一個節奏下擺動，沒有人推它們。'},
+     {s:'mn',t:'小介老師……你的實驗器材在自己動耶'},
+     {s:'b',t:'喔，貓娘啊。你來得剛好，過來看這個'},
+     {s:'b',t:'從第一章開始，天上那團黑霧每隔一段時間就會鼓起來一次。我量過了，週期剛好是 6.7 秒'},
+     {s:'mn',t:'又是 67……'},
+     {s:'b',t:'這叫做「共振」。一樣東西如果一直被同一個頻率推，就算每次只推一點點，它也會越晃越大'},
+     {s:'b',t:'每次有人說話卻沒人在聽，黑霧就被推一下。全校每天推幾千次，它當然會越來越大'},
+     {s:'b',t:'而且大家都同時在講，聲音互相抵消，最後誰也聽不見誰。這個現象叫什麼？'},
+     {s:'mn',t:'……干涉？'},
+     {s:'b',t:'小朋友你們太小聲了，來跟我一起念'},
+     {s:'b',t:'干～～～涉～～～～',rim:1},
+     {s:'mn',t:'干～～涉～～……我為什麼要跟著念'},
+     {s:'mn',t:'所以黑霧到底要去哪裡？'},
+     {s:'b',t:'共振的東西，會往振幅最大的地方跑。也就是全校最想被聽見、卻最沒人在聽的那個人'},
+     {s:'nar',t:'所有的單擺，同時轉向貓娘。'},
+     {s:'mn',t:'…………老師，你的器材在看我'},
+     {s:'b',t:'嗯，我也發現了。大家先別緊張，我們來做個運動放鬆一下'},
+     {s:'mn',t:'什麼運動？'},
+     {s:'b',t:'「撿鞋」運動！',rim:1},
+     {s:'mn',t:'…………老師，那叫「簡諧」運動吧'},
+     {s:'fog',t:'（……又是……沒有人想聽的笑話……）'},
+     {s:'nar',t:'黑霧從窗縫灌進實驗室，小介老師的腳慢慢離開了地面。'},
+     {fx:'transform'},{s:'mn',t:'這次真的不是我害的🥀'},{fx:'boss'},{fx:'fight'}],
+   post:[{fx:'revert'},
+     {s:'b',t:'……我剛剛是不是把整間實驗室的重力都調成十倍了'},
+     {s:'mn',t:'老師你還一直拿鞋子丟我'},
+     {s:'b',t:'那是教學示範。不過被附身的時候，我量到一個很奇怪的數據'},
+     {s:'b',t:'黑霧的頻率，跟你說話的聲音一模一樣'},
+     {s:'mn',t:'……什麼意思'},
+     {s:'b',t:'意思是，黑霧不是要去找你。它本來就是在找你'},
+     {s:'mn',t:'可是我根本不記得我寫過那張紙條……'},
+     {s:'b',t:'真的不記得？還是不想記得？'},
+     {fx:'mem',on:1,label:'～ 一年前，公民課 ～'},
+     {s:'mn',t:'（大家都在寫意見……我要寫什麼）'},
+     {s:'mn',t:'（如果寫認真的，應該會被笑吧）'},
+     {s:'mn',t:'（反正平常講什麼，大家都當我在搞笑……那寫一次真的，應該也沒差）'},
+     {s:'nar',t:'他寫完，把紙條摺得很小很小，塞進箱子的最底層。'},
+     {s:'mn',t:'（……還是不要被看到好了）'},
+     {fx:'mem',on:0},
+     {s:'mn',t:'……原來是我自己把它藏起來的'},
+     {s:'b',t:'所以你每天講冷笑話、到處鬧同學，是因為……'},
+     {s:'mn',t:'因為鬧的時候，至少大家會看我一眼'},
+     {s:'b',t:'嗯。這也是一種「作用力與反作用力」'},
+     {s:'b',t:'你推別人一下，別人才會推回來。可是被推回來，不等於被聽見'},
+     {s:'nar',t:'窗外的黑霧突然停止了擺動，接著往學校最高的地方飄去。'},
+     {s:'b',t:'它往頂樓去了。那裡離所有人最遠，也最安靜'},
+     {s:'mn',t:'那我要去。這次……我想自己跟它說'},
+     {s:'b',t:'等一下，帶著這個'},
+     {s:'nar',t:'小介老師把一隻鞋子塞進貓娘手裡。'},
+     {s:'mn',t:'……這是要幹嘛'},
+     {s:'b',t:'撿鞋運動。撿起來的人會回血'},
+     {s:'mn',t:'老師你還在講那個笑話'},
+     {s:'b',t:'物理老師的笑話是有週期的。每 6.7 秒講一次'},
+     {fx:'clear',end:'未完待續……',next:'黑霧往頂樓去了——這一次，貓娘要親口對它說什麼？'}]}];
 const BOSS_AI={
   guoshi:{1:[20,240],2:[130,320],3:[0,170]},
   junbao:{1:[0,210],2:[50,280],3:[0,320],4:[0,380]},
