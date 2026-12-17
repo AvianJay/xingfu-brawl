@@ -1,0 +1,141 @@
+/* Keep the hit boxes exact. Only the button's own rectangle captures input. */
+#ctrl {
+  inset: calc(var(--visible-y) + var(--st)) var(--sr) auto var(--sl);
+  height: calc(var(--visible-h) - var(--st) - var(--sb));
+  --near: max(12px, 2.2vw);
+  --floor: max(14px, 3vh);
+  --space: max(10px, calc(var(--u) * 0.18));
+  --col: calc(var(--u) + var(--space));
+  --mid: calc(var(--floor) + 1.22 * var(--u) + var(--space));
+  --alpha: var(--button-alpha, 0.85);
+}
+#ctrl #pad,
+#ctrl .b,
+#ctrl #pz {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+#ctrl #pad {
+  display: flex;
+  pointer-events: auto;
+  position: absolute;
+  overflow: visible;
+  left: var(--near);
+  bottom: var(--floor);
+  width: calc(var(--u) * 3);
+  height: calc(var(--u) * 1.28);
+  opacity: var(--alpha);
+  align-items: stretch;
+}
+#ctrl .b {
+  width: var(--u);
+  height: var(--u);
+  right: calc(var(--near) + var(--col) * var(--slot));
+  bottom: var(--mid);
+  opacity: var(--alpha);
+}
+#ctrl #s1 {
+  --slot: 2;
+}
+#ctrl #s2 {
+  --slot: 1;
+}
+#ctrl #s3 {
+  --slot: 0;
+}
+#ctrl #s4 {
+  --slot: 2;
+  bottom: var(--floor);
+  height: calc(var(--u) * 1.08);
+}
+#ctrl #jmp {
+  --slot: 1;
+  bottom: var(--floor);
+  height: calc(var(--u) * 1.08);
+}
+#ctrl #atk {
+  --slot: 0;
+  bottom: var(--floor);
+  height: calc(var(--u) * 1.22);
+}
+#ctrl #atk span {
+  font-size: calc(var(--u) * 0.55);
+}
+#ctrl #jmp span {
+  font-size: calc(var(--u) * 0.48);
+}
+#ctrl .b em {
+  font-size: max(9px, calc(var(--u) * 0.17));
+  top: 1px;
+  left: 1px;
+  padding: 0 2px;
+}
+#ctrl .b:has(em) span {
+  padding-top: 9px;
+}
+#ctrl .b span.l4 {
+  font-size: calc(var(--u) * 0.225);
+}
+#ctrl #s4 .cdn {
+  font-size: max(9px, calc(var(--u) * 0.17)) !important;
+  top: 2px;
+  right: 1px;
+}
+#ctrl #s4.full::before {
+  inset: -4px;
+  pointer-events: none;
+}
+#ctrl #pad.act,
+#ctrl .b.on {
+  opacity: 1;
+}
+#ctrl #pz {
+  top: 5px !important;
+  width: 48px !important;
+  height: 44px !important;
+  animation: none !important;
+  font-size: 19px !important;
+  opacity: 0.9;
+  cursor: pointer;
+}
+[data-side="left"] #ctrl .b {
+  right: auto;
+  left: calc(var(--near) + var(--col) * var(--slot));
+}
+[data-side="left"] #ctrl #pad {
+  right: var(--near);
+  left: auto;
+}
+.stack-pad #ctrl #pad {
+  bottom: calc(var(--mid) + var(--u) + var(--space));
+  width: min(58%, calc(var(--u) * 3.2));
+}
+.stack-pad #ctrl {
+  --floor: 12px;
+  --near: 12px;
+}
+@media (orientation: portrait) {
+  #ctrl {
+    --near: 12px;
+    --floor: 18px;
+  }
+  body[data-screen="battle"] {
+    background: linear-gradient(180deg, #1d2141, #0e1024 45%, #1b2046);
+  }
+  #dlg .dbox {
+    bottom: calc(var(--sb) + 30px);
+  }
+}
+@media (max-height: 310px) {
+  #ctrl {
+    --floor: 10px;
+    --near: 10px;
+  }
+}
+#pause.show {
+  z-index: 50;
+}
+#ctrl.match #pz {
+  top: var(--timer-floor, 42px) !important;
+}
