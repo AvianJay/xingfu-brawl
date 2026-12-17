@@ -1,178 +1,684 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="興附亂鬥">
-<meta name="theme-color" content="#14121f">
-<title>興附亂鬥</title>
-<meta name="claude:search" content="興附亂鬥是一款橫向像素風格的格鬥網頁遊戲，玩家挑選老師角色，在校園場景中對訓練人機施放技能。支援鍵盤與手機觸控按鈕，類似大亂鬥風格的平台格鬥遊戲。">
-<link rel="stylesheet" href="css/style.css?v=30">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Press+Start+2P&display=swap" rel="stylesheet">
-</head>
-<body>
-<canvas id="game"></canvas>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="興附亂鬥" />
+    <meta name="theme-color" content="#14121f" />
+    <title>興附亂鬥</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Press+Start+2P&display=swap"
+      rel="stylesheet"
+      media="print"
+      id="extraFonts"
+    />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./icons/touch-180.png" />
+    <link rel="icon" href="./icons/app-192.png" />
+    <link rel="stylesheet" href="./app.css" />
+    <script src="./install-event.js" defer></script>
+  </head>
+  <body data-screen="tap">
+    <canvas id="game" aria-label="戰鬥畫面"></canvas>
 
-<div id="ctrl">
-  <div id="pad"><div data-d="left">◀</div><div data-d="right">▶</div><i class="knob"></i></div>
-  <div class="b" id="s4" data-k="s4"><span id="s4t">實察</span><em>技4</em><b class="cdn"></b></div>
-  <div class="b" id="jmp" data-k="jump"><span>跳</span></div>
-  <div class="b" id="s1" data-k="s1"><span id="s1t">雞湯</span><em>技1</em><b class="cdn"></b></div>
-  <div class="b" id="s2" data-k="s2"><span id="s2t">位置</span><em>技2</em><b class="cdn"></b></div>
-  <div class="b" id="s3" data-k="s3"><span id="s3t">召喚</span><em>技3</em><b class="cdn"></b></div>
-  <div class="b" id="atk" data-k="atk"><span>攻</span></div>
-  <div id="pz">II</div>
-</div>
-
-<div class="scr show" id="tap">
-  <div class="logo">興附亂鬥</div>
-  <div class="sub">SHCH BRAWL</div>
-  <div class="tapgo">▶ 點擊畫面開始 ◀</div>
-  <div class="tapen">TAP TO START</div>
-</div>
-
-<div class="scr" id="menu">
-  <div class="logo">興附亂鬥</div>
-  <div class="sub">SHCH BRAWL</div>
-  <div style="height:6px"></div>
-  <div class="win"><h2>主選單</h2><div class="mgrid mm">
-  <button class="mb c-pk big" id="bOnline">連線對戰<small>隨機配對・好友房間・亂鬥</small></button>
-  <button class="mb c-y" id="bStory">故事模式<small>拯救興附的老師們</small></button>
-  <button class="mb c-gr" id="bSolo">單人訓練<small>對戰人機</small></button>
-  <button class="mb c-cy" id="bBoard">排行榜</button>
-  <button class="mb c-y" id="bShop">金幣商店<small>造型・特效・稱號</small></button>
-  </div><div class="mtg"><button class="mb tog" id="bMus2">音樂</button><button class="mb tog" id="bFs2">全螢幕</button><button class="mb c-nv" id="bHelp">操作說明</button></div></div>
-  <div id="acct"></div>
-  <div class="olc" id="olcMenu"><i></i><span>在線 — 人</span></div>
-  <div class="dock" id="chatDock"><div class="dhd"><b>💬 聊天室</b><span><button class="chip" id="bChat" style="display:none">廣播</button><button class="chip" id="bDockMin">縮小</button></span></div>
-    <div class="clist dl scrollable" id="dockList"></div>
-    <div class="drow"><input id="dockIn" maxlength="100" placeholder="說點什麼…" autocomplete="off" enterkeyhint="send"><button class="chip on" id="dockSend">送</button></div></div>
-  <a class="fbox" id="formBox" href="https://forms.gle/JDYXbBCn6sGCC1ZNA" target="_blank" rel="noopener"><b>📮 老師投稿</b><span>想看到哪位老師加入遊戲？<br>也可以回報 Bug</span><i>點我填表單 ▶</i></a>
-  <a class="fbox ig" id="igBox" href="https://www.instagram.com/shch_brawl/" target="_blank" rel="noopener"><b>📸 追蹤官方 IG</b><span>最新角色、更新消息<br>都在這裡公布！</span><i>@shch_brawl ▶</i></a>
-  <button class="chip on" id="dockMini">💬 聊天室<em id="chatBadge" style="display:none">0</em></button>
-</div>
-
-<div class="scr v3" id="login">
-  <div class="tbar"><button class="mb c-cy bk" id="bLgBack" aria-label="返回">‹</button><h2>加入興附亂鬥</h2></div>
-  <div class="lgw">
-    <div class="lgL"><p>登入後才能連線對戰，進度會跟著帳號走。</p>
-      <div class="pxc"><b>◎</b>贏一場拿 5 金幣，商店換造型</div>
-      <div class="pxc"><b>★</b>上排行榜，跟全校比勝場</div>
-      <div class="pxc"><b>✉</b>收得到好友的房間邀請</div></div>
-    <div class="form">
-      <label>帳號名稱（2～12 字，會顯示在對戰中）<input id="lgName" placeholder="例如：Jayvan" maxlength="12" autocomplete="username"></label>
-      <label>密碼（至少 6 碼）<input id="lgPw" type="password" placeholder="••••••" autocomplete="current-password"></label>
-      <div class="row"><button class="mb c-gr" id="bSignup">註冊新帳號</button><button class="mb" id="bLogin">登入</button></div>
-      <div class="msg" id="lgMsg"></div>
-      <div class="sub2" style="font-size:11px">不想註冊？單人訓練、故事模式和聊天室都能用訪客身分玩</div>
+    <div id="ctrl">
+      <div id="pad" aria-label="左右移動">
+        <div data-d="left">◀</div>
+        <div data-d="right">▶</div>
+        <i class="knob"></i>
+      </div>
+      <div class="b" role="button" id="s4" data-k="s4">
+        <span id="s4t">實察</span>
+        <em>技4</em>
+        <b class="cdn"></b>
+      </div>
+      <div class="b" role="button" id="jmp" data-k="jump"><span>跳</span></div>
+      <div class="b" role="button" id="s1" data-k="s1">
+        <span id="s1t">雞湯</span>
+        <em>技1</em>
+        <b class="cdn"></b>
+      </div>
+      <div class="b" role="button" id="s2" data-k="s2">
+        <span id="s2t">位置</span>
+        <em>技2</em>
+        <b class="cdn"></b>
+      </div>
+      <div class="b" role="button" id="s3" data-k="s3">
+        <span id="s3t">召喚</span>
+        <em>技3</em>
+        <b class="cdn"></b>
+      </div>
+      <div class="b" role="button" id="atk" data-k="atk"><span>攻</span></div>
+      <button type="button" id="pz" aria-label="暫停遊戲">Ⅱ</button>
     </div>
-  </div>
-</div>
 
-<div class="scr v3" id="online">
-  <div class="tbar"><button class="mb c-cy bk" id="bOnBack" aria-label="返回">‹</button><h2>連線對戰</h2><span class="sp"></span><div class="pxc" id="onWho"></div><div class="olc in" id="olcLobby"><i></i><span>在線 — 人</span></div></div>
-  <div class="lob">
-    <div class="panel lobL"><div class="lh"><b>① 選擇模式</b><button class="chip" id="bOnChar">換角色</button></div>
-      <div class="mpick" id="lmModes"></div>
-      <b>② 怎麼玩</b>
-      <div class="lgo"><button class="mb c-pk" id="bQuick">隨機配對<small id="qkSub">跟陌生人對戰</small></button>
-        <div class="lcr"><button class="mb c-gr" id="bCreate">建立房間<small id="crSub">邀請好友來打</small></button><label class="chk"><input type="checkbox" id="pubRoom"> 公開（列在右邊）</label></div></div></div>
-    <div class="panel lobR"><b>加入好友房間</b><div class="jrow"><input id="joinCode" placeholder="輸入 5 碼代碼" maxlength="5" autocapitalize="characters"><button class="mb sm" id="bJoin">加入</button></div>
-      <div class="lh"><b>公開房間</b></div><div class="rooms scrollable" id="roomList"></div></div>
-  </div>
-  <div class="msg" id="onMsg"></div>
-</div>
+    <div class="scr show" id="tap" tabindex="0" role="button" aria-label="開始遊戲">
+      <div class="logo">興附亂鬥</div>
+      <div class="sub">SHCH BRAWL</div>
+      <div class="tapgo">▶ 點擊畫面開始 ◀</div>
+      <div class="tapen">TAP TO START</div>
+    </div>
 
-<div class="scr" id="queue"><div class="qside l"><canvas id="qMe" width="24" height="40"></canvas><b id="qName"></b><i id="qChar"></i></div>
-  <div class="qside r"><div class="qq">?</div><b id="qTitle">尋找對手中…</b><i id="qInfo"></i></div><div class="qvs">VS</div>
-  <div class="qbar"><div class="pxc"><span>已等待 <b id="qTime">0:00</b></span><i id="qTip"></i></div><button class="mb c-pk sm" id="bQCancel">取消配對</button></div></div>
+    <div class="scr" id="menu">
+      <div id="quick">
+        <button type="button" class="chip" data-install aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+            <path d="M12 2v13m-6-6 6 6 6-6M3 14v7h18v-7" />
+          </svg>
+          <span>安裝遊戲</span>
+        </button>
+        <button type="button" class="chip" data-controls aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <path d="M7 5h10l3 3 2 10-3 1-4-4H9l-4 4-3-1L4 8zM6 10h5m-2.5-2.5v5m5-1h2m1-3h2" />
+          </svg>
+          配置按鍵
+        </button>
+      </div>
 
-<div class="scr v3" id="room">
-  <div class="tbar"><button class="mb c-pk sm" id="bRmLeave">離開</button><div class="pxc codec"><i>房間代碼</i><span id="rmCode" class="code"></span><button class="cpy" id="bRmCopy" aria-label="複製房間代碼">⧉</button></div><div class="seg" id="rmModes"></div><span class="sp"></span></div>
-  <div class="seats" id="rmList"></div>
-  <div class="rbar"><button class="mb c-gr" id="bRmChar">換角色<small id="rmMyChar"></small></button><button class="mb c-nv" id="bRmTeam">換隊</button><button class="mb c-cy" id="bRmInv">邀請</button><div class="panel rst" id="rmMode"></div><button class="mb" id="bRmStart">準備完成</button></div>
-  <div class="msg" id="rmMsg"></div>
-  <div id="invBox"><div class="invw"><h3>邀請在線玩家</h3><div class="sub2" id="invHint"></div><div class="panel scrollable" id="invList"></div><button class="mb c-cy sm" id="bInvClose">關閉</button></div></div>
-</div>
-<div id="invPop"><div id="invTxt"></div><div class="row"><button class="mb sm" id="bInvYes">加入</button><button class="mb c-pk sm" id="bInvNo">忽略</button></div></div>
+      <div class="logo">興附亂鬥</div>
+      <div class="sub">SHCH BRAWL</div>
 
-<div class="scr v3" id="result"><div class="rsConf" id="rsConf"></div>
-  <div class="rsw"><div class="rsL"><div class="logo" id="rsTitle">勝利！</div><div class="pod" id="rsPod"></div></div>
-  <div class="rsR"><div class="rsBoard" id="rsBoard"></div><div class="pxc" id="rsInfo"></div>
-    <div class="rsbt"><button class="mb c-gr big" id="bRsRoom">回到房間再來一場<small>房間還在，大家要重新按準備</small></button><button class="mb c-cy" id="bRsLobby">連線大廳</button><button class="mb" id="bRsMenu">主選單</button></div></div></div></div>
-<div id="cdOv"><b id="cdNum"></b></div>
+      <div class="win">
+        <h2>主選單</h2>
+        <div class="mgrid mm">
+          <button class="mb c-pk big" id="bOnline">
+            連線對戰
+            <small>隨機配對・好友房間・亂鬥</small>
+          </button>
+          <button class="mb c-y" id="bStory">
+            故事模式
+            <small>拯救興附的老師們</small>
+          </button>
+          <button class="mb c-gr" id="bSolo">
+            單人訓練
+            <small>對戰人機</small>
+          </button>
+          <button class="mb c-cy" id="bBoard">排行榜</button>
+          <button class="mb c-y" id="bShop">
+            金幣商店
+            <small>造型・特效・稱號</small>
+          </button>
+        </div>
+        <div class="mtg">
+          <button class="mb tog" id="bMus2">音樂</button>
+          <button class="mb tog" id="bFs2">全螢幕</button>
+          <button class="mb c-nv" id="bHelp">操作說明</button>
+        </div>
+      </div>
+      <div id="acct"></div>
+      <div class="olc" id="olcMenu">
+        <i></i>
+        <span>在線 — 人</span>
+      </div>
+      <div class="dock" id="chatDock">
+        <div class="dhd">
+          <b>💬 聊天室</b>
+          <span>
+            <button class="chip" id="bChat" style="display: none">廣播</button>
+            <button class="chip" id="bDockMin">縮小</button>
+          </span>
+        </div>
+        <div class="clist dl scrollable" id="dockList"></div>
+        <div class="drow">
+          <input id="dockIn" maxlength="100" placeholder="說點什麼…" autocomplete="off" enterkeyhint="send" />
+          <button class="chip on" id="dockSend">送</button>
+        </div>
+      </div>
+      <a class="fbox" id="formBox" href="https://forms.gle/JDYXbBCn6sGCC1ZNA" target="_blank" rel="noopener">
+        <b>📮 老師投稿</b>
+        <span>
+          想看到哪位老師加入遊戲？
+          <br />
+          也可以回報 Bug
+        </span>
+        <i>點我填表單 ▶</i>
+      </a>
+      <a
+        class="fbox ig"
+        id="igBox"
+        href="https://www.instagram.com/shch_brawl/"
+        target="_blank"
+        rel="noopener"
+      >
+        <b>📸 追蹤官方 IG</b>
+        <span>
+          最新角色、更新消息
+          <br />
+          都在這裡公布！
+        </span>
+        <i>@shch_brawl ▶</i>
+      </a>
+      <button class="chip on" id="dockMini">
+        💬 聊天室
+        <em id="chatBadge" style="display: none">0</em>
+      </button>
+    </div>
 
-<div class="scr" id="admin">
-  <h2>管理員</h2>
-  <div class="adst" id="adStats"></div>
-  <div class="adbar"><input id="adSearch" placeholder="搜尋玩家名稱"><button class="chip" id="bAdRefresh">重新整理</button>
-    <span class="adgive">全部人金幣 <input id="adGive" type="number" value="10" step="1"><button class="chip" id="bAdGive">發送</button></span></div>
-  <div class="panel scrollable" id="adList"></div>
-  <div class="row"><button class="mb c-cy sm" id="bAdBack">返回</button></div>
-  <div class="msg" id="adMsg"></div>
-</div>
+    <div class="scr v3" id="login">
+      <div class="tbar">
+        <button class="mb c-cy bk" id="bLgBack" aria-label="返回">‹</button>
+        <h2>加入興附亂鬥</h2>
+      </div>
+      <div class="lgw">
+        <div class="lgL">
+          <p>登入後才能連線對戰，進度會跟著帳號走。</p>
+          <div class="pxc">
+            <b>◎</b>
+            贏一場拿 5 金幣，商店換造型
+          </div>
+          <div class="pxc">
+            <b>★</b>
+            上排行榜，跟全校比勝場
+          </div>
+          <div class="pxc">
+            <b>✉</b>
+            收得到好友的房間邀請
+          </div>
+        </div>
+        <div class="form">
+          <label>
+            帳號名稱（2～12 字，會顯示在對戰中）
+            <input id="lgName" placeholder="例如：Jayvan" maxlength="12" autocomplete="username" />
+          </label>
+          <label>
+            密碼（至少 6 碼）
+            <input id="lgPw" type="password" placeholder="••••••" autocomplete="current-password" />
+          </label>
+          <div class="row">
+            <button class="mb c-gr" id="bSignup">註冊新帳號</button>
+            <button class="mb" id="bLogin">登入</button>
+          </div>
+          <div class="msg" id="lgMsg"></div>
+          <div class="sub2" style="font-size: 11px">不想註冊？單人訓練、故事模式和聊天室都能用訪客身分玩</div>
+        </div>
+      </div>
+    </div>
 
-<div class="scr v3" id="board"><div class="tbar"><button class="mb c-cy bk" id="bBdBack" aria-label="返回">‹</button><h2>排行榜</h2><span class="sp"></span><span class="sub2">依勝場排名</span></div>
-  <div class="bdw"><div class="bdtop" id="bdTop"></div><div class="panel bdlist"><div class="bdr hd"><span>名次</span><span>玩家</span><span>勝場</span><span>場數</span><span>金幣</span></div><div class="scrollable" id="bdList"></div><div id="bdMe"></div></div></div></div>
+    <div class="scr v3" id="online">
+      <div class="tbar">
+        <button class="mb c-cy bk" id="bOnBack" aria-label="返回">‹</button>
+        <h2>連線對戰</h2>
+        <span class="sp"></span>
+        <div class="pxc" id="onWho"></div>
+        <div class="olc in" id="olcLobby">
+          <i></i>
+          <span>在線 — 人</span>
+        </div>
+      </div>
+      <div class="lob">
+        <div class="panel lobL">
+          <div class="lh">
+            <b>① 選擇模式</b>
+            <button class="chip" id="bOnChar">換角色</button>
+          </div>
+          <div class="mpick" id="lmModes"></div>
+          <b>② 怎麼玩</b>
+          <div class="lgo">
+            <button class="mb c-pk" id="bQuick">
+              隨機配對
+              <small id="qkSub">跟陌生人對戰</small>
+            </button>
+            <div class="lcr">
+              <button class="mb c-gr" id="bCreate">
+                建立房間
+                <small id="crSub">邀請好友來打</small>
+              </button>
+              <label class="chk">
+                <input type="checkbox" id="pubRoom" />
+                公開（列在右邊）
+              </label>
+            </div>
+          </div>
+        </div>
+        <div class="panel lobR">
+          <b>加入好友房間</b>
+          <div class="jrow">
+            <input id="joinCode" placeholder="輸入 5 碼代碼" maxlength="5" autocapitalize="characters" />
+            <button class="mb sm" id="bJoin">加入</button>
+          </div>
+          <div class="lh"><b>公開房間</b></div>
+          <div class="rooms scrollable" id="roomList"></div>
+        </div>
+      </div>
+      <div class="msg" id="onMsg"></div>
+    </div>
 
-<div class="scr" id="sel">
-  <div class="selw">
-    <div class="selL"><h2>選擇老師</h2><div class="grid scrollable" id="cards"></div></div>
-    <div class="selR"><div class="info" id="cinfo"></div>
-    <div class="row"><button class="mb ghost" id="bBack">返回</button><button class="mb c-gr" id="bDAtk">人機：不動</button><button class="mb" id="bGo">開始戰鬥</button></div></div>
-  </div>
-</div>
+    <div class="scr" id="queue">
+      <div class="qside l">
+        <canvas id="qMe" width="24" height="40"></canvas>
+        <b id="qName"></b>
+        <i id="qChar"></i>
+      </div>
+      <div class="qside r">
+        <div class="qq">?</div>
+        <b id="qTitle">尋找對手中…</b>
+        <i id="qInfo"></i>
+      </div>
+      <div class="qvs">VS</div>
+      <div class="qbar">
+        <div class="pxc">
+          <span>
+            已等待
+            <b id="qTime">0:00</b>
+          </span>
+          <i id="qTip"></i>
+        </div>
+        <button class="mb c-pk sm" id="bQCancel">取消配對</button>
+      </div>
+    </div>
 
-<div class="scr" id="help">
-  <h2>操作說明</h2>
-  <div class="info">
-    <b>手機</b>：左下方向盤移動（手指可左右滑動切換方向），右下「攻」普通攻擊、「跳」跳躍（可二段跳），技1～技4 施放技能。按鈕上的灰色扇形是冷卻時間。<br>
-    <b>大招（技4）</b>：沒有冷卻時間，要靠「打中敵人」集滿粉紅色能量條才能放（被打也會集一點）。能量滿了技4 按鈕會閃爍，放完歸零。<br>
-    <b>鍵盤</b>：A / D 或 ← → 移動，W / ↑ / 空白鍵 跳躍，J 攻擊，K 技1，L 技2，U 技3，I 技4，Esc 暫停。<br>
-    <b>訓練場</b>：人機預設不動，被打飛後會慢慢走回原位，血量歸零後自動補滿。在選角畫面或暫停選單把「人機」切成「會攻擊」，它就會追著你出拳；你被打倒後 1.8 秒復活。<br><b>連線對戰</b>：先登入，再選隨機配對或友誼賽（建立房間把代碼給朋友，或從房間列表加入）。支援 1v1、2v2、1v1v1、1v1v1v1；每人 3 條命、限時 3 分鐘，最後留在場上的隊伍獲勝，時間到比剩餘命數和血量。贏一場得 5 金幣，排行榜依勝場排名。右上角會統計總傷害與最高連擊。
-  </div>
-  <button class="mb" id="bHelpBack">知道了</button>
-</div>
+    <div class="scr v3" id="room">
+      <div class="tbar">
+        <button class="mb c-pk sm" id="bRmLeave">離開</button>
+        <div class="pxc codec">
+          <i>房間代碼</i>
+          <span id="rmCode" class="code"></span>
+          <button class="cpy" id="bRmCopy" aria-label="複製房間代碼">⧉</button>
+        </div>
+        <div class="seg" id="rmModes"></div>
+        <span class="sp"></span>
+      </div>
+      <div class="seats" id="rmList"></div>
+      <div class="rbar">
+        <button class="mb c-gr" id="bRmChar">
+          換角色
+          <small id="rmMyChar"></small>
+        </button>
+        <button class="mb c-nv" id="bRmTeam">換隊</button>
+        <button class="mb c-cy" id="bRmInv">邀請</button>
+        <div class="panel rst" id="rmMode"></div>
+        <button class="mb" id="bRmStart">準備完成</button>
+      </div>
+      <div class="msg" id="rmMsg"></div>
+      <div id="invBox">
+        <div class="invw">
+          <h3>邀請在線玩家</h3>
+          <div class="sub2" id="invHint"></div>
+          <div class="panel scrollable" id="invList"></div>
+          <button class="mb c-cy sm" id="bInvClose">關閉</button>
+        </div>
+      </div>
+    </div>
+    <div id="invPop">
+      <div id="invTxt"></div>
+      <div class="row">
+        <button class="mb sm" id="bInvYes">加入</button>
+        <button class="mb c-pk sm" id="bInvNo">忽略</button>
+      </div>
+    </div>
 
-<div class="scr v3" id="story"><div class="tbar"><button class="mb c-cy bk" id="bStBack" aria-label="返回">‹</button><h2>故事模式</h2><span class="sub2">黑霧籠罩興附・主角：貓娘</span><span class="sp"></span><span class="stfoot" id="stProg"></span></div>
-  <div class="stw"><div class="stmap"><div class="chs scrollx" id="chList"></div></div><div class="stdet" id="stDet"></div></div></div>
-<div class="scr" id="stEnd"><div class="logo" id="seT">通關！</div><canvas id="seC" width="48" height="80"></canvas><div class="sub2" id="seI"></div><div class="row"><button class="mb" id="bSeNext">下一章</button><button class="mb c-cy" id="bSeMenu">故事選單</button></div></div>
-<div id="dlg"><button id="dlgSkip">跳過 ▶▶</button><div class="dbox"><canvas id="dlgP" width="40" height="40"></canvas><div class="dtx"><b id="dlgN"></b><p id="dlgT"></p></div><i class="dnx">▼</i></div></div>
-<div class="scr v3" id="shop"><div class="tbar"><button class="mb c-cy bk" id="bShopBack" aria-label="返回">‹</button><h2>金幣商店</h2><span class="sp"></span><div class="pxc" style="font-size:16px"><b>◎ <span id="shopCoins">0</span></b></div></div>
-  <div class="shw"><div class="shl"><canvas id="shopCv" width="140" height="102"></canvas>
-    <div class="shr"><button class="chip" id="shopPrev">◀</button><span>換角色預覽</span><button class="chip" id="shopNext">▶</button></div>
-    <div class="shr"><button class="chip" id="shopUlt">試放大招</button><button class="chip" id="shopEmo">試勝利動作</button></div>
-    <div class="coin"></div><div class="hint" id="shopHint"></div></div>
-  <div class="shm"><div class="tabs" id="shopTabs"></div><div class="slist scrollable" id="shopList"></div><i id="shopCats" style="display:none"></i></div></div>
-</div>
-<div class="scr" id="pause">
-  <div class="win pzw"><h2>暫停</h2><div class="pzg">
-    <div class="pzL"><button class="mb c-gr" id="bResume">▶ 繼續</button><button class="mb c-cy" id="bResetD">重置人機與統計</button><button class="mb c-pk" id="bQuit">離開對戰<small>回到主選單</small></button></div>
-    <div class="panel pzR"><b>設定</b><button class="mb tog" id="bMus">音樂</button><button class="mb tog" id="bSfx">音效</button><button class="mb tog" id="bFs">全螢幕</button><button class="mb c-gr" id="bDAtk2">人機：不動</button><i id="pzNote"></i></div>
-  </div></div>
-</div>
+    <div class="scr v3" id="result">
+      <div class="rsConf" id="rsConf"></div>
+      <div class="rsw">
+        <div class="rsL">
+          <div class="logo" id="rsTitle">勝利！</div>
+          <div class="pod" id="rsPod"></div>
+        </div>
+        <div class="rsR">
+          <div class="rsBoard" id="rsBoard"></div>
+          <div class="pxc" id="rsInfo"></div>
+          <div class="rsbt">
+            <button class="mb c-gr big" id="bRsRoom">
+              回到房間再來一場
+              <small>房間還在，大家要重新按準備</small>
+            </button>
+            <button class="mb c-cy" id="bRsLobby">連線大廳</button>
+            <button class="mb" id="bRsMenu">主選單</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div id="cdOv"><b id="cdNum"></b></div>
 
-<div id="toast"></div>
-<div id="bcast"><b>📢 全服廣播</b><span></span></div>
-<div class="scr" id="chat"><h2>全服聊天室</h2><div class="olc in"><i></i><span>在線 — 人</span></div>
-  <div class="cbox"><div class="clist scrollable" id="chatList"></div>
-  <div class="crow" id="chatRow"><input id="chatIn" maxlength="100" placeholder="輸入訊息…（最多 100 字）" autocomplete="off" enterkeyhint="send"><button class="mb sm" id="chatSend">送出</button></div>
-  <div class="cfoot"><span id="chatMe"></span><span id="chatAdm" style="display:none"><label><input type="checkbox" id="chatBc"> 全服廣播</label><button class="chip del" id="chatClr">清空聊天室</button></span></div></div>
-  <div class="row"><button class="mb ghost sm" id="bChatBack">返回</button></div></div>
-<div class="scr" id="rot"><h2>請將手機橫放</h2><div class="sub">ROTATE YOUR PHONE</div></div>
+    <div class="scr" id="admin">
+      <h2>管理員</h2>
+      <div class="adst" id="adStats"></div>
+      <div class="adbar">
+        <input id="adSearch" placeholder="搜尋玩家名稱" />
+        <button class="chip" id="bAdRefresh">重新整理</button>
+        <span class="adgive">
+          全部人金幣
+          <input id="adGive" type="number" value="10" step="1" />
+          <button class="chip" id="bAdGive">發送</button>
+        </span>
+      </div>
+      <div class="panel scrollable" id="adList"></div>
+      <div class="row"><button class="mb c-cy sm" id="bAdBack">返回</button></div>
+      <div class="msg" id="adMsg"></div>
+    </div>
 
-<script>
-function xfbFail(){if(document.getElementById('xfbErr'))return;var d=document.createElement('div');d.id='xfbErr';d.style.cssText='position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:#14121f;color:#fff;font:16px sans-serif;text-align:center';d.textContent='遊戲檔案沒有載入完整，點一下重新載入';d.onclick=function(){location.reload()};document.body.appendChild(d)}
-</script>
-<script src="js/core.js?v=30" onerror="xfbFail()"></script>
-<script src="js/audio.js?v=30" onerror="xfbFail()"></script>
-<script src="js/game.js?v=30" onerror="xfbFail()"></script>
-<script src="js/render.js?v=30" onerror="xfbFail()"></script>
-<script src="js/menu.js?v=30" onerror="xfbFail()"></script>
-<script src="js/net.js?v=30" onerror="xfbFail()"></script>
-<script src="js/social.js?v=30" onerror="xfbFail()"></script>
-</body>
+    <div class="scr v3" id="board">
+      <div class="tbar">
+        <button class="mb c-cy bk" id="bBdBack" aria-label="返回">‹</button>
+        <h2>排行榜</h2>
+        <span class="sp"></span>
+        <span class="sub2">依勝場排名</span>
+      </div>
+      <div class="bdw">
+        <div class="bdtop" id="bdTop"></div>
+        <div class="panel bdlist">
+          <div class="bdr hd">
+            <span>名次</span>
+            <span>玩家</span>
+            <span>勝場</span>
+            <span>場數</span>
+            <span>金幣</span>
+          </div>
+          <div class="scrollable" id="bdList"></div>
+          <div id="bdMe"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="scr" id="sel">
+      <div class="selw">
+        <div class="selL">
+          <h2>選擇老師</h2>
+          <div class="grid scrollable" id="cards"></div>
+        </div>
+        <div class="selR">
+          <div class="info" id="cinfo"></div>
+          <div class="row">
+            <button class="mb ghost" id="bBack">返回</button>
+            <button class="mb c-gr" id="bDAtk">人機：不動</button>
+            <button class="mb" id="bGo">開始戰鬥</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="scr" id="help">
+      <h2>操作說明</h2>
+      <div class="info">
+        <b>手機</b>
+        ：左下方向盤移動（手指可左右滑動切換方向），右下「攻」普通攻擊、「跳」跳躍（可二段跳），技1～技4
+        施放技能。按鈕上的灰色扇形是冷卻時間。
+        <br />
+        <b>大招（技4）</b>
+        ：沒有冷卻時間，要靠「打中敵人」集滿粉紅色能量條才能放（被打也會集一點）。能量滿了技4
+        按鈕會閃爍，放完歸零。
+        <br />
+        <b>鍵盤</b>
+        ：A / D 或 ← → 移動，W / ↑ / 空白鍵 跳躍，J 攻擊，K 技1，L 技2，U 技3，I 技4，Esc 暫停。
+        <br />
+        <b>訓練場</b>
+        ：人機預設不動，被打飛後會慢慢走回原位，血量歸零後自動補滿。在選角畫面或暫停選單把「人機」切成「會攻擊」，它就會追著你出拳；你被打倒後
+        1.8 秒復活。
+        <br />
+        <b>連線對戰</b>
+        ：先登入，再選隨機配對或友誼賽（建立房間把代碼給朋友，或從房間列表加入）。支援
+        1v1、2v2、1v1v1、1v1v1v1；每人 3 條命、限時 3
+        分鐘，最後留在場上的隊伍獲勝，時間到比剩餘命數和血量。贏一場得 5
+        金幣，排行榜依勝場排名。右上角會統計總傷害與最高連擊。
+      </div>
+      <button class="mb" id="bHelpBack">知道了</button>
+    </div>
+
+    <div class="scr v3" id="story">
+      <div class="tbar">
+        <button class="mb c-cy bk" id="bStBack" aria-label="返回">‹</button>
+        <h2>故事模式</h2>
+        <span class="sub2">黑霧籠罩興附・主角：貓娘</span>
+        <span class="sp"></span>
+        <span class="stfoot" id="stProg"></span>
+      </div>
+      <div class="stw">
+        <div class="stmap"><div class="chs scrollx" id="chList"></div></div>
+        <div class="stdet" id="stDet"></div>
+      </div>
+    </div>
+    <div class="scr" id="stEnd">
+      <div class="logo" id="seT">通關！</div>
+      <canvas id="seC" width="48" height="80"></canvas>
+      <div class="sub2" id="seI"></div>
+      <div class="row">
+        <button class="mb" id="bSeNext">下一章</button>
+        <button class="mb c-cy" id="bSeMenu">故事選單</button>
+      </div>
+    </div>
+    <div id="dlg">
+      <button id="dlgSkip">跳過 ▶▶</button>
+      <div class="dbox">
+        <canvas id="dlgP" width="40" height="40"></canvas>
+        <div class="dtx">
+          <b id="dlgN"></b>
+          <p id="dlgT"></p>
+        </div>
+        <i class="dnx">▼</i>
+      </div>
+    </div>
+    <div class="scr v3" id="shop">
+      <div class="tbar">
+        <button class="mb c-cy bk" id="bShopBack" aria-label="返回">‹</button>
+        <h2>金幣商店</h2>
+        <span class="sp"></span>
+        <div class="pxc" style="font-size: 16px">
+          <b>
+            ◎
+            <span id="shopCoins">0</span>
+          </b>
+        </div>
+      </div>
+      <div class="shw">
+        <div class="shl">
+          <canvas id="shopCv" width="140" height="102"></canvas>
+          <div class="shr">
+            <button class="chip" id="shopPrev">◀</button>
+            <span>換角色預覽</span>
+            <button class="chip" id="shopNext">▶</button>
+          </div>
+          <div class="shr">
+            <button class="chip" id="shopUlt">試放大招</button>
+            <button class="chip" id="shopEmo">試勝利動作</button>
+          </div>
+          <div class="coin"></div>
+          <div class="hint" id="shopHint"></div>
+        </div>
+        <div class="shm">
+          <div class="tabs" id="shopTabs"></div>
+          <div class="slist scrollable" id="shopList"></div>
+          <i id="shopCats" style="display: none"></i>
+        </div>
+      </div>
+    </div>
+    <div class="scr" id="pause">
+      <div class="win pzw">
+        <h2>暫停</h2>
+        <div class="pzg">
+          <div class="pzL">
+            <button class="mb c-gr" id="bResume">▶ 繼續</button>
+            <button class="mb c-cy" id="bResetD">重置人機與統計</button>
+            <button class="mb c-pk" id="bQuit">
+              離開對戰
+              <small>回到主選單</small>
+            </button>
+          </div>
+          <div class="panel pzR">
+            <b>設定</b>
+            <button class="mb tog" id="bMus">音樂</button>
+            <button class="mb tog" id="bSfx">音效</button>
+            <button class="mb tog" id="bFs">全螢幕</button>
+            <button class="mb c-gr" id="bDAtk2">人機：不動</button>
+            <button class="mb c-cy" data-controls>配置按鍵</button>
+            <i id="pzNote"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast" role="status"></div>
+    <div id="bcast">
+      <b>📢 全服廣播</b>
+      <span></span>
+    </div>
+    <div class="scr" id="chat">
+      <h2>全服聊天室</h2>
+      <div class="olc in">
+        <i></i>
+        <span>在線 — 人</span>
+      </div>
+      <div class="cbox">
+        <div class="clist scrollable" id="chatList"></div>
+        <div class="crow" id="chatRow">
+          <input
+            id="chatIn"
+            maxlength="100"
+            placeholder="輸入訊息…（最多 100 字）"
+            autocomplete="off"
+            enterkeyhint="send"
+          />
+          <button class="mb sm" id="chatSend">送出</button>
+        </div>
+        <div class="cfoot">
+          <span id="chatMe"></span>
+          <span id="chatAdm" style="display: none">
+            <label>
+              <input type="checkbox" id="chatBc" />
+              全服廣播
+            </label>
+            <button class="chip del" id="chatClr">清空聊天室</button>
+          </span>
+        </div>
+      </div>
+      <div class="row"><button class="mb ghost sm" id="bChatBack">返回</button></div>
+    </div>
+    <dialog id="mobilePanel" aria-labelledby="panelTitle">
+      <div class="panelHead">
+        <h2 id="panelTitle">安裝遊戲</h2>
+        <button id="closePanel" aria-label="關閉" type="button">×</button>
+      </div>
+      <section id="installPage">
+        <div class="appRow">
+          <img width="54" height="54" src="./icons/app-192.png" alt="" />
+          <div>
+            <b>興附亂鬥</b>
+            <p id="installStatus" role="status">從主畫面啟動，留更多空間給遊戲。</p>
+          </div>
+        </div>
+        <button id="nativeInstall" hidden type="button" class="mb c-gr">立即安裝</button>
+        <div id="guides">
+          <nav aria-label="選擇裝置">
+            <button data-platform="apple" aria-pressed="true">iPhone / iPad</button>
+            <button data-platform="android" aria-pressed="false">Android</button>
+            <button data-platform="desktop" aria-pressed="false">電腦</button>
+          </nav>
+          <div id="appleSteps">
+            <ol>
+              <li>
+                用
+                <b>Safari</b>
+                開啟遊戲。若在 LINE 或 IG 內，先選「在瀏覽器開啟」。
+              </li>
+              <li>
+                點「分享」
+                <svg
+                  width="20"
+                  height="22"
+                  viewBox="0 0 24 26"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  aria-label="方框向上箭頭"
+                >
+                  <path d="M12 17V2M6 8l6-6 6 6M7 11H3v13h18V11h-4" />
+                </svg>
+                。若沒看到，先點頁面選單。
+              </li>
+              <li>
+                選「
+                <b>加入主畫面</b>
+                」。若有「打開為網頁 App」選項，請開啟，再點「加入」。
+              </li>
+              <li>回到主畫面，點遊戲圖示。想橫著玩，先關閉直向鎖定。</li>
+            </ol>
+            <p class="tip">找不到「加入主畫面」？滑到分享選單最下方，在「編輯動作」中加入。</p>
+          </div>
+          <div id="androidSteps" hidden>
+            <ol>
+              <li>在 Chrome 開啟遊戲，點右上角的 ⋮。</li>
+              <li>選「加入主畫面」或「安裝應用程式」，確認安裝。</li>
+              <li>從手機主畫面點圖示開啟。</li>
+            </ol>
+          </div>
+          <div id="desktopSteps" hidden>
+            <ol>
+              <li>在 Chrome 或 Edge 開啟遊戲。</li>
+              <li>點網址列的安裝圖示，或從瀏覽器選單找到安裝選項。</li>
+              <li>確認安裝後，從應用程式清單開啟。</li>
+            </ol>
+          </div>
+        </div>
+        <p id="cacheStatus" class="tip" role="status"></p>
+      </section>
+      <section id="controlPage" hidden>
+        <div class="padPreview" aria-hidden="true">
+          <span>◀　▶</span>
+          <div>
+            <i>1</i>
+            <i>2</i>
+            <i>3</i>
+            <i>4</i>
+            <i>跳</i>
+            <i>攻</i>
+          </div>
+        </div>
+        <div class="setting">
+          <label for="side">慣用手</label>
+          <select id="side">
+            <option value="right">右手攻擊</option>
+            <option value="left">左手攻擊</option>
+          </select>
+        </div>
+        <div class="setting">
+          <label for="size">按鍵大小</label>
+          <select id="size">
+            <option value="small">精巧</option>
+            <option value="regular">標準</option>
+            <option value="large">加大</option>
+          </select>
+        </div>
+        <div class="setting">
+          <label for="opacity">按鍵不透明度</label>
+          <div>
+            <input type="range" id="opacity" min="45" max="100" step="5" value="85" />
+            <output for="opacity" id="alpha"></output>
+          </div>
+        </div>
+        <div class="setting">
+          <label for="power">畫面更新率</label>
+          <select id="power">
+            <option value="normal">流暢 · 60 FPS</option>
+            <option value="eco">省電 · 30 FPS</option>
+          </select>
+        </div>
+        <p class="tip">按鍵會避開螢幕邊緣。省電模式只降低繪圖頻率，對戰速度不變。</p>
+        <div class="panelFoot">
+          <button type="button" class="chip" id="resetControls">重設</button>
+          <button type="button" class="mb c-gr" id="saveControls">完成</button>
+        </div>
+      </section>
+    </dialog>
+
+    <script>
+      // 任何一個模組沒載到（手機網路不穩）時，提示玩家重新整理，而不是停在空白畫面
+      function xfbFail() {
+        if (document.getElementById("xfbErr")) return;
+        var d = document.createElement("div");
+        d.id = "xfbErr";
+        d.style.cssText =
+          "position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:#14121f;color:#fff;font:16px sans-serif;text-align:center";
+        d.textContent = "遊戲檔案沒有載入完整，點一下重新載入";
+        d.onclick = function () {
+          location.reload();
+        };
+        document.body.appendChild(d);
+      }
+    </script>
+    <script type="module" src="./main.js" onerror="xfbFail()"></script>
+  </body>
 </html>
