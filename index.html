@@ -565,6 +565,28 @@ body.rhOn #ctrl{visibility:hidden}
 #frList h4{margin:4px 0 0;font-size:12px;color:#ffd23f}#bFriends{position:relative}.frDot{position:absolute;top:-4px;right:-4px;width:10px;height:10px;background:#ff4a6a;box-shadow:0 0 0 2px var(--ink);display:none}.frDot.on{display:block}
 .pbar{display:none;align-items:center;justify-content:center;gap:8px;font-size:13px;color:#fff;padding:5px 10px;margin:0 auto;background:var(--nv2);box-shadow:inset 0 0 0 2px #7aff9a}.pbar.on{display:flex}
 .cst{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin-top:6px}.cst span{font-size:11px;padding:3px 6px;background:var(--nv2);color:#fff}.cst span b{color:#ffd23f}.card{position:relative}.card .rlyN{position:absolute;top:2px;left:3px;font-style:normal;font-size:14px;color:#1a1424;background:#ffd23f;padding:0 5px;box-shadow:0 2px 0 #1a1424}#layBar label{display:flex;align-items:center;gap:6px}#layBar input[type=range]{width:110px;accent-color:#ffd23f}#layBar .mb{font-size:13px!important;padding:5px 14px!important;min-height:0!important;min-width:0!important;width:auto!important;flex:none!important;margin:0!important}#layBar input[type=range]{height:auto;padding:0;border:0;box-shadow:none;background:none}
+
+/* 連線大廳：寬螢幕六個模式排一列，按鈕和「公開」勾選不再超出面板 */
+@media (min-width:640px){
+  #lmModes{grid-template-columns:repeat(6,minmax(0,1fr))}
+  #lmModes .mcard b{white-space:nowrap}
+  #online .lgo{min-height:0;align-items:start}
+  #online .lcr{gap:6px}
+  #online .chk{justify-content:center}
+}
+/* 手機橫放（矮螢幕）再縮小一點 */
+@media (max-height:520px) and (min-width:640px){
+  #online .lob .panel{gap:6px}
+  #lmModes{gap:6px}
+  #lmModes .mcard{min-height:0;padding:6px 2px 5px;gap:3px}
+  #lmModes .mcard b{font-size:14px}
+  #lmModes .mcard small{font-size:10px;line-height:1.15}
+  #online .lgo .mb{min-height:0;padding:7px 8px;font-size:19px}
+  #online .lgo .mb small{font-size:11px}
+  #online .lcr{gap:5px}
+  #online .chk{font-size:12px}
+  #online .chk input{width:16px;height:16px}
+}
 </style>
 <div id="ctrl">
   <div id="pad"><div data-d="left">◀</div><div data-d="right">▶</div><i class="knob"></i></div>
@@ -609,7 +631,7 @@ body.rhOn #ctrl{visibility:hidden}
   <div class="tbar"><button class="mb c-cy bk" id="bLgBack" aria-label="返回">‹</button><h2>加入興附亂鬥</h2></div>
   <div class="lgw">
     <div class="lgL"><p>登入後才能連線對戰，進度會跟著帳號走。</p>
-      <div class="pxc"><b>◎</b>贏一場拿 5 金幣，商店換造型</div>
+      <div class="pxc"><b>◎</b>隨機配對贏一場拿 5 金幣，商店換造型</div>
       <div class="pxc"><b>★</b>上排行榜，跟全校比勝場</div>
       <div class="pxc"><b>✉</b>收得到好友的房間邀請</div></div>
     <div class="form">
@@ -684,7 +706,7 @@ body.rhOn #ctrl{visibility:hidden}
     <b>手機</b>：左下方向盤移動（手指可左右滑動切換方向），右下「攻」普通攻擊、「跳」跳躍（可二段跳），技1～技4 施放技能。按鈕上的灰色扇形是冷卻時間。<br>
     <b>大招（技4）</b>：沒有冷卻時間，要靠「打中敵人」集滿粉紅色能量條才能放（被打也會集一點）。能量滿了技4 按鈕會閃爍，放完歸零。<br>
     <b>鍵盤</b>：A / D 或 ← → 移動，W / ↑ / 空白鍵 跳躍，J 攻擊，K 技1，L 技2，U 技3，I 技4，Esc 暫停。<br>
-    <b>訓練場</b>：人機預設不動，被打飛後會慢慢走回原位，血量歸零後自動補滿。在選角畫面或暫停選單把「人機」切成「會攻擊」，它就會追著你出拳；你被打倒後 1.8 秒復活。<br><b>連線對戰</b>：先登入，再選隨機配對或友誼賽（建立房間把代碼給朋友，或從房間列表加入）。支援 1v1、2v2、1v1v1、1v1v1v1；每人 3 條命、限時 3 分鐘，最後留在場上的隊伍獲勝，時間到比剩餘命數和血量。贏一場得 5 金幣，排行榜依勝場排名。右上角會統計總傷害與最高連擊。
+    <b>訓練場</b>：人機預設不動，被打飛後會慢慢走回原位，血量歸零後自動補滿。在選角畫面或暫停選單把「人機」切成「會攻擊」，它就會追著你出拳；你被打倒後 1.8 秒復活。<br><b>連線對戰</b>：先登入，再選隨機配對或友誼賽（建立房間把代碼給朋友，或從房間列表加入）。支援 1v1、2v2、1v1v1、1v1v1v1；每人 3 條命、限時 3 分鐘，最後留在場上的隊伍獲勝，時間到比剩餘命數和血量。隨機配對贏一場得 5 金幣，排行榜依勝場排名；好友房間是友誼賽，不計勝場和金幣。對戰中途離開或閃退直接判輸。右上角會統計總傷害與最高連擊。
   </div>
   <button class="mb" id="bHelpBack">知道了</button>
 </div>
@@ -4013,7 +4035,7 @@ async function enterLobby(){if(!ME){openLogin();return}
 function leaveLobby(){if(NET.lobby){NET.lobby.leave();NET.lobby=null}}
 function onMsg(t){const m=$('#onMsg');if(m)m.textContent=t||''}
 function drawPorts(root){root.querySelectorAll('canvas[data-ci]').forEach(cv=>{const c=CHARS[+cv.dataset.ci];if(!c)return;const g2=cv.getContext('2d');g2.clearRect(0,0,cv.width,cv.height);const e=baseBody({kind:'teacher',char:c,name:'',x:5,y:4,w:14,h:34,pal:cv.dataset.sk?skinPal(c,cv.dataset.sk):c.pal,face:+(cv.dataset.f||1),onGround:true});drawTeacher(g2,e,0,0)})}
-const MODE_SUB={'relay':'1v1・選三位老師',
+const MODE_SUB={'relay':'選三位老師',
 '1v1':'單挑','2v2':'組隊','1v1v1':'亂鬥','1v1v1v1':'亂鬥','1v1v1v1v1':'亂鬥'};
 function lmodeSet(m){NET.lmode=m;try{localStorage.setItem('xfb_lmode',m)}catch(_){}renderOnline()}
 function lmode(){if(!NET.lmode||!MODES[NET.lmode]){let v=null;try{v=localStorage.getItem('xfb_lmode')}catch(_){}NET.lmode=MODES[v]?v:'1v1'}return NET.lmode}
@@ -4070,9 +4092,9 @@ function leaveRoom(silent){try{invClose()}catch(_){}clearTimeout(NET.autoTimer);
   if(NET.lobby)NET.lobby.track(lobbyMeta({st:'idle'}));if(!silent){show('online');renderOnline()}}
 function hostMeta(){return NET.members.find(m=>m.host)}
 function roomPresence(list){NET.members=list.slice().sort((a,b)=>a.t-b.t||(a.uid<b.uid?-1:1));const H=hostMeta();
-  if(!NET.host&&H){NET.hostSeen=Date.now();if(H.mode)NET.mode=H.mode}
+  if(!NET.host&&H){NET.hostSeen=Date.now();NET.hostUid=H.uid;if(H.mode)NET.mode=H.mode}
   if(NET.started){if(NET.role==='host'&&G&&G.online){for(const f of G.fighters)if(f.netUid&&!f.out&&!NET.members.some(m=>m.uid===f.netUid)){f.out=true;f.alive=false;floatT(cx(f),f.y-20,f.name+' 離線','#bbbbbb',10,1.5,-15)}}
-    else if(NET.role==='client'&&!H){netAbort('房主離線，對戰中止')}return}
+    else if(NET.role==='client'&&!H){hostLeft()}return}
   if(!NET.auto&&NET.code){const n=(MODES[NET.mode]||MODES['1v1']).n;if(NET.members.length>n){const i=NET.members.findIndex(m=>m.uid===ME.uid);if(!NET.host&&i>=n&&!NET.members[i].host){leaveRoom();onMsg('房間已滿，無法加入');return}NET.members=NET.members.filter((m,j)=>j<n||m.host)}}
   hostLobby();
   if(NET.auto&&NET.host&&NET.expect&&NET.expect.every(u=>NET.members.some(m=>m.uid===u)))setTimeout(()=>{if(!NET.started)hostStart()},400);
@@ -4088,7 +4110,7 @@ function roomMsg(e,d){
   else if(e==='rtc')p2pSignal(d);
   else if(e==='snap'&&NET.role==='client'){if(performance.now()-(NET.p2pSnapAt||0)>400)applySnap(d)}
   else if(e==='end'&&NET.role==='client')showResult(d.win,d.teams);
-  else if(e==='close'&&!NET.host){if(NET.started&&state==='play'&&!(G&&G.online&&G.online.over))netAbort('房主離線，對戰中止');else if(!NET.started){leaveRoom();onMsg('房主已關閉房間')}}}
+  else if(e==='close'&&!NET.host){if(NET.started&&state==='play'&&!(G&&G.online&&G.online.over))hostLeft();else if(!NET.started){leaveRoom();onMsg('房主已關閉房間')}}}
 function renderRoom(){{const bi=$('#bRmInv');if(bi)bi.style.display=NET.auto?'none':'';if($('#invBox').classList.contains('show'))setTimeout(invRender,0)}
   const n=MODES[NET.mode].n;$('#rmCode').textContent=NET.code||'';
   $('#rmModes').innerHTML=NET.host?Object.keys(MODES).map(m=>'<button class="chip'+(m===NET.mode?' on':'')+'" data-m="'+m+'">'+MODES[m].label+'</button>').join('')+'<label class="chk" style="font-size:12px;margin-left:6px"><input type="checkbox" id="bPub"'+(NET.pub?' checked':'')+'>公開</label>':'<div class="pxc"><b>'+MODES[NET.mode].label+'</b>'+(NET.auto?'<i>隨機配對</i>':'')+'</div>';
@@ -4131,7 +4153,7 @@ function hostStart(){const n=MODES[NET.mode].n;if(!NET.host||NET.members.length!
 const SPAWNS={2:[200,900],3:[180,550,920],4:[150,420,680,950],5:[130,340,550,760,970]};
 function beginOnline(players,mode,role){clearTimeout(NET.autoTimer);NET.started=true;NET.role=role;NET.queueMode=null;NET.inputs={};NET.pend={};NET.ack={};NET.lastP={};NET.pressQ=[];NET.pressId=0;NET.pressAck=0;NET.pressSent=0;NET.vo={x:0,y:0};NET.wasPred=false;NET.inAt={};NET.q=0;NET.sentAt={};NET.rtt=0;NET.pred=null;NET.hist=[];NET.myWalk=0;NET.fmap=new Map();NET.sndq=[];NET.seq=0;NET.tick=0;NET.snapAt=0;NET.players=players;NET.snapEvery=players.length<=2?3:4;NET.sbuf=[];NET.off=null;NET.atkPred=0;inChOpen(players);NET.p2pN=0;NET.p2pTot=0;NET.p2pSnapAt=0;NET.lastS=0;setTimeout(()=>{if(G&&G.online&&NET.room)p2pStart(players)},NET.role==='host'?700:0);if(NET.role!=='host'){NET.peers={}}
   if(NET.lobby)NET.lobby.track(lobbyMeta({st:'play'}));
-  newGame();G.fighters=[];G.dummy=null;G.player=null;G.online={mode,time:MATCH_TIME,over:false,players};cdStart();
+  newGame();G.fighters=[];G.dummy=null;G.player=null;G.online={mode,time:MATCH_TIME,over:false,players,ranked:!!NET.auto};if(G.online.ranked){const me=players.find(p=>p.uid===ME.uid),c=me&&CHARS[me.char];pendSet(c?[c.id]:[])}cdStart();
   const xs=SPAWNS[players.length]||SPAWNS[4];
   let order=players.map((p,i)=>i);if(mode==='2v2')order.sort((a,b)=>players[a].team-players[b].team);
   if(role==='host'){order.forEach((pi,slot)=>{const p=players[pi],f=makeTeacher(p.char,xs[slot],p.team);f.name=p.name;applyCos(f,p.cos);f.dd=0;f.kos=0;f.netUid=p.uid;f.human=true;f.stocks=STOCKS;if(p.relay){f.relay=p.relay;f.relayI=0;f.cosSave=p.cos;f.stocks=p.relay.length}f.spawnX=xs[slot];f.face=xs[slot]<WORLD_W/2?1:-1;G.fighters.push(f);if(p.uid===ME.uid)G.player=f})}
@@ -4249,8 +4271,8 @@ async function showResult(win){if(!G||!G.online||G.online.done)return;G.online.d
   const friendly=!NET.auto&&!!NET.room;$('#bRsRoom').style.display=friendly?'':'none';$('#bRsLobby').style.display=friendly?'none':'';
   show('result');sfx(won?'bell':'ui');
   setTimeout(()=>{$('#rsBoard').querySelectorAll('.nm').forEach(el=>countUp(el,+el.dataset.n,900))},700);
-  const c0=ME?ME.coins:0;await AUTH.report(!!won,G&&G.used?[...G.used]:[]);const c1=ME?ME.coins:0;
-  $('#rsInfo').innerHTML='<span>本場獎勵</span>'+(won?'<span>◎ <b id="rsCoin">'+c0+'</b>　<span class="plus">＋'+((c1-c0)||5)+'</span></span>':'<span>◎ <b>'+c1+'</b></span><i>贏了才有金幣喔</i>')+(ME?'<i>勝場 '+ME.wins+'</i>':'');if(won)setTimeout(()=>countUp($('#rsCoin'),c1,700,c0),900);
+  pendClr();const ranked=!!G.online.ranked;const c0=ME?ME.coins:0;if(ranked)await AUTH.report(!!won,G&&G.used?[...G.used]:[]);const c1=ME?ME.coins:0;
+  if(!ranked)$('#rsInfo').innerHTML='<span>友誼賽</span><i>不計勝場與金幣</i>';else $('#rsInfo').innerHTML='<span>本場獎勵</span>'+(won?'<span>◎ <b id="rsCoin">'+c0+'</b>　<span class="plus">＋'+((c1-c0)||5)+'</span></span>':'<span>◎ <b>'+c1+'</b></span><i>贏了才有金幣喔</i>')+(ME?'<i>勝場 '+ME.wins+'</i>':'');if(won)setTimeout(()=>countUp($('#rsCoin'),c1,700,c0),900);
   if(friendly){inChClose();NET.started=false;NET.role=null;NET.ready=false;try{NET.room.track(roomMeta())}catch(_){}if(NET.lobby&&NET.host)hostLobby();renderRoom()}
   else{leaveRoom(true);NET.role=null}updAcct()}
 function cdStart(){G.cd=3;cdShow(3);setTimeout(()=>{if(!G)return;const yz=G.fighters.some(f=>f.char&&f.char.id==='yingzhu'&&!f.isClone)||(G.online&&(NET.players||[]).some(p=>(CHARS[p.char]||{}).id==='yingzhu'));if(yz)voicePlay('yz_open')},300);try{inputReset()}catch(_){}}
@@ -4259,9 +4281,20 @@ function cdShow(n){const o=$('#cdOv'),b=$('#cdNum');o.classList.add('show');b.te
 function cdTick(dt){const p=Math.ceil(G.cd);G.cd-=dt;G.t+=dt;const n=Math.ceil(G.cd);
   if(G.cd<=0){G.cd=0;cdShow(0);for(const k in kb)kb[k]=0;for(const k in latch)latch[k]=0;last=performance.now();acc=0;if(G.goBanner){G.banner=G.goBanner;G.goBanner=null}if(G.onGo){const f=G.onGo;G.onGo=null;f()}}else if(n!==p)cdShow(n)}
 function countUp(el,to,ms,from){if(!el)return;const f0=from||0,t0=performance.now();const st=now=>{const k=Math.min(1,(now-t0)/ms);el.textContent=Math.round(f0+(to-f0)*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(st)};requestAnimationFrame(st)}
-function netAbort(msg){if(!G||!G.online||G.online.done)return;G.online.done=true;state='menu';$('#ctrl').classList.remove('show');playMusic('menu');leaveRoom(true);NET.role=null;
+function netAbort(msg){if(!G||!G.online||G.online.done)return;G.online.done=true;pendClr();state='menu';$('#ctrl').classList.remove('show');playMusic('menu');leaveRoom(true);NET.role=null;
   $('#rsTitle').textContent='對戰中止';$('#rsTitle').style.color='#cfd2f5';$('#rsInfo').textContent=msg+'（不計勝負）';$('#rsPod').innerHTML='';$('#rsBoard').innerHTML='';$('#bRsRoom').style.display='none';$('#bRsLobby').style.display='';show('result')}
-function netQuit(){if(G&&G.online){G.online.done=true;leaveRoom(true);NET.role=null}}
+function netQuit(){if(G&&G.online){const lose=G.online.ranked&&!G.online.over&&!G.online.done;G.online.done=true;leaveRoom(true);NET.role=null;if(lose){const pd=pendGet();pendClr();AUTH.report(false,pd?pd.chars:[]).then(updAcct).catch(()=>{});toast('中途離開，本場判定落敗')}else pendClr()}}
+// 閃退判輸：排位賽（隨機配對）開打時先記一筆未結算，正常結算就清掉；下次開遊戲還在 = 上一場中途閃退，補記一場敗場
+const PEND_KEY='xfb_pend';
+function pendSet(chars){try{if(ME)localStorage.setItem(PEND_KEY,JSON.stringify({uid:ME.uid,chars,t:Date.now()}))}catch(_){}}
+function pendGet(){try{return JSON.parse(localStorage.getItem(PEND_KEY)||'null')}catch(_){return null}}
+function pendClr(){try{localStorage.removeItem(PEND_KEY)}catch(_){}}
+async function pendFlush(){const pd=pendGet();if(!pd||!ME||pd.uid!==ME.uid)return;pendClr();if(Date.now()-pd.t>7*864e5)return;try{await AUTH.report(false,pd.chars||[]);updAcct();toast('上一場對戰中途離線，已判定落敗')}catch(_){}}
+// 房主閃退：房主那一隊判輸；剩下只有一隊就直接判那隊贏，亂鬥剩好幾隊才中止（不計）
+function hostLeft(){if(!G||!G.online||G.online.done||G.online.over)return;const hp=(NET.players||[]).find(p=>p.uid===NET.hostUid);
+  if(G.online.ranked&&hp){const live=G.fighters.filter(f=>f.netUid&&!f.out&&f.team!==hp.team&&(f.netUid===ME.uid||NET.members.some(m=>m.uid===f.netUid))),teams=new Set(live.map(f=>f.team));
+    if(teams.size===1){const win=[...teams][0];leaveRoom(true);NET.role=null;toast('房主離線，判定房主落敗');showResult(win);return}}
+  netAbort('房主離線，對戰中止')}
 
 // ---------- 帳號與排行榜畫面 ----------
 function updAcct(){const a=$('#acct');if(ME)a.innerHTML='<b>'+esc(ME.name)+'</b>　金幣 '+ME.coins+'　勝 '+ME.wins+'　'+(ME.admin?'<button class="chip on" id="bAdmin">管理員</button>':'')+'<button class="chip" id="bRename">改名</button><button class="chip" id="bLogout">登出</button>';else a.innerHTML='<button class="chip" id="bAcct">登入／註冊</button>';
@@ -4646,7 +4679,7 @@ $('#bBoard').onclick=async()=>{show('board');const b=$('#bdList'),tp=$('#bdTop')
     if(ME){const k=rows.findIndex(r=>r.username===ME.name);mb.innerHTML=(k>=0?row(rows[k],k,true):'<div class="bdr me"><span>—</span><span>'+esc(ME.name)+'（你）</span><span>'+ME.wins+'</span><span></span><span>'+ME.coins+'</span></div>')+''}await gcsLoad(true);mb.insertAdjacentHTML('beforeend','<div class="cst"><span>全服角色勝率</span>'+cstatHTML()+'</div>')}
   catch(e){b.innerHTML='<div class="empty">讀取失敗：'+esc(e.message)+'</div>'}};
 $('#bBdBack').onclick=()=>show('menu');
-AUTH.restore().then(updAcct);updAcct();
+AUTH.restore().then(()=>{updAcct();pendFlush()});updAcct();
 
 }
 </script>
