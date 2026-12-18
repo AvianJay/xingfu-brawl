@@ -809,6 +809,21 @@ b.rb {
   }
 }
 /* 倒數 */
+#hostNotice {
+  position: fixed;
+  z-index: 80;
+  left: 50%;
+  top: 28%;
+  transform: translate(-50%, -50%);
+  max-width: 88vw;
+  width: max-content;
+  padding: 10px 14px;
+  background: #151a44;
+  box-shadow: 0 0 0 3px var(--ink);
+  color: var(--y);
+  text-align: center;
+  pointer-events: none;
+}
 #cdOv {
   position: fixed;
   inset: 0;

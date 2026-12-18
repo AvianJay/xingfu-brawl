@@ -1,3 +1,5 @@
+import { ser, unpackFighter } from "./snapshot.js";
+import { startClock } from "./clock.js";
 import { RH } from "../game/rhythm.js";
 import { partyClampX, partyOn, rhFx } from "../game/chelsea-zhizhi.js";
 import { spdExtra } from "../game/tim-xiaoqi.js";
@@ -21,7 +23,7 @@ export { applySnap, beginOnline, clientFrame, hostAfterUpdate, netIntent };
 // ---------- 對戰 ----------
 let SPAWNS;
 
-function beginOnline(players, mode, role) {
+function beginOnline(players, mode, role, matchId = null, compact = false) {
   clearTimeout(NET.autoTimer);
   NET.started = true;
   NET.role = role;
@@ -48,6 +50,7 @@ function beginOnline(players, mode, role) {
   NET.seq = 0;
   NET.tick = 0;
   NET.snapAt = 0;
+  NET.tInit = 0;
   NET.players = players;
   NET.snapEvery = players.length <= 2 ? 3 : 4;
   NET.sbuf = [];
@@ -75,8 +78,11 @@ function beginOnline(players, mode, role) {
   session.G.fighters = [];
   session.G.dummy = null;
   session.G.player = null;
-  session.G.online = { mode, time: MATCH_TIME, over: false, players };
+  session.G.online = { mode, time: MATCH_TIME, over: false, players, matchId, compact };
   cdStart();
+  const clock = startClock(performance.now(), session.G.cd, MATCH_TIME);
+  if (document.hidden) clock.hiddenAt = clock.lastFrame;
+  session.G.online.clock = clock;
   const xs = SPAWNS[players.length] || SPAWNS[4];
   let order = players.map((p, i) => i);
   if (mode === "2v2") order.sort((a, b) => players[a].team - players[b].team);
@@ -294,25 +300,6 @@ function predictStep(P, e, mx, jp, dt) {
 
 let PID;
 
-let SER_SKIP;
-
-function ser(v, top) {
-  if (v == null) return v;
-  const t = typeof v;
-  if (t === "number") return Math.round(v * 100) / 100;
-  if (t !== "object") return t === "function" ? undefined : v;
-  if (v instanceof Set || v instanceof Map) return undefined;
-  if (Array.isArray(v)) return v.map((x) => ser(x));
-  if (!top && v.kind && v.team != null && v.id) return { $f: v.id };
-  const o = {};
-  for (const k in v) {
-    if (SER_SKIP.has(k)) continue;
-    const s = ser(v[k]);
-    if (s !== undefined) o[k] = s;
-  }
-  return o;
-}
-
 function newOnly(arr, cap) {
   const o = [];
   for (const x of arr)
@@ -327,11 +314,12 @@ function snapshot() {
   for (const p of session.G.projs) if (!p._id) p._id = ++PID;
   return {
     s: ++NET.seq,
+    matchId: session.G.online.matchId,
     t: Math.round(session.G.t * 100) / 100,
     f: session.G.fighters
       .filter((e) => e.alive !== false || e.netUid)
       .map((e) => {
-        const o = ser(e, true);
+        const o = ser(e, true, session.G.online.compact);
         o.cid = e.char.id;
         return o;
       }),
@@ -383,7 +371,10 @@ function resolveRefs(v) {
 
 function applySnap(S) {
   if (!session.G || !session.G.online) return;
-  if (S.s && S.s <= (NET.lastS || 0) && S.s > (NET.lastS || 0) - 500) return;
+  const match = session.G.online;
+  if (match.done || (match.matchId && S.matchId !== match.matchId)) return;
+  if (S.s && S.s <= NET.lastS) return;
+  for (let i = 0; i < S.f.length; i++) S.f[i] = unpackFighter(S.f[i]);
   NET.lastS = S.s || 0;
   NET.ivT = S.iv || 1;
   const now = performance.now(),
@@ -694,15 +685,23 @@ function hostAfterUpdate() {
   if (!session.G || !session.G.online) return;
   NET.tick++;
   if (!session.G.online.over) {
-    session.G.online.time -= 1 / 60;
-    const live = session.G.fighters.filter((f) => f.netUid && !f.out),
-      teams = new Set(live.map((f) => f.team));
-    if (teams.size <= 1 || session.G.online.time <= 0) {
-      let win = null;
-      if (teams.size === 1) win = [...teams][0];
-      else if (teams.size > 1) {
+    let team = null,
+      contested = false;
+    for (const f of session.G.fighters) {
+      if (!f.netUid || f.out) continue;
+      team ??= f.team;
+      if (f.team !== team) {
+        contested = true;
+        break;
+      }
+    }
+    if (!contested || session.G.online.time <= 0) {
+      let win = team;
+      if (contested) {
         const sc = {};
-        for (const f of live) sc[f.team] = (sc[f.team] || 0) + f.stocks * 10000 + Math.max(0, f.hp);
+        for (const f of session.G.fighters) {
+          if (f.netUid && !f.out) sc[f.team] = (sc[f.team] || 0) + f.stocks * 10000 + Math.max(0, f.hp);
+        }
         let best = -1;
         for (const t in sc) {
           if (sc[t] > best) {
@@ -717,19 +716,25 @@ function hostAfterUpdate() {
         for (const f of session.G.fighters) if (f.netUid && f.team === win && f.emoId) f.emoT = 2.6;
       session.G.banner = { text: win == null ? "平手！" : "勝負已分！", t: 2 };
       sfx("verdict");
+      const match = session.G.online;
       setTimeout(() => {
-        if (NET.room) NET.room.send("end", { win });
+        if (session.G?.online !== match || match.done || !NET.room || NET.role !== "host") return;
+        NET.room.send("end", { win, matchId: match.matchId });
         showResult(win);
       }, 2600);
     }
   }
   if (NET.tick % snapEvery() === 0 && NET.room) {
-    const S = snapshot(),
-      raw = JSON.stringify({ e: "snap", d: S });
-    let need = false;
+    const S = snapshot();
+    let raw,
+      need = false;
     for (const p of NET.players) {
       if (p.uid === ME.uid) continue;
-      if (!(p2pOpenTo(p.uid) && p2pSend(p.uid, "snap", S, raw))) need = true;
+      if (p2pOpenTo(p.uid)) {
+        raw ??= JSON.stringify({ e: "snap", d: S });
+        if (p2pSend(p.uid, "snap", S, raw)) continue;
+      }
+      need = true;
     }
     if (need) relaySnap(S);
     else NET.rq = null;
@@ -767,24 +772,4 @@ function relaySnap(S) {
 export function initNetworkMatch() {
   SPAWNS = { 2: [200, 900], 3: [180, 550, 920], 4: [150, 420, 680, 950], 5: [130, 340, 550, 760, 970] };
   PID = 0;
-  SER_SKIP = new Set([
-    "_s",
-    "_bx",
-    "_by",
-    "enMsg",
-    "char",
-    "pal",
-    "hitSet",
-    "hit",
-    "hitCd",
-    "dmgFrom",
-    "ai",
-    "_sw",
-    "_fw",
-    "silMsg",
-    "_px",
-    "_py",
-    "_tx",
-    "_ty",
-  ]);
 }

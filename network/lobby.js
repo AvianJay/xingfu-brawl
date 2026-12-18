@@ -356,6 +356,7 @@ function hostLobby() {
 
 function roomMeta() {
   return {
+    compact: 1,
     v: GAME_VER,
     uid: ME.uid,
     name: ME.name,
@@ -562,8 +563,11 @@ function roomMsg(e, d) {
     if (!NET.auto) renderRoom();
     return;
   }
-  if (e === "start" && !NET.started) beginOnline(d.players, d.mode, "client");
-  else if (e === "in" && NET.role === "host") {
+  if (e === "start" && !NET.host && !NET.started) {
+    if (d.matchId && d.matchId === NET.lastMatchId) return;
+    NET.lastMatchId = d.matchId;
+    beginOnline(d.players, d.mode, "client", d.matchId);
+  } else if (e === "in" && NET.role === "host") {
     if (d.q && NET.ack && d.q <= (NET.ack[d.u] || 0)) return;
     NET.inputs[d.u] = d;
     NET.ack = NET.ack || {};
@@ -579,8 +583,10 @@ function roomMsg(e, d) {
   } else if (e === "rtc") p2pSignal(d);
   else if (e === "snap" && NET.role === "client") {
     if (performance.now() - (NET.p2pSnapAt || 0) > 400) applySnap(d);
-  } else if (e === "end" && NET.role === "client") showResult(d.win, d.teams);
-  else if (e === "close" && !NET.host) {
+  } else if (e === "end" && NET.role === "client") {
+    if (session.G?.online?.matchId && d.matchId !== session.G.online.matchId) return;
+    showResult(d.win);
+  } else if (e === "close" && !NET.host) {
     if (
       NET.started &&
       session.state === "play" &&
@@ -788,8 +794,17 @@ function hostStart() {
     cos: m.cos || null,
     relay: NET.mode === "relay" ? relayFix(m) : null,
   }));
-  NET.room.send("start", { players, mode: NET.mode });
-  beginOnline(players, NET.mode, "host");
+  const matchId = Array.from(crypto.getRandomValues(new Uint32Array(4)), (n) =>
+    n.toString(16).padStart(8, "0"),
+  ).join("");
+  NET.room.send("start", { players, mode: NET.mode, matchId });
+  beginOnline(
+    players,
+    NET.mode,
+    "host",
+    matchId,
+    NET.members.every((m) => m.compact === 1),
+  );
 }
 export function initNetworkLobby() {
   try {

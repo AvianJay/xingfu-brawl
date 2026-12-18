@@ -24,9 +24,17 @@ import { updAcct } from "../network/presence.js";
 import { skinPal } from "../game/cosmetics.js";
 export { cdShow, cdStart, cdTick, netAbort, netQuit, showResult };
 
+function clearMatchUI() {
+  $("#hostNotice").hidden = true;
+  $("#cdOv").classList.remove("show");
+  clearTimeout(cdShow.t);
+  inputReset();
+}
+
 async function showResult(win) {
   if (!session.G || !session.G.online || session.G.online.done) return;
   session.G.online.done = true;
+  clearMatchUI();
   const me = NET.players.find((p) => p.uid === ME.uid),
     won = win != null && me && me.team === win;
   session.state = "menu";
@@ -155,20 +163,10 @@ async function showResult(win) {
       .querySelectorAll(".nm")
       .forEach((el) => countUp(el, +el.dataset.n, 900));
   }, 700);
-  const c0 = ME ? ME.coins : 0;
-  await AUTH.report(!!won, session.G?.used ? [...session.G.used] : []);
-  const c1 = ME ? ME.coins : 0;
-  $("#rsInfo").innerHTML =
-    "<span>本場獎勵</span>" +
-    (won
-      ? '<span>◎ <b id="rsCoin">' +
-        c0 +
-        '</b>\u3000<span class="plus">＋' +
-        (c1 - c0 || 5) +
-        "</span></span>"
-      : "<span>◎ <b>" + c1 + "</b></span><i>贏了才有金幣喔</i>") +
-    (ME ? "<i>勝場 " + ME.wins + "</i>" : "");
-  if (won) setTimeout(() => countUp($("#rsCoin"), c1, 700, c0), 900);
+  const match = session.G.online;
+  const c0 = ME?.coins ?? 0;
+  $("#rsInfo").textContent = "確認戰績中…";
+  const report = AUTH.report(!!won, session.G.used ? [...session.G.used] : []);
   if (friendly) {
     inChClose();
     NET.started = false;
@@ -184,6 +182,23 @@ async function showResult(win) {
   } else {
     leaveRoom(true);
     NET.role = null;
+  }
+  const confirmed = await report;
+  if (session.G?.online !== match) return;
+  if (!confirmed) {
+    $("#rsInfo").textContent = "戰績未確認，請稍後查看排行榜";
+    return;
+  }
+  const c1 = ME ? ME.coins : 0;
+  $("#rsInfo").innerHTML =
+    "<span>本場獎勵</span>" +
+    (won
+      ? '<span>◎ <b id="rsCoin">' + c0 + '</b>\u3000<span class="plus">＋' + (c1 - c0) + "</span></span>"
+      : "<span>◎ <b>" + c1 + "</b></span><i>贏了才有金幣喔</i>") +
+    (ME ? "<i>勝場 " + ME.wins + "</i>" : "");
+  if (won) {
+    const coin = $("#rsCoin");
+    setTimeout(() => countUp(coin, c1, 700, c0), 900);
   }
   updAcct();
 }
@@ -256,11 +271,14 @@ function countUp(el, to, ms, from) {
 function netAbort(msg) {
   if (!session.G || !session.G.online || session.G.online.done) return;
   session.G.online.done = true;
+  clearMatchUI();
   session.state = "menu";
   $("#ctrl").classList.remove("show");
   playMusic("menu");
   leaveRoom(true);
   NET.role = null;
+  $("#result").classList.remove("won", "lost");
+  $("#rsConf").replaceChildren();
   $("#rsTitle").textContent = "對戰中止";
   $("#rsTitle").style.color = "#cfd2f5";
   $("#rsInfo").textContent = msg + "（不計勝負）";
@@ -274,6 +292,7 @@ function netAbort(msg) {
 function netQuit() {
   if (session.G && session.G.online) {
     session.G.online.done = true;
+    clearMatchUI();
     leaveRoom(true);
     NET.role = null;
   }

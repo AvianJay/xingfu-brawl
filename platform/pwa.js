@@ -1,3 +1,5 @@
+import { toast } from "../screens/fullscreen.js";
+
 export function initPwa(open) {
   const $ = (s) => document.querySelector(s);
   const mode = matchMedia("(display-mode:standalone),(display-mode:fullscreen)");
@@ -62,8 +64,48 @@ export function initPwa(open) {
   navigator.serviceWorker
     .register("./sw.js", { scope: "./", updateViaCache: "none" })
     .then((reg) => {
+      const menu = $("#menu");
+      const update = $("#applyUpdate");
+      let timer;
+      function reset() {
+        clearTimeout(timer);
+        timer = null;
+        update.disabled = false;
+        menu.inert = false;
+      }
+      navigator.serviceWorker.addEventListener("controllerchange", () => {
+        const reload = timer && menu.classList.contains("show");
+        reset();
+        showStatus();
+        if (reload) location.reload();
+      });
+      update.onclick = () => {
+        if (!reg.waiting || timer || !menu.classList.contains("show")) return;
+        update.disabled = true;
+        menu.inert = true;
+        const channel = new MessageChannel();
+        channel.port1.onmessage = () => {
+          reset();
+          toast("請先關閉其他遊戲分頁，再按立即更新");
+        };
+        timer = setTimeout(() => {
+          reset();
+          toast("更新未完成，請稍後再試");
+        }, 8000);
+        reg.waiting.postMessage({ type: "APPLY_UPDATE" }, [channel.port2]);
+      };
+      let checked = Date.now();
+      document.addEventListener("visibilitychange", () => {
+        if (!document.hidden && Date.now() - checked > 60000) {
+          checked = Date.now();
+          reg.update().catch(() => {});
+        }
+      });
       function showStatus() {
-        if (reg.waiting) note.textContent = "有新版本。關閉所有遊戲視窗後再開啟即可更新。";
+        const ready = !!reg.waiting && !!reg.active;
+        update.hidden = !ready;
+        $("[data-install]").hidden = ready;
+        if (ready) note.textContent = "有新版本，可回主選單按「立即更新」。";
         else if (reg.active)
           note.textContent = "可離線玩單人訓練與故事。連線對戰、帳號和排行榜需要網路。";
       }

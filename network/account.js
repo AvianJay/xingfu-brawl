@@ -1,3 +1,4 @@
+import { reportResult } from "./report.js";
 import { censor } from "./chat.js";
 import { unlSync } from "../story/unlocks.js";
 import { LOCAL, NET_CFG } from "./config.js";
@@ -206,12 +207,12 @@ export function initNetworkAccount() {
       ME = null;
     },
     async report(won, chars) {
-      if (!ME) return;
+      if (!ME) return false;
       chars = (chars || []).filter((c) => c && c !== "maoniang").slice(0, 3);
       if (LOCAL) {
         const us = lsGet("xfb_practice_users", {});
         const u = us[ME.name];
-        if (!u) return;
+        if (!u) return false;
         u.games++;
         if (won) {
           u.wins++;
@@ -226,22 +227,24 @@ export function initNetworkAccount() {
         lsSet("xfb_practice_cstats", gs);
         lsSet("xfb_practice_users", us);
         Object.assign(ME, { coins: u.coins, wins: u.wins, games: u.games, cstats: u.cstats });
-        return;
+        return true;
       }
+      const player = ME;
       try {
         const sb = await sbInit();
-        let { data, error } = await sb.rpc("xfb_report2", { won, chars });
-        if (error) {
-          ({ data } = await sb.rpc("xfb_report", { won }));
-        }
-        if (data)
-          Object.assign(ME, {
-            coins: data.coins,
-            wins: data.wins,
-            games: data.games,
-            cstats: data.cstats || ME.cstats || {},
-          });
-      } catch (_) {}
+        if (player !== ME) return false;
+        const data = await reportResult(sb, won, chars);
+        if (!data || player !== ME) return false;
+        Object.assign(player, {
+          coins: data.coins,
+          wins: data.wins,
+          games: data.games,
+          cstats: data.cstats || player.cstats || {},
+        });
+        return true;
+      } catch {
+        return false;
+      }
     },
     async rename(n) {
       n = AUTH.check(n, "xxxxxx");

@@ -1,4 +1,4 @@
-import { FONT, GROUND_Y, H, W, pcircle } from "../engine/base.js";
+import { FONT, GROUND_Y, H, W, mk, pcircle } from "../engine/base.js";
 import { session } from "../session.js";
 import { PLATS, cx } from "../game/state.js";
 import { drawTitleTag, nameCol } from "../game/cosmetics.js";
@@ -384,7 +384,57 @@ function drawTQFx(g, ox, t) {
   }
 }
 
+// Six idle/walk poses per facing direction and palette. Names, titles and effects stay live.
+const poses = new WeakMap();
+
 function drawTX(g, e, ox, t) {
+  const X = Math.round(e.x + e.w / 2 - ox),
+    by = Math.round(e.y + e.h);
+  const moving = e.onGround && Math.abs(e.vx) > 15,
+    air = !e.onGround,
+    wf = moving ? Math.floor(e.walkT * 12) % 4 : 0;
+  const act = e.atkT > 0 || e.cast > 0 || !!e.tdash || !!e.metro || !!e.rpen;
+  const u =
+    moving && !act ? (wf % 2 === 0 ? 1 : 0) : !moving && !air && !act && Math.floor(t * 2.2) % 2 ? 1 : 0;
+  if (
+    !air &&
+    !act &&
+    !e.ghost &&
+    !e.scale &&
+    !e.swimPose &&
+    !(e.hurt > 0) &&
+    !(e.stun > 0) &&
+    !(e.laughT > 0) &&
+    g.globalAlpha === 1 &&
+    e.pal
+  ) {
+    let frames = poses.get(e.pal);
+    if (!frames) poses.set(e.pal, (frames = new Map()));
+    const key = e.char.id + ":" + (e.face > 0 ? 6 : 0) + (moving ? 2 + wf : u);
+    let frame = frames.get(key);
+    if (!frame) {
+      const [canvas, context] = mk(48, 56);
+      paintBody(context, e, 24, 50, moving, air, wf, act, u);
+      frames.set(key, canvas);
+      frame = canvas;
+    }
+    g.drawImage(frame, X - 24, by - 50);
+  } else {
+    paintBody(g, e, X, by, moving, air, wf, act, u);
+  }
+  if (!e.name) return;
+  g.font = "8px " + FONT;
+  g.textAlign = "center";
+  g.textBaseline = "bottom";
+  const ny = by - 46 + u;
+  g.fillStyle = "#000";
+  g.fillText(e.name, X + 1, ny + 1);
+  g.fillStyle = nameCol(e, t);
+  g.fillText(e.name, X, ny);
+  if (e.ttl) drawTitleTag(g, e.ttl, X, ny - 9);
+}
+
+function paintBody(g, e, X, by, moving, air, wf, act, u) {
   const id = e.char.id,
     isCC = id === "chengcheng",
     isT = id === "tim",
@@ -402,18 +452,10 @@ function drawTX(g, e, ox, t) {
       },
     ),
     f = e.face;
-  const X = Math.round(e.x + e.w / 2 - ox),
-    by = Math.round(e.y + e.h);
   const R = (dx, dy, w, h, c) => {
     g.fillStyle = c;
     g.fillRect(f > 0 ? X + dx : X - dx - w, by + dy, w, h);
   };
-  const moving = e.onGround && Math.abs(e.vx) > 15,
-    air = !e.onGround,
-    wf = moving ? Math.floor(e.walkT * 12) % 4 : 0;
-  const act = e.atkT > 0 || e.cast > 0 || !!e.tdash || !!e.metro || !!e.rpen;
-  const u =
-    moving && !act ? (wf % 2 === 0 ? 1 : 0) : !moving && !air && !act && Math.floor(t * 2.2) % 2 ? 1 : 0;
   let b1 = 0,
     b2 = 0,
     l1 = 0,
@@ -724,14 +766,4 @@ function drawTX(g, e, ox, t) {
     R(-7, -17 + u, 2, 1, LS ? P.cardiD : P.watch);
     R(-6, -16 + u, 2, 2, P.skin);
   }
-  if (!e.name) return;
-  g.font = "8px " + FONT;
-  g.textAlign = "center";
-  g.textBaseline = "bottom";
-  const ny = by - 46 + u;
-  g.fillStyle = "#000";
-  g.fillText(e.name, X + 1, ny + 1);
-  g.fillStyle = nameCol(e, t);
-  g.fillText(e.name, X, ny);
-  if (e.ttl) drawTitleTag(g, e.ttl, X, ny - 9);
 }

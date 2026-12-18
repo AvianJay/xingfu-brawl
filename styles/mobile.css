@@ -72,6 +72,7 @@ a:focus-visible {
   height: 18px;
   flex: none;
 }
+#quick #applyUpdate,
 #quick [data-install] {
   text-shadow: none;
   color: #182047;

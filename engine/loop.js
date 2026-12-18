@@ -6,7 +6,8 @@ import { update } from "../game/simulation.js";
 import { render } from "../graphics/scene.js";
 import { sceneUpdate } from "../story/dialogue.js";
 import { clientFrame, hostAfterUpdate } from "../network/match.js";
-import { cdTick } from "../screens/results.js";
+import { cdTick, netAbort } from "../screens/results.js";
+import { ABORT_AFTER, remainingSeconds, resumeClock, silenceSeconds } from "../network/clock.js";
 export { ctrlEl, s2t, wakeLoop };
 // 冷卻顯示
 let sBtns;
@@ -77,6 +78,32 @@ function wakeLoop() {
   requestAnimationFrame(loop);
 }
 
+function checkConnection(online, now) {
+  const clock = online.clock;
+  if (NET.role === "host") {
+    if (!online.over && now - clock.lastFrame >= ABORT_AFTER) {
+      netAbort("房主暫離逾時，對戰中止");
+      return false;
+    }
+    clock.lastFrame = now;
+    return true;
+  }
+  const left = silenceSeconds(clock, NET.snapAt, now);
+  const notice = $("#hostNotice");
+  if (left === 0) {
+    netAbort("未收到房主的對戰資料，對戰中止");
+    return false;
+  }
+  if (left !== null) {
+    const message = "房主暫離或連線中斷，" + left + " 秒後中止對戰";
+    if (notice.textContent !== message) notice.textContent = message;
+    notice.hidden = false;
+    return false;
+  }
+  if (!notice.hidden) notice.hidden = true;
+  return true;
+}
+
 function loop(now) {
   scheduled = false;
   if (
@@ -93,12 +120,17 @@ function loop(now) {
   const dt = Math.min(0.1, Math.max(0, (now - session.last) / 1000));
   session.last = now;
 
+  const online = session.G.online;
+  if (online && !checkConnection(online, now)) return;
   if (session.state === "play" && session.G && session.G.cd > 0 && !session.G.paused) {
-    cdTick(dt);
+    // Include dropped frames in the online countdown, without advancing offline games in the background.
+    const remaining = online ? Math.max(0, (online.clock.startAt - now) / 1000) : 0;
+    cdTick(online ? Math.max(0, session.G.cd - remaining) : dt);
   } else if (session.state === "play" && session.G && NET.role === "client") {
     clientFrame(dt);
     updButtons();
   } else if (session.state === "play" && session.G && !session.G.paused) {
+    if (online && !online.over) online.time = remainingSeconds(online.clock, now);
     session.acc += dt;
     let n = 0;
     while (session.acc >= 1 / 60 && n < 5) {
@@ -107,7 +139,7 @@ function loop(now) {
       session.acc -= 1 / 60;
       n++;
     }
-    if (n >= 5) session.acc = 0;
+    if (n >= 5) session.acc %= 1 / 60;
     updButtons();
   } else if (session.state === "scene" && session.G) sceneUpdate(dt);
   if (session.G && (!lastDraw || now - lastDraw >= interval - 0.6)) {
@@ -142,7 +174,13 @@ export function initEngineLoop() {
   lastDraw = 0;
 
   document.addEventListener("visibilitychange", () => {
-    session.last = performance.now();
+    const now = performance.now();
+    const clock = session.G?.online?.clock;
+    if (clock && session.state === "play") {
+      if (document.hidden) clock.hiddenAt ??= now;
+      else resumeClock(clock, now, NET.role === "host");
+    }
+    session.last = now;
     lastDraw = 0;
     wakeLoop();
   });

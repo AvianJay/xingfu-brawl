@@ -111,6 +111,8 @@ function makeDummy(x) {
 }
 
 function newGame() {
+  enemiesByTeam.clear();
+  solidList = [];
   session.G = {
     t: 0,
     fighters: [],
@@ -152,10 +154,25 @@ function newGame() {
 
 const ov = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
 
+// Callers only iterate these lists. Check membership on every access because a skill
+// can change terrain, add a clone or KO a fighter in the middle of a physics step.
+let solidList = [];
+
 function solids() {
-  const s = STATIC.slice();
-  for (const t of session.G.terrains) if (t.solid && t.h > 1) s.push(t);
-  return s;
+  const terrain = session.G.terrains;
+  if (!terrain.length) return STATIC;
+  let i = STATIC.length;
+  for (const t of terrain) {
+    if (t.solid && t.h > 1 && solidList[i++] !== t) return rebuildSolids(terrain);
+  }
+  if (i === STATIC.length) return STATIC;
+  return i === solidList.length ? solidList : rebuildSolids(terrain);
+}
+
+function rebuildSolids(terrain) {
+  solidList = STATIC.slice();
+  for (const t of terrain) if (t.solid && t.h > 1) solidList.push(t);
+  return solidList;
 }
 
 function surfaceBelow(x, y) {
@@ -167,20 +184,41 @@ function surfaceBelow(x, y) {
 }
 
 function fixOverlap(e) {
-  for (let i = 0; i < 4; i++)
-    for (const s of solids())
+  const surfaces = solids();
+  for (let i = 0; i < 4; i++) {
+    let moved = false;
+    for (const s of surfaces)
       if (ov(e, s)) {
+        moved = true;
         if (s.h > 500) {
           e.x = e.x < 0 ? 0 : WORLD_W - e.w;
         } else if (s.fullH && s.t >= 0.25) {
           terrPush(e, s);
         } else e.y = s.y - e.h;
       }
+    if (!moved) break;
+  }
   e.x = Math.max(0, Math.min(WORLD_W - e.w, e.x));
 }
 
+const enemiesByTeam = new Map();
+
 function enemiesOf(e) {
-  return session.G.fighters.filter((f) => f.alive && f.team !== e.team);
+  const fighters = session.G.fighters;
+  const cached = enemiesByTeam.get(e.team);
+  if (cached) {
+    let i = 0;
+    for (const f of fighters) {
+      if (f.alive && f.team !== e.team && cached[i++] !== f) {
+        i = -1;
+        break;
+      }
+    }
+    if (i === cached.length) return cached;
+  }
+  const enemies = fighters.filter((f) => f.alive && f.team !== e.team);
+  enemiesByTeam.set(e.team, enemies);
+  return enemies;
 }
 
 function alliesOf(e, self) {
