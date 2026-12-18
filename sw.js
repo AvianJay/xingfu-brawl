@@ -1,4 +1,4 @@
-const CACHE_VERSION="91212e87b533e92a";
+const CACHE_VERSION="063dff2879297e5b";
 const PRECACHE=[
   "app.css",
   "assets/cuts/cangge.png",

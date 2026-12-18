@@ -73,6 +73,7 @@ a:focus-visible {
   flex: none;
 }
 #quick [data-install] {
+  text-shadow: none;
   color: #182047;
   background: var(--gr);
   box-shadow:
