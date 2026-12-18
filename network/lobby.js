@@ -824,7 +824,7 @@ export function initNetworkLobby() {
     tick: 0,
   });
   MODE_SUB = {
-    relay: "1v1・選三位老師",
+    relay: "選3位老師",
     "1v1": "單挑",
     "2v2": "組隊",
     "1v1v1": "亂鬥",

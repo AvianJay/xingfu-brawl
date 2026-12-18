@@ -1,5 +1,6 @@
 import { toast } from "./fullscreen.js";
-import { cstatHTML, gcsLoad } from "../network/friends.js";
+import { gcsLoad } from "../network/friends.js";
+import { CHARS } from "../game/characters.js";
 import { session } from "../session.js";
 import { $ } from "../engine/base.js";
 import { sfx } from "../audio/voices.js";
@@ -24,6 +25,47 @@ import { updAcct } from "../network/presence.js";
 export { openLogin };
 
 let afterLogin;
+
+async function renderCharacterRanks() {
+  const list = $("#bdCList");
+  list.scrollTop = 0;
+  list.innerHTML = '<div class="empty">讀取中…</div>';
+  try {
+    const stats = await gcsLoad(true);
+    const rows = CHARS.filter((c) => c.ok && c.id && c.id !== "maoniang")
+      .map((c) => {
+        const games = Number(stats[c.id]?.g) || 0;
+        const wins = Number(stats[c.id]?.w) || 0;
+        return { c, games, wins, rate: games ? wins / games : -1 };
+      })
+      .sort((a, b) => b.rate - a.rate || b.games - a.games);
+    list.innerHTML = rows
+      .map(({ c, games, wins, rate }, i) => {
+        const medal = games && i < 3 ? " top" + (i + 1) : "";
+        const percent = (rate * 100).toFixed(1) + "%";
+        const bar = games ? `<b>${percent}</b><em style="width:${percent}"></em>` : "—";
+        return `<div class="bdr cr${medal}">
+          <span>${games ? i + 1 : "—"}</span>
+          <span>${esc(c.name)} <i>${esc(c.sub || "")}</i></span>
+          <span>${bar}</span><span>${wins}</span><span>${games}</span>
+        </div>`;
+      })
+      .join("");
+  } catch (error) {
+    list.innerHTML = '<div class="empty">讀取失敗：' + esc(error.message) + "</div>";
+  }
+}
+
+function showBoardTab(tab) {
+  for (const button of document.querySelectorAll(".bdtabs .chip")) {
+    const active = button.dataset.bt === tab;
+    button.classList.toggle("on", active);
+    button.setAttribute("aria-pressed", String(active));
+  }
+  $("#bdPlayers").hidden = tab !== "p";
+  $("#bdChar").hidden = tab !== "c";
+  if (tab === "c") renderCharacterRanks();
+}
 
 function openLogin(next) {
   afterLogin = next || null;
@@ -154,8 +196,17 @@ export function initScreensBindings() {
     renderRoom();
   };
 
+  for (const button of document.querySelectorAll(".bdtabs .chip")) {
+    button.onclick = () => {
+      sfx("ui");
+      showBoardTab(button.dataset.bt);
+    };
+  }
+  if (LOCAL) $("#bdChar .bdnote").textContent = "此裝置的本機練習戰績・場數少的勝率僅供參考";
+
   $("#bBoard").onclick = async () => {
     show("board");
+    showBoardTab("p");
     const b = $("#bdList"),
       tp = $("#bdTop"),
       mb = $("#bdMe");
@@ -211,11 +262,6 @@ export function initScreensBindings() {
               ME.coins +
               "</span></div>";
       }
-      await gcsLoad(true);
-      mb.insertAdjacentHTML(
-        "beforeend",
-        '<div class="cst"><span>全服角色勝率</span>' + cstatHTML() + "</div>",
-      );
     } catch (e) {
       b.innerHTML = '<div class="empty">讀取失敗：' + esc(e.message) + "</div>";
     }

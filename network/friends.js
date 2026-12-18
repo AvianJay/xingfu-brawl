@@ -48,7 +48,10 @@ async function gcsLoad(force) {
   if (!force && Date.now() - GCS_T < 60000) return GCS;
   try {
     GCS = await AUTH.charStats();
-  } catch (_) {}
+  } catch (error) {
+    // The leaderboard needs a visible error. Character selection can use cached stats.
+    if (force) throw error;
+  }
   GCS_T = Date.now();
   return GCS;
 }

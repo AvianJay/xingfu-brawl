@@ -252,7 +252,7 @@ export function initGraphicsSpecials() {
     chengcheng: {
       src: "./assets/cuts/chengcheng.png",
       name: "普斯普斯起床起床",
-      sub: "承承・生物科",
+      sub: "阿菊・生物科",
       tag: "— 上課不要睡覺 —",
       bg: "#0c1424",
       band: "#3a6a3a",

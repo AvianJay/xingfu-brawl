@@ -218,7 +218,13 @@
             <button class="chip" id="bOnChar">換角色</button>
           </div>
           <div class="mpick" id="lmModes"></div>
-          <b>② 怎麼玩</b>
+          <div class="lh">
+            <b>② 怎麼玩</b>
+            <label class="chk">
+              <input type="checkbox" id="pubRoom" />
+              建房時公開
+            </label>
+          </div>
           <div class="lgo">
             <button class="mb c-pk" id="bQuick">
               隨機配對
@@ -229,10 +235,6 @@
                 建立房間
                 <small id="crSub">邀請好友來打</small>
               </button>
-              <label class="chk">
-                <input type="checkbox" id="pubRoom" />
-                公開（列在右邊）
-              </label>
             </div>
           </div>
         </div>
@@ -371,9 +373,23 @@
         <button class="mb c-cy bk" id="bBdBack" aria-label="返回">‹</button>
         <h2>排行榜</h2>
         <span class="sp"></span>
-        <span class="sub2">依勝場排名</span>
+        <div class="bdtabs" role="group" aria-label="排行榜類別">
+          <button class="chip on" data-bt="p" aria-pressed="true" aria-controls="bdPlayers">玩家排行</button>
+          <button class="chip" data-bt="c" aria-pressed="false" aria-controls="bdChar">角色排行</button>
+        </div>
       </div>
-      <div class="bdw">
+      <div class="panel bdlist" id="bdChar" hidden>
+        <div class="bdr hd cr">
+          <span>名次</span>
+          <span>老師</span>
+          <span>勝率</span>
+          <span>勝場</span>
+          <span>場數</span>
+        </div>
+        <div class="scrollable" id="bdCList"></div>
+        <div class="sub2 bdnote">全服所有玩家使用該老師的綜合戰績・場數少的勝率僅供參考</div>
+      </div>
+      <div class="bdw" id="bdPlayers">
         <div class="bdtop" id="bdTop"></div>
         <div class="panel bdlist">
           <div class="bdr hd">

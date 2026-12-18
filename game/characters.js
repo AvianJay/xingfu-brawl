@@ -485,7 +485,7 @@ export function initGameCharacters() {
     },
     {
       id: "chengcheng",
-      name: "承承",
+      name: "阿菊",
       sub: "生物科",
       hp: 1050,
       pal: PAL_CC,

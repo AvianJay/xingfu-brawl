@@ -92,10 +92,11 @@
 .mpick {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 10px;
+  gap: 6px;
   padding: 3px;
 }
 .mcard {
+  min-width: 0;
   border: 0;
   cursor: pointer;
   font-family: inherit;
@@ -116,7 +117,8 @@
     inset 0 -4px 0 rgba(0, 0, 0, 0.3);
 }
 .mcard b {
-  font-size: 15px;
+  font-size: 13px;
+  white-space: nowrap;
   color: #fff !important;
   text-shadow: 0 2px 0 var(--ink) !important;
 }
@@ -130,7 +132,11 @@
   box-shadow: 0 0 0 1px var(--ink);
 }
 .mcard small {
-  font-size: 10px;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 9px;
   color: #aeb8ee;
 }
 .mcard.on {
@@ -182,8 +188,9 @@
 .lcr .mb {
   flex: 1;
 }
-.lcr .chk {
+.lobL .lh .chk {
   font-size: 12px;
+  min-height: 32px;
 }
 .lobR .rooms {
   max-height: none;
@@ -1101,6 +1108,49 @@
   display: none;
 }
 /* 排行榜 */
+.bdtabs {
+  display: flex;
+  gap: 8px;
+}
+.bdtabs .chip {
+  font-size: 13px;
+  padding: 5px 12px;
+  white-space: nowrap;
+}
+#bdChar {
+  width: min(620px, 100%);
+  margin: 0 auto;
+}
+#board .bdr.cr {
+  grid-template-columns: 44px 1fr 120px 56px 56px;
+}
+.bdr.cr i {
+  font-style: normal;
+  font-size: 11px;
+  color: #9fb0d0;
+  margin-left: 4px;
+}
+.bdr.cr em {
+  display: block;
+  height: 3px;
+  margin-top: 2px;
+  background: #7dff9a;
+}
+.bdr.cr.top1 {
+  box-shadow: inset 3px 0 0 #ffd23f;
+}
+.bdr.cr.top2 {
+  box-shadow: inset 3px 0 0 #c8d0e0;
+}
+.bdr.cr.top3 {
+  box-shadow: inset 3px 0 0 #d88a4a;
+}
+#bdChar .bdnote {
+  text-align: center;
+  white-space: normal;
+  padding: 6px;
+  font-size: 11px;
+}
 .bdw {
   display: flex;
   gap: 18px;
