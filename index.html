@@ -555,6 +555,8 @@ b.rb{background:linear-gradient(90deg,#ff7a7a,#ffd23f,#7aff9a,#7fe0ff,#d0a0ff);-
 #ctrl.edit .drag{outline-color:#fff;outline-style:solid}#ctrl.edit #pz{display:none}
 #layBar{position:fixed;top:max(8px,env(safe-area-inset-top));left:50%;translate:-50% 0;z-index:95;display:none;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center;max-width:94vw;padding:7px 12px;color:#fff;font-size:13px;background:var(--nv);box-shadow:inset 0 0 0 3px var(--rim),0 -4px 0 var(--ink),0 4px 0 var(--ink),-4px 0 0 var(--ink),4px 0 0 var(--ink)}
 #layBar.show{display:flex}
+.mpick{grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:6px!important}.mpick .mcard{padding-left:2px;padding-right:2px;min-width:0}.mpick .mcard b{font-size:13px;white-space:nowrap}@media (max-height:380px){.lgo{min-height:60px!important}.lgo .mb{padding-top:4px!important;padding-bottom:4px!important;font-size:20px!important}.mpick .mcard{min-height:54px}}
+.mpick .mcard small{font-size:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .bdtabs{display:flex;gap:6px}.bdtabs .chip{font-size:13px;padding:5px 12px}
 .bdchar{width:min(620px,100%);margin:0 auto;flex:1;min-height:0;display:flex;flex-direction:column}#bdCList{flex:1;min-height:0;max-height:60vh;overflow:auto}
 .bdr.cr{grid-template-columns:44px 1fr 120px 56px 56px}.bdr.cr i{font-style:normal;font-size:11px;color:#9fb0d0;margin-left:4px}.bdr.cr span:nth-child(3){position:relative}.bdr.cr em{display:block;height:3px;margin-top:2px;width:var(--w);background:#7dff9a}
@@ -631,9 +633,9 @@ body.rhOn #ctrl{visibility:hidden}
   <div class="lob">
     <div class="panel lobL"><div class="lh"><b>① 選擇模式</b><button class="chip" id="bOnChar">換角色</button></div>
       <div class="mpick" id="lmModes"></div>
-      <b>② 怎麼玩</b>
+      <div class="lh"><b>② 怎麼玩</b><label class="chk"><input type="checkbox" id="pubRoom"> 建房時公開（列在右邊）</label></div>
       <div class="lgo"><button class="mb c-pk" id="bQuick">隨機配對<small id="qkSub">跟陌生人對戰</small></button>
-        <div class="lcr"><button class="mb c-gr" id="bCreate">建立房間<small id="crSub">邀請好友來打</small></button><label class="chk"><input type="checkbox" id="pubRoom"> 公開（列在右邊）</label></div></div></div>
+        <div class="lcr"><button class="mb c-gr" id="bCreate">建立房間<small id="crSub">邀請好友來打</small></button></div></div></div>
     <div class="panel lobR"><b>加入好友房間</b><div class="jrow"><input id="joinCode" placeholder="輸入 5 碼代碼" maxlength="5" autocapitalize="characters"><button class="mb sm" id="bJoin">加入</button></div>
       <div class="lh"><b>公開房間</b></div><div class="rooms scrollable" id="roomList"></div></div>
   </div>
@@ -4018,7 +4020,7 @@ async function enterLobby(){if(!ME){openLogin();return}
 function leaveLobby(){if(NET.lobby){NET.lobby.leave();NET.lobby=null}}
 function onMsg(t){const m=$('#onMsg');if(m)m.textContent=t||''}
 function drawPorts(root){root.querySelectorAll('canvas[data-ci]').forEach(cv=>{const c=CHARS[+cv.dataset.ci];if(!c)return;const g2=cv.getContext('2d');g2.clearRect(0,0,cv.width,cv.height);const e=baseBody({kind:'teacher',char:c,name:'',x:5,y:4,w:14,h:34,pal:cv.dataset.sk?skinPal(c,cv.dataset.sk):c.pal,face:+(cv.dataset.f||1),onGround:true});drawTeacher(g2,e,0,0)})}
-const MODE_SUB={'relay':'1v1・選三位老師',
+const MODE_SUB={'relay':'選3位老師',
 '1v1':'單挑','2v2':'組隊','1v1v1':'亂鬥','1v1v1v1':'亂鬥','1v1v1v1v1':'亂鬥'};
 function lmodeSet(m){NET.lmode=m;try{localStorage.setItem('xfb_lmode',m)}catch(_){}renderOnline()}
 function lmode(){if(!NET.lmode||!MODES[NET.lmode]){let v=null;try{v=localStorage.getItem('xfb_lmode')}catch(_){}NET.lmode=MODES[v]?v:'1v1'}return NET.lmode}
