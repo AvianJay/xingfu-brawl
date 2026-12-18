@@ -43,9 +43,6 @@ export {
   startQueue,
 };
 
-// Relay rooms send ordered character lists in addition to the original player metadata.
-const ROOM_VERSION = GAME_VER + "-relay";
-
 function randCode() {
   const A = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   let s = "";
@@ -359,7 +356,7 @@ function hostLobby() {
 
 function roomMeta() {
   return {
-    v: ROOM_VERSION,
+    v: GAME_VER,
     uid: ME.uid,
     name: ME.name,
     char: NET.mode === "relay" && RELAY.length === 3 ? RELAY[0] : selOK(),
@@ -476,7 +473,7 @@ function hostMeta() {
 function roomPresence(list) {
   NET.members = list.slice().sort((a, b) => a.t - b.t || (a.uid < b.uid ? -1 : 1));
   const H = hostMeta();
-  if (!NET.verWarn && NET.members.some((m) => m.v !== ROOM_VERSION)) {
+  if (!NET.verWarn && NET.members.some((m) => m.v !== GAME_VER)) {
     NET.verWarn = 1;
     toast("有玩家的遊戲版本不同，請大家重新整理網頁再開打");
   }
@@ -795,7 +792,6 @@ function hostStart() {
   beginOnline(players, NET.mode, "host");
 }
 export function initNetworkLobby() {
-  MODES.relay = { n: 2, teams: [1, 2], label: "三角接力", relay: 1 };
   try {
     RELAY = [...new Set(JSON.parse(localStorage.getItem("xfb_relay") || "[]"))]
       .filter((i) => Number.isInteger(i) && unlocked(CHARS[i]))

@@ -14,7 +14,7 @@ let MODES;
 let TEAMCOL;
 
 // 改版時記得加（sw.js 的 CACHE_VERSION 也要換），房間裡版本不同會提醒
-const GAME_VER = "3.1";
+const GAME_VER = "3.1-relay";
 
 const STOCKS = 3;
 
@@ -40,6 +40,7 @@ export function initNetworkConfig() {
     "1v1v1": { n: 3, teams: [1, 2, 3], label: "3人亂鬥" },
     "1v1v1v1": { n: 4, teams: [1, 2, 3, 4], label: "4人亂鬥" },
     "1v1v1v1v1": { n: 5, teams: [1, 2, 3, 4, 5], label: "5人亂鬥" },
+    relay: { n: 2, teams: [1, 2], label: "三角接力", relay: 1 },
   };
   TEAMCOL = { 1: "#ffd23f", 2: "#5fb8ff", 3: "#ff6a6a", 4: "#7aff9a", 5: "#d58aff" };
 }
