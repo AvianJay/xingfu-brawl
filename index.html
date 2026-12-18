@@ -555,6 +555,10 @@ b.rb{background:linear-gradient(90deg,#ff7a7a,#ffd23f,#7aff9a,#7fe0ff,#d0a0ff);-
 #ctrl.edit .drag{outline-color:#fff;outline-style:solid}#ctrl.edit #pz{display:none}
 #layBar{position:fixed;top:max(8px,env(safe-area-inset-top));left:50%;translate:-50% 0;z-index:95;display:none;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center;max-width:94vw;padding:7px 12px;color:#fff;font-size:13px;background:var(--nv);box-shadow:inset 0 0 0 3px var(--rim),0 -4px 0 var(--ink),0 4px 0 var(--ink),-4px 0 0 var(--ink),4px 0 0 var(--ink)}
 #layBar.show{display:flex}
+.bdtabs{display:flex;gap:6px}.bdtabs .chip{font-size:13px;padding:5px 12px}
+.bdchar{width:min(620px,100%);margin:0 auto;flex:1;min-height:0;display:flex;flex-direction:column}#bdCList{flex:1;min-height:0;max-height:60vh;overflow:auto}
+.bdr.cr{grid-template-columns:44px 1fr 120px 56px 56px}.bdr.cr i{font-style:normal;font-size:11px;color:#9fb0d0;margin-left:4px}.bdr.cr span:nth-child(3){position:relative}.bdr.cr em{display:block;height:3px;margin-top:2px;width:var(--w);background:#7dff9a}
+.bdr.cr.top1{box-shadow:inset 3px 0 0 #ffd23f}.bdr.cr.top2{box-shadow:inset 3px 0 0 #c8d0e0}.bdr.cr.top3{box-shadow:inset 3px 0 0 #d88a4a}.bdnote{text-align:center;padding:6px;font-size:11px}
 #rhPad{position:fixed;left:0;right:0;bottom:0;height:24vh;display:none;gap:4px;padding:0 4px max(6px,env(safe-area-inset-bottom));z-index:70;touch-action:none}
 #rhPad .rhb{flex:1;display:flex;align-items:center;justify-content:center;font-size:22px;color:#1a1424;background:var(--c);opacity:.55;border-radius:6px;box-shadow:inset 0 -4px 0 rgba(0,0,0,.35);user-select:none;-webkit-user-select:none}
 #rhPad .rhb.on{opacity:1;transform:translateY(2px)}
@@ -667,8 +671,9 @@ body.rhOn #ctrl{visibility:hidden}
   <div class="msg" id="adMsg"></div>
 </div>
 
-<div class="scr v3" id="board"><div class="tbar"><button class="mb c-cy bk" id="bBdBack" aria-label="返回">‹</button><h2>排行榜</h2><span class="sp"></span><span class="sub2">依勝場排名</span></div>
-  <div class="bdw"><div class="bdtop" id="bdTop"></div><div class="panel bdlist"><div class="bdr hd"><span>名次</span><span>玩家</span><span>勝場</span><span>場數</span><span>金幣</span></div><div class="scrollable" id="bdList"></div><div id="bdMe"></div></div></div></div>
+<div class="scr v3" id="board"><div class="tbar"><button class="mb c-cy bk" id="bBdBack" aria-label="返回">‹</button><h2>排行榜</h2><span class="sp"></span><div class="bdtabs"><button class="chip on" data-bt="p">玩家排行</button><button class="chip" data-bt="c">角色排行</button></div></div>
+  <div class="panel bdlist bdchar" id="bdChar" style="display:none"><div class="bdr hd cr"><span>名次</span><span>老師</span><span>勝率</span><span>勝場</span><span>場數</span></div><div class="scrollable" id="bdCList"></div><div class="sub2 bdnote">全服所有玩家使用該老師的綜合戰績・場數少的勝率僅供參考</div></div>
+  <div class="bdw" id="bdPlayers"><div class="bdtop" id="bdTop"></div><div class="panel bdlist"><div class="bdr hd"><span>名次</span><span>玩家</span><span>勝場</span><span>場數</span><span>金幣</span></div><div class="scrollable" id="bdList"></div><div id="bdMe"></div></div></div></div>
 
 <div class="scr" id="sel">
   <div class="selw">
@@ -4637,13 +4642,18 @@ $('#bRmChar').onclick=()=>{selMode=NET.mode==='relay'?'relay':'room';buildCards(
 $('#bRmTeam').onclick=()=>{sfx('ui');const ts=assignTeams(NET.members,NET.mode),i=NET.members.findIndex(m=>m.uid===ME.uid);NET.myTeam=(ts[i]===1?2:1);NET.room.track(roomMeta())};
 $('#bRmStart').onclick=()=>{sfx('ui');if(NET.mode==='relay'&&RELAY.length<3&&!NET.ready){toast('三角接力：先選好 3 位老師');selMode='relay';buildCards();show('sel');return}NET.ready=!NET.ready;if(NET.room)NET.room.track(roomMeta());renderRoom();if(NET.host)setTimeout(readyCheck,150)};
 $('#bRsLobby').onclick=()=>{if(NET.room)leaveRoom(true);enterLobby()};$('#bRsMenu').onclick=()=>{if(NET.room)leaveRoom(true);leaveLobby();show('menu')};$('#bRsRoom').onclick=()=>{sfx('ui');if(!NET.room){enterLobby();return}show('room');renderRoom()};
-$('#bBoard').onclick=async()=>{show('board');const b=$('#bdList'),tp=$('#bdTop'),mb=$('#bdMe');b.innerHTML='<div class="empty">讀取中…</div>';tp.innerHTML='';mb.innerHTML='';
+function bdTab(t){document.querySelectorAll('.bdtabs .chip').forEach(b=>b.classList.toggle('on',b.dataset.bt===t));$('#bdPlayers').style.display=t==='p'?'':'none';$('#bdChar').style.display=t==='c'?'':'none';if(t==='c')bdChars()}
+document.querySelectorAll('.bdtabs .chip').forEach(b=>b.onclick=()=>{sfx('ui');bdTab(b.dataset.bt)});
+async function bdChars(){const box=$('#bdCList');box.innerHTML='<div class="empty">讀取中…</div>';await gcsLoad(true);
+  const L=CHARS.filter(c=>c.ok&&c.id&&c.id!=='maoniang').map(c=>{const o=GCS[c.id]||{g:0,w:0};return{c,g:o.g|0,w:o.w|0,r:o.g?o.w/o.g:-1}}).sort((a,b)=>b.r-a.r||b.g-a.g);
+  box.innerHTML=L.map((x,i)=>'<div class="bdr cr'+(i<3&&x.g?' top'+(i+1):'')+'"><span>'+(x.g?i+1:'—')+'</span><span>'+esc(x.c.name)+' <i>'+esc(x.c.sub||'')+'</i></span><span><b>'+(x.g?(x.r*100).toFixed(1)+'%':'—')+'</b>'+(x.g?'<em style="--w:'+(x.r*100).toFixed(0)+'%"></em>':'')+'</span><span>'+x.w+'</span><span>'+x.g+'</span></div>').join('')}
+$('#bBoard').onclick=async()=>{show('board');bdTab('p');const b=$('#bdList'),tp=$('#bdTop'),mb=$('#bdMe');b.innerHTML='<div class="empty">讀取中…</div>';tp.innerHTML='';mb.innerHTML='';
   try{const rows=await AUTH.board();const nm=r=>esc(r.username);
     const t=i=>rows[i]?'<b>'+nm(rows[i])+'</b><i>'+rows[i].wins+' 勝・'+rows[i].games+' 場</i>':'<b>—</b><i>虛位以待</i>';
     tp.innerHTML='<div class="bdc g1"><em>♛ 1</em>'+t(0)+'</div><div class="bdr2"><div class="bdc g2"><em>2</em>'+t(1)+'</div><div class="bdc g3"><em>3</em>'+t(2)+'</div></div>';
     const row=(r,i,me)=>'<div class="bdr'+(me?' me':'')+'"><span>'+(i+1)+'</span><span>'+nm(r)+(me?'（你）':'')+'</span><span>'+r.wins+'</span><span>'+r.games+'</span><span>'+r.coins+'</span></div>';
     b.innerHTML=rows.slice(3).map((r,i)=>row(r,i+3,ME&&r.username===ME.name)).join('')||(rows.length?'':'<div class="empty">還沒有人上榜，快去連線對戰拿下第一勝！</div>');
-    if(ME){const k=rows.findIndex(r=>r.username===ME.name);mb.innerHTML=(k>=0?row(rows[k],k,true):'<div class="bdr me"><span>—</span><span>'+esc(ME.name)+'（你）</span><span>'+ME.wins+'</span><span></span><span>'+ME.coins+'</span></div>')+''}await gcsLoad(true);mb.insertAdjacentHTML('beforeend','<div class="cst"><span>全服角色勝率</span>'+cstatHTML()+'</div>')}
+    if(ME){const k=rows.findIndex(r=>r.username===ME.name);mb.innerHTML=(k>=0?row(rows[k],k,true):'<div class="bdr me"><span>—</span><span>'+esc(ME.name)+'（你）</span><span>'+ME.wins+'</span><span></span><span>'+ME.coins+'</span></div>')}}
   catch(e){b.innerHTML='<div class="empty">讀取失敗：'+esc(e.message)+'</div>'}};
 $('#bBdBack').onclick=()=>show('menu');
 AUTH.restore().then(updAcct);updAcct();
