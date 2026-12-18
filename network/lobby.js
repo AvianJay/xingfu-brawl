@@ -1,3 +1,4 @@
+import { PARTY, partyRender, partySend } from "./friends.js";
 import { session } from "../session.js";
 import { $ } from "../engine/base.js";
 import { sfx } from "../audio/voices.js";
@@ -6,9 +7,9 @@ import { CHARS } from "../game/characters.js";
 import { baseBody, cx } from "../game/state.js";
 import { floatT } from "../game/combat.js";
 import { drawTeacher } from "../graphics/characters.js";
-import { show } from "../screens/menu.js";
+import { buildCards, show } from "../screens/menu.js";
 import { toast } from "../screens/fullscreen.js";
-import { selOK } from "../story/unlocks.js";
+import { selOK, unlocked } from "../story/unlocks.js";
 import { GAME_VER, LOCAL, MODES, TEAMCOL } from "./config.js";
 import { inChClose, p2pSignal } from "./transport.js";
 import { ME, esc, sbInit } from "./account.js";
@@ -16,25 +17,34 @@ import { joinChannel } from "./channels.js";
 import { applySnap, beginOnline } from "./match.js";
 import { netAbort, showResult } from "../screens/results.js";
 import { invClose, invOpen, invRender } from "./presence.js";
-import { myCos, skinPal } from "../game/cosmetics.js";
+import { applyCos, myCos, skinPal } from "../game/cosmetics.js";
 import { openLogin } from "../screens/bindings.js";
 export {
+  RELAY,
   assignTeams,
   cancelQueue,
+  createRoom,
   drawPorts,
   enterLobby,
   hostLobby,
   joinRoom,
   leaveLobby,
   leaveRoom,
+  lmode,
+  lmodeSet,
   lobbyMeta,
   lobbyOpen,
   readyCheck,
+  relaySwap,
   renderOnline,
   renderRoom,
   roomMeta,
   roomMsg,
+  startQueue,
 };
+
+// Relay rooms send ordered character lists in addition to the original player metadata.
+const ROOM_VERSION = GAME_VER + "-relay";
 
 function randCode() {
   const A = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -79,7 +89,7 @@ function lobbyOpen() {
     },
     onMsg: (e, d) => {
       if (e === "match" && d.uids.includes(ME.uid) && !NET.room && NET.queueMode === d.mode) {
-        joinRoom(d.code, false, true, d.mode);
+        joinRoom(d.code, false, true, d.mode, null, d.teams);
       }
     },
     onError: () => onMsg("連線伺服器失敗"),
@@ -136,6 +146,7 @@ function lmode() {
 }
 
 function renderOnline() {
+  partyRender();
   $("#onWho").innerHTML =
     (LOCAL ? "<i>本機測試</i>" : "") +
     (ME
@@ -240,16 +251,23 @@ function renderRooms() {
 
 let Q_TIPS;
 
-function startQueue(mode) {
+function startQueue(mode, pt) {
   if (NET.room) return;
   NET.queueMode = mode;
   NET.matching = false;
-  NET.myT = Date.now();
-  NET.lobby.track(lobbyMeta({ st: "queue", mode, t: NET.myT }));
+  NET.myT = pt || Date.now();
+  NET.lobby.track(
+    lobbyMeta({
+      st: "queue",
+      mode,
+      t: NET.myT,
+      party: PARTY && mode === "2v2" ? { id: PARTY.id, m: PARTY.members.slice() } : null,
+    }),
+  );
   $("#qTitle").textContent = "尋找對手中…";
   $("#qInfo").textContent = MODES[mode].label + "・隨機配對";
   {
-    const ci = selOK(),
+    const ci = mode === "relay" && RELAY.length === 3 ? RELAY[0] : selOK(),
       cv = $("#qMe");
     cv.dataset.ci = ci;
     const pc = myCos();
@@ -275,7 +293,8 @@ function startQueue(mode) {
   tryMatch();
 }
 
-function cancelQueue() {
+function cancelQueue(fromParty) {
+  if (!fromParty && PARTY && NET.queueMode === "2v2") partySend("pqc", {});
   NET.queueMode = null;
   if (NET.lobby) NET.lobby.track(lobbyMeta({ st: "idle" }));
   if (NET.room) leaveRoom(true);
@@ -301,10 +320,14 @@ function tryMatch() {
         NET.matching = false;
         return;
       }
-      const code = randCode(),
-        uids = q2.slice(0, n).map((m) => m.uid);
-      NET.lobby.send("match", { code, mode, uids });
-      joinRoom(code, true, true, mode, uids);
+      const pk = pickUnits(q2, n);
+      if (!pk || !pk.uids.includes(ME.uid)) {
+        NET.matching = false;
+        return;
+      }
+      const code = randCode();
+      NET.lobby.send("match", { code, mode, uids: pk.uids, teams: pk.teams });
+      joinRoom(code, true, true, mode, pk.uids, pk.teams);
     }, 700);
   }
 }
@@ -336,10 +359,11 @@ function hostLobby() {
 
 function roomMeta() {
   return {
-    v: GAME_VER,
+    v: ROOM_VERSION,
     uid: ME.uid,
     name: ME.name,
-    char: selOK(),
+    char: NET.mode === "relay" && RELAY.length === 3 ? RELAY[0] : selOK(),
+    relay: NET.mode === "relay" && RELAY.length === 3 ? RELAY.slice() : null,
     cos: myCos(),
     ready: !!NET.ready,
     team: NET.myTeam || 0,
@@ -350,7 +374,7 @@ function roomMeta() {
   };
 }
 
-function joinRoom(code, host, auto, mode, uids) {
+function joinRoom(code, host, auto, mode, uids, teams) {
   code = (code || "").toUpperCase().trim();
   if (!/^[A-Z0-9]{5}$/.test(code)) {
     onMsg("房間代碼是 5 個英數字");
@@ -362,7 +386,7 @@ function joinRoom(code, host, auto, mode, uids) {
   NET.ready = false;
   NET.mode = mode || "1v1";
   NET.expect = uids || null;
-  NET.myTeam = 0;
+  NET.myTeam = (teams && teams[ME.uid]) || 0;
   NET.joinT = Date.now();
   NET.members = [];
   NET.started = false;
@@ -452,6 +476,10 @@ function hostMeta() {
 function roomPresence(list) {
   NET.members = list.slice().sort((a, b) => a.t - b.t || (a.uid < b.uid ? -1 : 1));
   const H = hostMeta();
+  if (!NET.verWarn && NET.members.some((m) => m.v !== ROOM_VERSION)) {
+    NET.verWarn = 1;
+    toast("有玩家的遊戲版本不同，請大家重新整理網頁再開打");
+  }
   if (!NET.host && H) {
     NET.hostSeen = Date.now();
     if (H.mode) NET.mode = H.mode;
@@ -469,9 +497,17 @@ function roomPresence(list) {
     }
     return;
   }
-  if (!NET.verWarn && NET.members.some((m) => m.v !== GAME_VER)) {
-    NET.verWarn = 1;
-    toast("有玩家的遊戲版本不同，請大家重新整理網頁再開打");
+  if (!NET.auto && NET.code) {
+    const n = (MODES[NET.mode] || MODES["1v1"]).n;
+    if (NET.members.length > n) {
+      const i = NET.members.findIndex((m) => m.uid === ME.uid);
+      if (!NET.host && i >= n && !NET.members[i].host) {
+        leaveRoom();
+        onMsg("房間已滿，無法加入");
+        return;
+      }
+      NET.members = NET.members.filter((m, j) => j < n || m.host);
+    }
   }
   hostLobby();
   if (
@@ -645,7 +681,7 @@ function renderRoom() {
   };
   let html = "";
   const box = $("#rmList");
-  if (NET.mode === "2v2" || NET.mode === "1v1") {
+  if (NET.mode === "2v2" || NET.mode === "1v1" || NET.mode === "relay") {
     const per = NET.mode === "2v2" ? 2 : 1,
       cols = [1, 2].map((t) => {
         const ms = NET.members.map((m, i) => [m, teams[i]]).filter((x) => x[1] === t);
@@ -682,7 +718,12 @@ function renderRoom() {
   $("#bRmTeam").style.display = NET.mode === "2v2" ? "" : "none";
   {
     const me = NET.members.find((m) => m.uid === ME.uid);
-    $("#rmMyChar").textContent = "目前：" + (CHARS[me ? me.char : selOK()] || CHARS[1]).name;
+    $("#rmMyChar").textContent =
+      NET.mode === "relay"
+        ? RELAY.length === 3
+          ? RELAY.map((i) => CHARS[i].name).join("→")
+          : "請選 3 位"
+        : "目前：" + (CHARS[me ? me.char : selOK()] || CHARS[1]).name;
   }
   const st = $("#bRmStart"),
     rc = NET.members.filter((m) => m.ready).length,
@@ -726,18 +767,42 @@ function assignTeams(ms, mode) {
 function hostStart() {
   const n = MODES[NET.mode].n;
   if (!NET.host || NET.members.length !== n || NET.started) return;
-  const teams = assignTeams(NET.members, NET.mode);
+  let teams = assignTeams(NET.members, NET.mode);
+  const chars = NET.members.map((m) => m.char | 0);
+  if (teamDup(teams, chars)) {
+    if (!NET.auto) {
+      $("#rmMsg").textContent = "同一隊不能選同一位老師，請換角色";
+      return;
+    }
+    if (NET.mode === "2v2" && !NET.members.some((m) => m.team)) {
+      const alt = [
+        [1, 1, 2, 2],
+        [1, 2, 1, 2],
+        [1, 2, 2, 1],
+      ].find((t) => !teamDup(t, chars));
+      if (alt) teams = alt;
+    }
+  }
   const players = NET.members.map((m, i) => ({
     uid: m.uid,
     name: m.name,
-    char: m.char | 0,
+    char: chars[i],
     team: teams[i],
     cos: m.cos || null,
+    relay: NET.mode === "relay" ? relayFix(m) : null,
   }));
   NET.room.send("start", { players, mode: NET.mode });
   beginOnline(players, NET.mode, "host");
 }
 export function initNetworkLobby() {
+  MODES.relay = { n: 2, teams: [1, 2], label: "三角接力", relay: 1 };
+  try {
+    RELAY = [...new Set(JSON.parse(localStorage.getItem("xfb_relay") || "[]"))]
+      .filter((i) => Number.isInteger(i) && unlocked(CHARS[i]))
+      .slice(0, 3);
+  } catch (_) {
+    RELAY = [];
+  }
   // ---------- 大廳、配對、房間 ----------
   Object.assign(NET, {
     lobby: null,
@@ -762,10 +827,39 @@ export function initNetworkLobby() {
     started: false,
     tick: 0,
   });
-  MODE_SUB = { "1v1": "單挑", "2v2": "組隊", "1v1v1": "亂鬥", "1v1v1v1": "亂鬥", "1v1v1v1v1": "亂鬥" };
+  MODE_SUB = {
+    relay: "1v1・選三位老師",
+    "1v1": "單挑",
+    "2v2": "組隊",
+    "1v1v1": "亂鬥",
+    "1v1v1v1": "亂鬥",
+    "1v1v1v1v1": "亂鬥",
+  };
 
   $("#bQuick").onclick = () => {
     sfx("ui");
+    if (PARTY) {
+      if (lmode() !== "2v2") {
+        toast("組隊中只能玩 2v2 隨機配對（先在左邊選 2v2）");
+        return;
+      }
+      if (PARTY.leader !== ME.uid) {
+        toast("等隊長按「隨機配對」");
+        return;
+      }
+      const t = Date.now();
+      partySend("pq", { t });
+      startQueue("2v2", t);
+      return;
+    }
+    if (lmode() === "relay" && RELAY.length < 3) {
+      toast("三角接力：先選好 3 位老師");
+      session.selMode = "relay";
+      NET.relayQueue = 1;
+      buildCards();
+      show("sel");
+      return;
+    }
     startQueue(lmode());
   };
 
@@ -791,4 +885,104 @@ export function initNetworkLobby() {
       toast("房間代碼：" + (NET.code || ""));
     }
   };
+}
+
+function lmodeSet(m) {
+  NET.lmode = m;
+  try {
+    localStorage.setItem("xfb_lmode", m);
+  } catch (_) {}
+  renderOnline();
+}
+
+function pickUnits(q, n) {
+  const seen = new Set(),
+    units = [];
+  for (const m of q) {
+    if (seen.has(m.uid)) continue;
+    if (m.party && m.party.id && Array.isArray(m.party.m) && m.party.m.length > 1) {
+      const g = q.filter((x) => x.party && x.party.id === m.party.id);
+      g.forEach((x) => seen.add(x.uid));
+      if (g.length === m.party.m.length && g.length <= n) units.push(g.map((x) => x.uid));
+    } else {
+      seen.add(m.uid);
+      units.push([m.uid]);
+    }
+  }
+  const pick = [];
+  let c = 0;
+  for (const u of units) {
+    if (c + u.length <= n) {
+      pick.push(u);
+      c += u.length;
+    }
+    if (c === n) break;
+  }
+  if (c !== n) return null;
+  let teams = null;
+  if (n === 4) {
+    teams = {};
+    const T = { 1: 0, 2: 0 };
+    for (const u of pick.slice().sort((a, b) => b.length - a.length)) {
+      const t = T[1] + u.length <= 2 ? 1 : 2;
+      u.forEach((x) => (teams[x] = t));
+      T[t] += u.length;
+    }
+  }
+  return { uids: pick.flat(), teams };
+}
+
+let RELAY = [];
+
+function relayFix(m) {
+  let r = Array.isArray(m.relay)
+    ? m.relay.map((x) => x | 0).filter((i) => CHARS[i] && unlocked(CHARS[i]))
+    : [];
+  r = [...new Set(r)];
+  const pool = CHARS.map((c, k) => k).filter((k) => unlocked(CHARS[k]) && !r.includes(k));
+  while (r.length < 3 && pool.length) r.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
+  return r.slice(0, 3);
+}
+
+function relaySwap(e) {
+  e.relayI = (e.relayI || 0) + 1;
+  const ci = e.relay[Math.min(e.relayI, e.relay.length - 1)],
+    c = CHARS[ci];
+  if (!c) return;
+  Object.assign(e, {
+    char: c,
+    maxHp: c.hp,
+    hp: c.hp,
+    pal: c.pal,
+    skin: null,
+    cd: [0, 0, 0, 0, 0],
+    en: 0,
+    pp: null,
+    swimD: null,
+    gdive: null,
+    channel: null,
+    smash: null,
+    cling: null,
+    pounce: null,
+    dash: null,
+    essay: null,
+    soup: null,
+    xjGrav: 0,
+    revT: 0,
+    gravT: 0,
+    coupleAtk: 0,
+    atkT: 0,
+    cast: 0,
+    combo: 0,
+  });
+  applyCos(e, e.cosSave);
+  session.G.banner = { text: e.name + " 換上 " + c.name + "！", t: 1.6 };
+  sfx("cutIn");
+}
+
+function teamDup(teams, chars) {
+  for (let i = 0; i < teams.length; i++)
+    for (let j = i + 1; j < teams.length; j++)
+      if (teams[i] === teams[j] && chars[i] === chars[j]) return true;
+  return false;
 }

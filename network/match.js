@@ -1,5 +1,8 @@
+import { RH } from "../game/rhythm.js";
+import { partyClampX, partyOn, rhFx } from "../game/chelsea-zhizhi.js";
+import { spdExtra } from "../game/tim-xiaoqi.js";
 import { session } from "../session.js";
-import { $, GRAV, W, WORLD_W } from "../engine/base.js";
+import { $, GRAV, PX0, W, WORLD_W } from "../engine/base.js";
 import { sfx } from "../audio/voices.js";
 import { MUS, pickBattle, playMusic } from "../audio/music.js";
 import { NET } from "./session.js";
@@ -88,6 +91,12 @@ function beginOnline(players, mode, role) {
       f.netUid = p.uid;
       f.human = true;
       f.stocks = STOCKS;
+      if (p.relay) {
+        f.relay = p.relay;
+        f.relayI = 0;
+        f.cosSave = p.cos;
+        f.stocks = p.relay.length;
+      }
       f.spawnX = xs[slot];
       f.face = xs[slot] < WORLD_W / 2 ? 1 : -1;
       session.G.fighters.push(f);
@@ -110,7 +119,7 @@ function beginOnline(players, mode, role) {
   $("#ctrl").classList.add("show");
   session.last = performance.now();
   session.acc = 0;
-  session.G.goBanner = { text: mode + "　開戰！", t: 1.4 };
+  session.G.goBanner = { text: mode + "\u3000開戰！", t: 1.4 };
 }
 
 function netIntent(e) {
@@ -169,7 +178,8 @@ function clientInput() {
     h3: !!(kb.s3 || touch.s3),
     p: NET.pressQ.slice(-12),
   };
-  const sig = d.mx + "|" + d.a + "|" + d.h2 + "|" + d.h3,
+  if (RH.res) d.rh = RH.res;
+  const sig = d.mx + "|" + d.a + "|" + d.h2 + "|" + d.h3 + "|" + (RH.res ? RH.res.id : ""),
     hasP = NET.pressId > NET.pressSent;
   if (((hasP || sig !== NET.lastIn) && now - NET.lastSend > 16) || now - NET.lastSend > IN_HEARTBEAT) {
     d.q = ++NET.q;
@@ -195,6 +205,11 @@ function predictable(e) {
     e.revT > 0 ||
     e.gravT > 0 ||
     e.gdive ||
+    e.tdash ||
+    e.rpen ||
+    e.laughT > 0 ||
+    e.caged ||
+    !!rhFx() ||
     e.stun > 0 ||
     e.kbT > 0 ||
     e.koT > 0 ||
@@ -222,6 +237,7 @@ function predictStep(P, e, mx, jp, dt) {
   else if (e.inWater) sp *= 0.7;
   if (e.slowT > 0) sp *= 0.6;
   if (e.yzBuffT > 0) sp *= 1.05;
+  sp *= spdExtra(e);
   P.vx = mx * sp;
   if (P.onGround) P.jumps = 2;
   if (jp && P.jumps > 0 && !(e.cast > 0)) {
@@ -234,9 +250,15 @@ function predictStep(P, e, mx, jp, dt) {
     S = solids();
   for (const s2 of S)
     if (ov(b, s2)) {
-      b.y = s2.y - b.h;
-      P.vy = Math.min(P.vy, 0);
-      P.onGround = true;
+      const pl = b.x + b.w - s2.x,
+        pr = s2.x + s2.w - b.x,
+        pt = b.y + b.h - s2.y;
+      if ((s2.t != null && s2.fullH && s2.t < 0.25) || pt <= Math.min(pl, pr) + 1) {
+        b.y = s2.y - b.h;
+        P.vy = Math.min(P.vy, 0);
+        P.onGround = true;
+      } else if (pl < pr) b.x = s2.x - b.w;
+      else b.x = s2.x + s2.w;
     }
   const ox = b.x;
   b.x += P.vx * dt;
@@ -266,7 +288,7 @@ function predictStep(P, e, mx, jp, dt) {
         P.vy = 0;
         P.onGround = true;
       }
-  P.x = Math.max(0, Math.min(WORLD_W - e.w, b.x));
+  P.x = partyClampX(e, Math.max(0, Math.min(WORLD_W - e.w, b.x)));
   P.y = b.y;
 }
 
@@ -663,7 +685,7 @@ function clientFrame(dt) {
       ? session.G.player
       : session.G.fighters.find((f) => f.netUid);
   if (p) {
-    const target = Math.max(0, Math.min(WORLD_W - W, cx(p) - W / 2 + p.face * 30));
+    const target = partyOn() ? PX0 : Math.max(0, Math.min(WORLD_W - W, cx(p) - W / 2 + p.face * 30));
     session.G.camX += (target - session.G.camX) * Math.min(1, dt * 6);
   }
 }

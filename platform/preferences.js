@@ -1,3 +1,5 @@
+import { initLayout } from "./layout.js";
+
 const key = "xfb.mobile.v1";
 const defaults = { side: "right", size: "regular", opacity: 85, power: "normal" };
 export function initControls(panel, resize) {
@@ -27,6 +29,10 @@ export function initControls(panel, resize) {
     saved = JSON.parse(localStorage.getItem(key));
   } catch {}
   load(saved);
-  panel.querySelector("#resetControls").onclick = () => load(defaults);
+  const resetLayout = initLayout(panel);
+  panel.querySelector("#resetControls").onclick = () => {
+    resetLayout();
+    load(defaults);
+  };
   panel.querySelector("#saveControls").onclick = () => panel.close();
 }

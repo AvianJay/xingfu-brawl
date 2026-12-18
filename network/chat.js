@@ -8,7 +8,7 @@ import { LOCAL, NET_CFG } from "./config.js";
 import { ME, esc, lsGet, lsSet, sbInit } from "./account.js";
 import { renderRoom } from "./lobby.js";
 import { myCos, ncolOf } from "../game/cosmetics.js";
-export { CHAT, dockLayout, dockMove };
+export { CHAT, censor, dockLayout, dockMove };
 // ---------- 全服聊天室 ----------
 let CHAT;
 

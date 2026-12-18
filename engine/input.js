@@ -114,6 +114,7 @@ export function initEngineInput() {
   };
 
   addEventListener("keydown", (e) => {
+    if (e.defaultPrevented || document.querySelector("#ctrl.edit")) return;
     if (
       e.target?.matches("input,textarea,select,[contenteditable]") ||
       document.querySelector("dialog[open]")

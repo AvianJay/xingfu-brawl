@@ -206,6 +206,15 @@ export function initAudioEffects() {
         tone({ f, type: "triangle", dur: 0.13, vol: 0.07, at: i * 0.07 }),
       );
     },
+    coin: () => {
+      [988, 1319, 1568].forEach((f, i) =>
+        tone({ f, type: "square", dur: 0.07, vol: 0.05, at: i * 0.06 }),
+      );
+    },
+    freeze: () => {
+      noise({ dur: 0.5, vol: 0.12, f: 6000, f2: 2500, q: 1.2 });
+      [1568, 1175, 880].forEach((f, i) => tone({ f, type: "sine", dur: 0.25, vol: 0.05, at: i * 0.12 }));
+    },
     ui: () => tone({ f: 660, f2: 990, dur: 0.06, vol: 0.06 }),
     pause: () => tone({ f: 520, f2: 330, type: "triangle", dur: 0.12, vol: 0.07 }),
     wave: () => {

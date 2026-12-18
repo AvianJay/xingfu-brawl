@@ -1,3 +1,6 @@
+import {initFriends} from "./network/friends.js";
+import {initRhythm} from "./game/rhythm.js";
+import {initTaps} from "./platform/taps.js";
 import {initEngineBase} from "./engine/base.js";
 import {initWorldBackgrounds} from "./world/backgrounds.js";
 import {initAudioEffects} from "./audio/effects.js";
@@ -30,7 +33,7 @@ import {initGameCosmetics} from "./game/cosmetics.js";
 import {initScreensShop} from "./screens/shop.js";
 import {initScreensModeration} from "./screens/moderation.js";
 import {initScreensBindings} from "./screens/bindings.js";
-import { setupPlatform } from "./platform/start.js";
+import {setupPlatform} from "./platform/start.js";
 
 initEngineBase();
 initWorldBackgrounds();
@@ -64,4 +67,7 @@ initGameCosmetics();
 initScreensShop();
 initScreensModeration();
 initScreensBindings();
+initFriends();
+initRhythm();
+initTaps();
 setupPlatform();

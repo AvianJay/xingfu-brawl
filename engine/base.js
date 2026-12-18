@@ -1,4 +1,4 @@
-export { $, FONT, GRAV, GROUND_Y, H, MW, RS, W, WORLD_W, bands, ctx, cv, mk, pcircle, ridge, rng };
+export { $, FONT, GRAV, GROUND_Y, H, MW, PX0, RS, W, WORLD_W, bands, ctx, cv, mk, pcircle, ridge, rng };
 // ================= 基本設定 =================
 const W = 512;
 
@@ -92,7 +92,7 @@ function cloud(g, x, y, s) {
 export function initEngineBase() {
   MW = W + Math.round((WORLD_W - W) * 0.5);
   cv = document.getElementById("game");
-  ctx = cv.getContext("2d");
+  ctx = cv.getContext("2d", { alpha: false });
 
   cv.width = W * RS;
 
@@ -107,3 +107,5 @@ export function initEngineBase() {
       );
   } catch (e) {}
 }
+
+const PX0 = Math.round((WORLD_W - W) / 2);

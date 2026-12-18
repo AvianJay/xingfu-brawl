@@ -11,7 +11,15 @@ import { show } from "./menu.js";
 import { TEAMCOL } from "../network/config.js";
 import { inChClose } from "../network/transport.js";
 import { AUTH, ME, esc } from "../network/account.js";
-import { drawPorts, hostLobby, leaveRoom, lobbyMeta, lobbyOpen, renderRoom, roomMeta } from "../network/lobby.js";
+import {
+  drawPorts,
+  hostLobby,
+  leaveRoom,
+  lobbyMeta,
+  lobbyOpen,
+  renderRoom,
+  roomMeta,
+} from "../network/lobby.js";
 import { updAcct } from "../network/presence.js";
 import { skinPal } from "../game/cosmetics.js";
 export { cdShow, cdStart, cdTick, netAbort, netQuit, showResult };
@@ -148,14 +156,14 @@ async function showResult(win) {
       .forEach((el) => countUp(el, +el.dataset.n, 900));
   }, 700);
   const c0 = ME ? ME.coins : 0;
-  await AUTH.report(!!won);
+  await AUTH.report(!!won, session.G?.used ? [...session.G.used] : []);
   const c1 = ME ? ME.coins : 0;
   $("#rsInfo").innerHTML =
     "<span>本場獎勵</span>" +
     (won
       ? '<span>◎ <b id="rsCoin">' +
         c0 +
-        '</b>　<span class="plus">＋' +
+        '</b>\u3000<span class="plus">＋' +
         (c1 - c0 || 5) +
         "</span></span>"
       : "<span>◎ <b>" + c1 + "</b></span><i>贏了才有金幣喔</i>") +

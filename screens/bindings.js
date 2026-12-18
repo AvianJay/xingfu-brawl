@@ -1,3 +1,5 @@
+import { toast } from "./fullscreen.js";
+import { cstatHTML, gcsLoad } from "../network/friends.js";
 import { session } from "../session.js";
 import { $ } from "../engine/base.js";
 import { sfx } from "../audio/voices.js";
@@ -6,12 +8,14 @@ import { buildCards, show } from "./menu.js";
 import { LOCAL } from "../network/config.js";
 import { AUTH, ME, esc } from "../network/account.js";
 import {
+  RELAY,
   assignTeams,
   cancelQueue,
   enterLobby,
   joinRoom,
   leaveLobby,
   leaveRoom,
+  lmode,
   readyCheck,
   renderRoom,
   roomMeta,
@@ -80,7 +84,7 @@ export function initScreensBindings() {
   };
 
   $("#bOnChar").onclick = () => {
-    session.selMode = "online";
+    session.selMode = lmode() === "relay" ? "relay" : "online";
     buildCards();
     show("sel");
   };
@@ -101,7 +105,7 @@ export function initScreensBindings() {
   };
 
   $("#bRmChar").onclick = () => {
-    session.selMode = "room";
+    session.selMode = NET.mode === "relay" ? "relay" : "room";
     buildCards();
     show("sel");
   };
@@ -116,6 +120,13 @@ export function initScreensBindings() {
 
   $("#bRmStart").onclick = () => {
     sfx("ui");
+    if (NET.mode === "relay" && RELAY.length < 3 && !NET.ready) {
+      toast("三角接力：先選好 3 位老師");
+      session.selMode = "relay";
+      buildCards();
+      show("sel");
+      return;
+    }
     NET.ready = !NET.ready;
     if (NET.room) NET.room.track(roomMeta());
     renderRoom();
@@ -200,6 +211,11 @@ export function initScreensBindings() {
               ME.coins +
               "</span></div>";
       }
+      await gcsLoad(true);
+      mb.insertAdjacentHTML(
+        "beforeend",
+        '<div class="cst"><span>全服角色勝率</span>' + cstatHTML() + "</div>",
+      );
     } catch (e) {
       b.innerHTML = '<div class="empty">讀取失敗：' + esc(e.message) + "</div>";
     }

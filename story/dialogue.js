@@ -1,3 +1,4 @@
+import { drawRH } from "../game/rhythm.js";
 import { session } from "../session.js";
 import { $, GRAV, GROUND_Y, H, W, WORLD_W, mk, pcircle } from "../engine/base.js";
 import { auInit } from "../audio/effects.js";
@@ -716,6 +717,7 @@ function drawStoryHUD(g) {
   if (S.S.enR) enBar2(g, b, hx, 29, hw, 3);
   comboFx(g);
   banner2(g);
+  drawRH(g, session.G.t);
   if (session.G.court) drawCourt(g, session.G.court);
   if (session.G.cut) drawCut(g, session.G.cut);
 }

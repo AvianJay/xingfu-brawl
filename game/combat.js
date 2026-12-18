@@ -1,3 +1,6 @@
+import { ccPost, ccPre } from "./chengcheng.js";
+import { dmgExtra } from "./tim-xiaoqi.js";
+import { chTransfer } from "./chelsea-zhizhi.js";
 import { session } from "../session.js";
 import { sfx } from "../audio/voices.js";
 import { cx } from "./state.js";
@@ -7,6 +10,7 @@ import { storyBossDown } from "../story/battle.js";
 export { burst, damage, floatT, part };
 // ================= 特效 =================
 function part(x, y, vx, vy, col, life, size = 1, grav = 300) {
+  if (session.G.parts.length > 320) return;
   session.G.parts.push({ x, y, vx, vy, col, life, max: life, size, grav });
 }
 
@@ -32,6 +36,7 @@ function floatT(x, y, text, col = "#fff", size = 9, life = 0.8, vy = -40) {
 
 function damage(src, tgt, dmg, o = {}) {
   if (!tgt.alive || tgt.koT > 0 || tgt.invT > 0) return;
+  if (ccPre(src, tgt, dmg, o)) return;
   if (tgt.boss && session.G.story) {
     o = Object.assign({}, o);
     if (o.kb) o.kb *= 0.35;
@@ -42,7 +47,7 @@ function damage(src, tgt, dmg, o = {}) {
   // 廣順桌球霸體：一般攻擊打不斷（不被擊退、短暫暈眩無效、受傷 -20%），大招或累積受傷 140 才會破
   if (tgt.pp && !tgt.boss && !o.raw) {
     const Q = tgt.pp;
-    if (!Q.brk && (o.big || (o.stun || 0) >= 0.6 || (Q.tk || 0) >= 70)) {
+    if (!Q.brk && (o.big || (o.stun || 0) >= 0.6 || (Q.tk || 0) >= 90)) {
       Q.brk = 1;
       floatT(cx(tgt), tgt.y - 24, "霸體破！", "#ff6a6a", 10, 0.9, -25);
     }
@@ -92,6 +97,7 @@ function damage(src, tgt, dmg, o = {}) {
     if (A.char && A.char.id === "guangshun") m *= 1 + 0.1 * Math.max(0, 1 - A.hp / A.maxHp);
     if (A.yzBuffT > 0) m *= 1.05;
     if (A.yzDebuffT > 0) m *= 0.95;
+    m *= dmgExtra(A, tgt, o);
     if (o.melee && A.fieldReady) {
       m *= 1.3;
       A.fieldReady = 0;
@@ -105,6 +111,8 @@ function damage(src, tgt, dmg, o = {}) {
       o.big = true;
     }
     dmg *= m;
+    dmg = chTransfer(src, tgt, dmg, o);
+    ccPost(src, tgt, dmg, o);
     if (tgt.shieldHp > 0) {
       const ab = Math.min(tgt.shieldHp, dmg * (src.dmgMul || 1));
       tgt.shieldHp -= ab;

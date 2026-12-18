@@ -1,3 +1,4 @@
+import { censor } from "./chat.js";
 import { unlSync } from "../story/unlocks.js";
 import { LOCAL, NET_CFG } from "./config.js";
 import { cosFromProfile } from "../game/cosmetics.js";
@@ -86,6 +87,7 @@ export function initNetworkAccount() {
               wins: u.wins,
               games: u.games,
               admin: LOCAL_ADMIN(s),
+              cstats: u.cstats || {},
             };
         }
         return ME;
@@ -118,6 +120,7 @@ export function initNetworkAccount() {
         wins: p.wins,
         games: p.games,
         admin: false,
+        cstats: p.cstats || {},
       };
       try {
         unlSync(p.unlocks);
@@ -184,6 +187,7 @@ export function initNetworkAccount() {
           wins: u.wins,
           games: u.games,
           admin: LOCAL_ADMIN(name),
+          cstats: u.cstats || {},
         };
         return ME;
       }
@@ -201,8 +205,9 @@ export function initNetworkAccount() {
       }
       ME = null;
     },
-    async report(won) {
+    async report(won, chars) {
       if (!ME) return;
+      chars = (chars || []).filter((c) => c && c !== "maoniang").slice(0, 3);
       if (LOCAL) {
         const us = lsGet("xfb_practice_users", {});
         const u = us[ME.name];
@@ -212,15 +217,173 @@ export function initNetworkAccount() {
           u.wins++;
           u.coins += 5;
         }
+        const gs = lsGet("xfb_practice_cstats", {});
+        for (const c of chars) {
+          const o = gs[c] || (gs[c] = { g: 0, w: 0 });
+          o.g++;
+          if (won) o.w++;
+        }
+        lsSet("xfb_practice_cstats", gs);
         lsSet("xfb_practice_users", us);
-        Object.assign(ME, { coins: u.coins, wins: u.wins, games: u.games });
+        Object.assign(ME, { coins: u.coins, wins: u.wins, games: u.games, cstats: u.cstats });
         return;
       }
       try {
         const sb = await sbInit();
-        const { data } = await sb.rpc("xfb_report", { won });
-        if (data) Object.assign(ME, { coins: data.coins, wins: data.wins, games: data.games });
+        let { data, error } = await sb.rpc("xfb_report2", { won, chars });
+        if (error) {
+          ({ data } = await sb.rpc("xfb_report", { won }));
+        }
+        if (data)
+          Object.assign(ME, {
+            coins: data.coins,
+            wins: data.wins,
+            games: data.games,
+            cstats: data.cstats || ME.cstats || {},
+          });
       } catch (_) {}
+    },
+    async rename(n) {
+      n = AUTH.check(n, "xxxxxx");
+      if (censor(n) !== n) throw new Error("名稱含有不雅字詞");
+      if (n === ME.name) throw new Error("跟原本的名稱一樣");
+      if (LOCAL) {
+        const us = lsGet("xfb_practice_users", {}),
+          u = us[ME.name];
+        if (!u) throw new Error("找不到帳號");
+        if (u.renamedAt && Date.now() - u.renamedAt < 7 * 864e5)
+          throw new Error(
+            "7 天只能改一次，下次可改：" +
+              new Date(u.renamedAt + 7 * 864e5).toLocaleString("zh-TW", {
+                month: "2-digit",
+                day: "2-digit",
+                hour: "2-digit",
+                minute: "2-digit",
+                hour12: false,
+              }),
+          );
+        if (us[n]) throw new Error("這個名稱已被使用");
+        u.renamedAt = Date.now();
+        us[n] = u;
+        delete us[ME.name];
+        lsSet("xfb_practice_users", us);
+        lsSet("xfb_practice_session", n);
+        ME.name = n;
+        return n;
+      }
+      const sb = await sbInit();
+      const { data, error } = await sb.rpc("xfb_rename", { p_name: n });
+      if (error) {
+        const m = error.message || "";
+        if (/too soon:(.*)/.test(m))
+          throw new Error("7 天只能改一次，下次可改：" + m.match(/too soon:(.*)/)[1]);
+        if (/duplicate/.test(m)) throw new Error("這個名稱已被使用");
+        if (/function|schema/.test(m)) throw new Error("改名功能還沒在 Supabase 設定好");
+        throw new Error(m);
+      }
+      ME.name = data || n;
+      return ME.name;
+    },
+    async charStats() {
+      if (LOCAL) return lsGet("xfb_practice_cstats", {});
+      const sb = await sbInit();
+      const { data, error } = await sb.from("xfb_char_stats").select("cid,g,w");
+      if (error) throw new Error(error.message);
+      const o = {};
+      for (const r of data || []) o[r.cid] = { g: r.g, w: r.w };
+      return o;
+    },
+    async friends() {
+      if (LOCAL) {
+        const F = lsGet("xfb_practice_friends", []),
+          us = lsGet("xfb_practice_users", {}),
+          nm = (id) => Object.keys(us).find((k) => us[k].uid === id);
+        return F.filter((f) => f.a === ME.uid || f.b === ME.uid).map((f) => {
+          const id = f.a === ME.uid ? f.b : f.a;
+          return {
+            id,
+            username: nm(id) || "?",
+            status: f.status,
+            incoming: f.b === ME.uid && f.status === "pending",
+          };
+        });
+      }
+      const sb = await sbInit();
+      const { data, error } = await sb.rpc("xfb_friend_list");
+      if (error)
+        throw new Error(
+          /function|schema/.test(error.message) ? "好友功能還沒在 Supabase 設定好" : error.message,
+        );
+      return data || [];
+    },
+    async friendAdd(n) {
+      n = (n || "").trim();
+      if (!n) throw new Error("輸入玩家名稱");
+      if (LOCAL) {
+        const us = lsGet("xfb_practice_users", {});
+        const t = us[n];
+        if (!t) throw new Error("找不到這位玩家");
+        if (t.uid === ME.uid) throw new Error("不能加自己");
+        const F = lsGet("xfb_practice_friends", []);
+        const a = F.find((f) => f.a === ME.uid && f.b === t.uid),
+          b = F.find((f) => f.a === t.uid && f.b === ME.uid);
+        if (a) return a.status === "accepted" ? "already" : "sent";
+        if (b) {
+          if (b.status === "accepted") return "already";
+          b.status = "accepted";
+          lsSet("xfb_practice_friends", F);
+          return "accepted";
+        }
+        F.push({ a: ME.uid, b: t.uid, status: "pending" });
+        lsSet("xfb_practice_friends", F);
+        return "sent";
+      }
+      const sb = await sbInit();
+      const { data, error } = await sb.rpc("xfb_friend_add", { p_name: n });
+      if (error) {
+        const m = error.message || "";
+        throw new Error(
+          /no user/.test(m)
+            ? "找不到這位玩家"
+            : /self/.test(m)
+              ? "不能加自己"
+              : /too many/.test(m)
+                ? "好友已達上限"
+                : /function|schema/.test(m)
+                  ? "好友功能還沒在 Supabase 設定好"
+                  : m,
+        );
+      }
+      return data;
+    },
+    async friendRespond(id, ok) {
+      if (LOCAL) {
+        let F = lsGet("xfb_practice_friends", []);
+        const f = F.find((x) => x.a === id && x.b === ME.uid && x.status === "pending");
+        if (f) {
+          if (ok) f.status = "accepted";
+          else F = F.filter((x) => x !== f);
+        }
+        lsSet("xfb_practice_friends", F);
+        return;
+      }
+      const sb = await sbInit();
+      const { error } = await sb.rpc("xfb_friend_respond", { p_id: id, p_ok: !!ok });
+      if (error) throw new Error(error.message);
+    },
+    async friendRemove(id) {
+      if (LOCAL) {
+        lsSet(
+          "xfb_practice_friends",
+          lsGet("xfb_practice_friends", []).filter(
+            (f) => !((f.a === ME.uid && f.b === id) || (f.a === id && f.b === ME.uid)),
+          ),
+        );
+        return;
+      }
+      const sb = await sbInit();
+      const { error } = await sb.rpc("xfb_friend_remove", { p_id: id });
+      if (error) throw new Error(error.message);
     },
     async adminList() {
       if (LOCAL) {

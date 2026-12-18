@@ -1,3 +1,11 @@
+import { CZ_T, partySync } from "../game/chelsea-zhizhi.js";
+import { drawCZFx, drawCZProj, drawPartyBG } from "./chelsea-zhizhi.js";
+import { drawTQFx, drawTQProj } from "./tim-xiaoqi.js";
+import { drawCCFx, drawCCProj } from "./chengcheng.js";
+import { drawDie } from "../game/dice.js";
+import { TQ_T } from "../game/tim-xiaoqi.js";
+import { CC_T } from "../game/chengcheng.js";
+import { drawRH } from "../game/rhythm.js";
 import { session } from "../session.js";
 import { FONT, GROUND_Y, H, RS, W, ctx, pcircle } from "../engine/base.js";
 import { BG } from "../world/backgrounds.js";
@@ -72,6 +80,8 @@ function render() {
       g.stroke();
     }
   }
+  partySync();
+  drawPartyBG(g, ox, t);
   for (const tr of session.G.terrains) if (tr.kind !== "stream") drawTerrain(g, tr, ox, t);
   for (const e of session.G.fighters) {
     if (e.inWater || e.alive === false) continue;
@@ -89,6 +99,8 @@ function render() {
     const oy = e.y,
       swimH =
         e.inWater &&
+        e.onGround &&
+        Math.abs(e.y + e.h - GROUND_Y) < 3 &&
         e.kind === "teacher" &&
         (e.swimD || (Math.abs(e.vx) > 15 && !(e.atkT > 0 || e.cast > 0 || e.pp || e.channel)));
     if (swimH) {
@@ -111,6 +123,9 @@ function render() {
     e.y = oy;
   }
   drawXJFx(g, ox, t);
+  drawTQFx(g, ox, t);
+  drawCZFx(g, ox, t);
+  drawCCFx(g, ox, t);
   if (session.G.story) drawStoryWorld(g, ox, t);
   if (PL && PL.k > 0) {
     g.save();
@@ -526,6 +541,12 @@ function render() {
     }
   }
   for (const f of session.G.fx)
+    if (f.type === "dice") {
+      const k = 1 - f.life / f.max,
+        sz = 10 + Math.min(1, k * 4) * 12;
+      drawDie(g, f.x - ox, f.y - 6 - k * 18, f.n, sz, 0, Math.min(1, (f.life / f.max) * 2.5));
+    }
+  for (const f of session.G.fx)
     if (f.type === "graph") {
       const a = Math.min(1, (f.life / f.max) * 2);
       g.globalAlpha = a * 0.5;
@@ -666,6 +687,18 @@ function render() {
       drawXJProj(g, p, x, y, t);
       continue;
     }
+    if (TQ_T.has(p.type)) {
+      drawTQProj(g, p, x, y, t);
+      continue;
+    }
+    if (CZ_T.has(p.type)) {
+      drawCZProj(g, p, x, y, t);
+      continue;
+    }
+    if (CC_T.has(p.type)) {
+      drawCCProj(g, p, x, y, t);
+      continue;
+    }
     if (p.type === "cash") {
       for (let k = 0; k < 3; k++) {
         const yy = y + k * 2 - 2,
@@ -754,6 +787,8 @@ function render() {
       pline(g, cxp, cyp, cxp - ux * 7 - uy * 3, cyp - uy * 7 + ux * 3, 1, "#ffffff");
       pline(g, cxp, cyp, cxp - ux * 7 + uy * 3, cyp - uy * 7 - ux * 3, 1, "#ffffff");
       pline(g, cxp, cyp, cxp - ux * 8, cyp - uy * 8, 1, "#e8e8e8");
+    } else if (p.type === "dice") {
+      drawDie(g, x + 5, y + 5, p.face, 10, p.rot);
     } else if (p.type === "bball") {
       pcircle(g, x + 4, y + 4, 4, "#e8761e");
       g.fillStyle = "#2a1a10";
@@ -942,6 +977,7 @@ function render() {
     txt(g, session.G.banner.text, W / 2, H / 2 - 30, "#ffd23f", 20, "center");
     g.globalAlpha = 1;
   }
+  drawRH(g, session.G.t);
   if (session.G.court) drawCourt(g, session.G.court);
   if (session.G.cut) drawCut(g, session.G.cut);
 }

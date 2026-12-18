@@ -70,6 +70,9 @@ function sfx(n) {
 }
 export function initAudioVoices() {
   VOICE = {
+    cc_ult: "./assets/voice/cc_ult.mp3",
+    cc_atk: "./assets/voice/cc_atk.mp3",
+    gs_ult: "./assets/voice/gs_ult.mp3",
     yz_open: "./assets/voice/yz_open.mp3",
     yz_late: "./assets/voice/yz_late.mp3",
     yz_tui: "./assets/voice/yz_tui.mp3",

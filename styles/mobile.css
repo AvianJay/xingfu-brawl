@@ -1015,3 +1015,39 @@ a:focus-visible {
 #menu .mgrid.mm .mb small {
   margin-inline: auto;
 }
+
+/* Six modes fit in one row on wide screens, or two rows on narrow phones. */
+@media (max-width: 570px) {
+  #lmModes {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (orientation: landscape) and (max-height: 430px) {
+  #online .lob > .panel {
+    min-height: 0;
+    gap: 5px;
+    padding-block: 10px;
+  }
+  #online .lobR {
+    min-height: 200px;
+  }
+  #online .mcard {
+    min-height: 44px;
+    padding-block: 4px;
+  }
+  #online .mcard[data-m="relay"] small {
+    font-size: 10px;
+  }
+  #online .lgo {
+    min-height: 76px;
+  }
+  #online .lcr {
+    gap: 6px;
+  }
+  #online .lcr .mb {
+    padding-block: 4px;
+  }
+  #online .msg:empty {
+    display: none;
+  }
+}

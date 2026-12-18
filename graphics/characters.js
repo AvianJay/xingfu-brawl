@@ -1,3 +1,5 @@
+import { drawWolfMan } from "./chelsea-zhizhi.js";
+import { drawTX } from "./tim-xiaoqi.js";
 import { session } from "../session.js";
 import { FONT, GROUND_Y, pcircle } from "../engine/base.js";
 import { FLASH } from "../game/characters.js";
@@ -1036,6 +1038,15 @@ function drawSwimmer(g, e, ox, t) {
 function drawTeacher(g, e, ox, t) {
   if (e.char.id === "guangshun") return drawGS(g, e, ox, t);
   if (e.char.id === "xiaojie") return drawXJ(g, e, ox, t);
+  if (e.wolfA) return drawWolfMan(g, e, ox, t);
+  if (
+    e.char.id === "tim" ||
+    e.char.id === "xiaoqi" ||
+    e.char.id === "chelsea" ||
+    e.char.id === "zhizhi" ||
+    e.char.id === "chengcheng"
+  )
+    return drawTX(g, e, ox, t);
   if (e.char.id === "cangge") return drawCG(g, e, ox, t);
   if (e.redEye && !e._re) {
     e._re = 1;

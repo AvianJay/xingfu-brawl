@@ -1,3 +1,4 @@
+import { ME } from "../network/account.js";
 import { session } from "../session.js";
 import { $, GROUND_Y, ctx, cv } from "../engine/base.js";
 import { AU, auInit } from "../audio/effects.js";
@@ -11,7 +12,7 @@ import { buildCards, setPause, show, startGame } from "./menu.js";
 import { toast } from "./fullscreen.js";
 import { selOK, unlocked } from "../story/unlocks.js";
 import { buildStory, scSkip, scTap } from "../story/dialogue.js";
-import { renderOnline, renderRoom, roomMeta } from "../network/lobby.js";
+import { RELAY, assignTeams, renderOnline, renderRoom, roomMeta, startQueue } from "../network/lobby.js";
 import { cdShow, netQuit } from "./results.js";
 export { chsDrag };
 
@@ -131,7 +132,16 @@ export function initScreensActions() {
   $("#bHelpBack").onclick = () => show("menu");
 
   $("#bBack").onclick = () => {
-    if (session.selMode === "online") {
+    if (session.selMode === "relay") {
+      NET.relayQueue = 0;
+      if (NET.room) {
+        show("room");
+        renderRoom();
+      } else {
+        show("online");
+        renderOnline();
+      }
+    } else if (session.selMode === "online") {
       show("online");
       renderOnline();
     } else if (session.selMode === "room") {
@@ -141,12 +151,43 @@ export function initScreensActions() {
   };
 
   $("#bGo").onclick = () => {
+    if (session.selMode === "relay") {
+      if (RELAY.length < 3) {
+        toast("請依出場順序選 3 位老師");
+        return;
+      }
+      try {
+        localStorage.setItem("xfb_relay", JSON.stringify(RELAY));
+      } catch (_) {}
+      if (NET.room) {
+        NET.room.track(roomMeta());
+        show("room");
+        renderRoom();
+      } else {
+        show("online");
+        renderOnline();
+        if (NET.relayQueue) {
+          NET.relayQueue = 0;
+          startQueue("relay");
+        }
+      }
+      return;
+    }
     if (!unlocked(CHARS[session.selChar])) {
       toast("這位老師還沒解鎖，去故事模式打敗他吧！");
       return;
     }
     if (session.selMode === "solo") return startGame();
     if (session.selMode === "room" && NET.room) {
+      const ms = NET.members.map((m) =>
+          m.uid === ME.uid ? Object.assign({}, m, { char: session.selChar }) : m,
+        ),
+        i = ms.findIndex((m) => m.uid === ME.uid),
+        ts = assignTeams(ms, NET.mode);
+      if (i >= 0 && ms.some((m, j) => j !== i && ts[j] === ts[i] && (m.char | 0) === session.selChar)) {
+        toast("隊友已經選了這位老師，同一隊不能重複！");
+        return;
+      }
       NET.room.track(roomMeta());
       show("room");
       renderRoom();

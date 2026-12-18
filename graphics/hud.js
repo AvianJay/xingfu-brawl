@@ -1,3 +1,4 @@
+import { drawRH } from "../game/rhythm.js";
 import { session } from "../session.js";
 import { FONT, H, W } from "../engine/base.js";
 import { NET } from "../network/session.js";
@@ -312,6 +313,7 @@ function drawSoloHUD2(g) {
   if (session.G.pool) ultBadge(g, "游泳池", session.G.pool.t, 12, "#7fd3f7", d ? 66 : 46);
   if (d) ultBadge(g, "地理實察", d.t, 10, "#ffcf73", 46);
   banner2(g);
+  drawRH(g, session.G.t);
   if (session.G.court) drawCourt(g, session.G.court);
   if (session.G.cut) drawCut(g, session.G.cut);
 }
@@ -383,6 +385,7 @@ function drawOnlineHUD2(g) {
   }
   if (NET.role === "client" && !session.G.fighters.length)
     txt(g, "等待房主同步…", W / 2, H / 2, "#ffffff", 12, "center");
+  drawRH(g, session.G.t);
   if (session.G.court) drawCourt(g, session.G.court);
   if (session.G.cut) drawCut(g, session.G.cut);
 }
@@ -489,6 +492,7 @@ function drawOnlineHUD(g) {
     txt(g, "你已出局，觀戰中…", W / 2, H - 30, "#cfd2f5", 10, "center");
   if (NET.role === "client" && !session.G.fighters.length)
     txt(g, "等待房主同步…", W / 2, H / 2, "#ffffff", 12, "center");
+  drawRH(g, session.G.t);
   if (session.G.court) drawCourt(g, session.G.court);
   if (session.G.cut) drawCut(g, session.G.cut);
 }

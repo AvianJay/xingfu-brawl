@@ -119,6 +119,10 @@ function drawUltCut(g, k, remain, D) {
     g.font = "44px " + FONT;
     g.textAlign = "center";
     g.textBaseline = "middle";
+    {
+      const tw = g.measureText(D.name).width;
+      if (tw > 260) g.font = Math.floor((44 * 260) / tw) + "px " + FONT;
+    }
     for (const [dx, dy] of [
       [-3, 0],
       [3, 0],
@@ -245,6 +249,74 @@ function drawCourt(g, C) {
 }
 export function initGraphicsSpecials() {
   ULT_CUTS = {
+    chengcheng: {
+      src: "./assets/cuts/chengcheng.png",
+      name: "普斯普斯起床起床",
+      sub: "承承・生物科",
+      tag: "— 上課不要睡覺 —",
+      bg: "#0c1424",
+      band: "#3a6a3a",
+      edge: "#c8ff5a",
+      sil: "#f4fff0",
+      tagc: "#d8ffb0",
+      mode: "lr",
+    },
+    guangshun: {
+      src: "./assets/cuts/guangshun.png",
+      name: "游泳池",
+      sub: "廣順・體育科",
+      tag: "— 全部給我下水 —",
+      bg: "#041826",
+      band: "#1a6aa8",
+      edge: "#7fd3f7",
+      sil: "#e8f8ff",
+      tagc: "#9fe0ff",
+    },
+    chelsea: {
+      src: "./assets/cuts/chelsea.png",
+      name: "找趴呢",
+      sub: "Chelsea・英文科",
+      tag: "— Find a partner! —",
+      bg: "#140a24",
+      band: "#8a3aa8",
+      edge: "#ffd23f",
+      sil: "#fff0ff",
+      tagc: "#ffd8f0",
+    },
+    zhizhi: {
+      src: "./assets/cuts/zhizhi.png",
+      name: "音樂劇開演",
+      sub: "芝芝・音樂科",
+      tag: "— 跟著節奏，一起唱 —",
+      bg: "#12061e",
+      band: "#a8243a",
+      edge: "#ffd23f",
+      sil: "#fff6e0",
+      tagc: "#ffd0a0",
+    },
+    tim: {
+      src: "./assets/cuts/tim.png",
+      name: "繳報名費",
+      sub: "Tim・數學科",
+      tag: "— 半馬都跑完了，報名費也要收齊 —",
+      bg: "#04161a",
+      band: "#1f8a9a",
+      edge: "#ffd23f",
+      sil: "#e8fbff",
+      tagc: "#ffe08a",
+    },
+    xiaoqi: {
+      src: "./assets/cuts/xiaoqi.png",
+      name: "極寒領域",
+      sub: "小祈・生物科",
+      tag: "— 聽我說個笑話 —",
+      bg: "#06101c",
+      band: "#2a6aa8",
+      edge: "#bfe8ff",
+      sil: "#f0faff",
+      tagc: "#cfefff",
+      mode: "lr",
+    },
     yingzhu: {
       src: "./assets/cuts/yingzhu.png",
       name: "收作文囉",

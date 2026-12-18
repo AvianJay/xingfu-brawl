@@ -24,13 +24,14 @@ function setMeter(node, key, value) {
 function updButtons() {
   const p = session.G.player;
   if (!p || !p.char) return;
+  (session.G.used ??= new Set()).add(p.char.id);
   const cv2 = session.G.court ? "hidden" : "";
   if (ctrlEl.style.visibility !== cv2) ctrlEl.style.visibility = cv2;
   {
     const b4 = sBtns[4],
       ek = Math.min(1, (p.en || 0) / EN_MAX),
       full = ek >= 1;
-    setMeter(b4, "--e", ek.toFixed(3));
+    setMeter(b4, "--e", ek.toFixed(2));
     if (b4.classList.contains("full") !== full) b4.classList.toggle("full", full);
     const n4 = cdNodes[4],
       t4 = full ? "" : Math.floor(ek * 100) + "%";
@@ -43,11 +44,15 @@ function updButtons() {
     const b = sBtns[i],
       c = p.cd[i],
       k = c > 0 ? Math.min(1, c / (i === 2 && c <= 1.5 && session.G.domain ? 1.5 : p.char.cd[i])) : 0;
-    setMeter(b, "--p", k.toFixed(3));
+    setMeter(b, "--p", (Math.ceil(k * 40) / 40).toFixed(3));
     const n = cdNodes[i];
     const s = c > 0 ? (c < 1 ? c.toFixed(1) : Math.ceil(c) + "") : "";
     if (n.textContent !== s) n.textContent = s;
     if (b.classList.contains("cd") !== c > 0) b.classList.toggle("cd", c > 0);
+  }
+  for (const i of [1, 4]) {
+    const label = document.getElementById("s" + i + "t");
+    if (label.textContent !== p.char.btn[i - 1]) label.textContent = p.char.btn[i - 1];
   }
   const sw =
     session.G.domain && !session.G.domain.closing && session.G.domain.owner === p
@@ -55,7 +60,9 @@ function updButtons() {
       : p.char.btn[1];
   if (s2t.textContent !== sw) s2t.textContent = sw;
   const s3l =
-    p.char.id === "guangshun" && session.G.pool && !session.G.pool.closing ? "衝刺" : p.char.btn[2];
+    p.char.id === "guangshun" && session.G.pool && !session.G.pool.closing && p.inWater
+      ? "衝刺"
+      : p.char.btn[2];
   const s3e = document.getElementById("s3t");
   if (s3e.textContent !== s3l) s3e.textContent = s3l;
 }

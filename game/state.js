@@ -16,6 +16,7 @@ export {
   ov,
   solids,
   surfaceBelow,
+  terrPush,
 };
 
 let PLATS;
@@ -171,6 +172,8 @@ function fixOverlap(e) {
       if (ov(e, s)) {
         if (s.h > 500) {
           e.x = e.x < 0 ? 0 : WORLD_W - e.w;
+        } else if (s.fullH && s.t >= 0.25) {
+          terrPush(e, s);
         } else e.y = s.y - e.h;
       }
   e.x = Math.max(0, Math.min(WORLD_W - e.w, e.x));
@@ -256,4 +259,25 @@ export function initGameState() {
     { x: WORLD_W, y: -600, w: 60, h: 1200 },
   ];
   FID = 0;
+}
+
+function terrPush(e, t) {
+  const pl = e.x + e.w - t.x,
+    pr = t.x + t.w - e.x,
+    pt = e.y + e.h - t.y;
+  if ((t.t != null && t.t < 0.25) || pt <= Math.min(pl, pr) + 1) {
+    e.y = t.y - e.h;
+    if (e.vy > 0) e.vy = 0;
+    e.onGround = true;
+    return true;
+  }
+  e.x = pl < pr ? t.x - e.w : t.x + t.w;
+  if (e.x < 0 || e.x > WORLD_W - e.w) {
+    e.x = Math.max(0, Math.min(WORLD_W - e.w, e.x));
+    e.y = t.y - e.h;
+    if (e.vy > 0) e.vy = 0;
+    e.onGround = true;
+  }
+  if (e.kbT > 0) e.vx = 0;
+  return false;
 }

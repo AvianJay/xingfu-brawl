@@ -205,6 +205,7 @@
         <h2>連線對戰</h2>
         <span class="sp"></span>
         <div class="pxc" id="onWho"></div>
+        <button class="mb c-gr sm" id="bFriends">好友<i class="frDot" id="frDot"></i></button>
         <div class="olc in" id="olcLobby">
           <i></i>
           <span>在線 — 人</span>
@@ -245,6 +246,7 @@
           <div class="rooms scrollable" id="roomList"></div>
         </div>
       </div>
+      <div class="pbar" id="partyBar"></div>
       <div class="msg" id="onMsg"></div>
     </div>
 
@@ -302,6 +304,18 @@
           <div class="panel scrollable" id="invList"></div>
           <button class="mb c-cy sm" id="bInvClose">關閉</button>
         </div>
+      </div>
+    </div>
+    <div id="frBox" role="dialog" aria-label="好友">
+      <div class="invw">
+        <h3>好友</h3>
+        <div class="jrow">
+          <input id="frName" placeholder="輸入玩家名稱" maxlength="12" />
+          <button class="mb sm" id="bFrAdd">加好友</button>
+        </div>
+        <div class="sub2" id="frHint">組隊後，隊長選 2v2 按「隨機配對」就能一起排在同一隊。</div>
+        <div class="panel scrollable" id="frList"></div>
+        <button class="mb c-cy sm" id="bFrClose">關閉</button>
       </div>
     </div>
     <div id="invPop">
@@ -511,6 +525,13 @@
       </div>
     </div>
 
+    <div id="layBar">
+      <b>拖曳按鍵調整位置</b>
+      <label>不透明度<input type="range" id="layOp" min="15" max="100" step="5" /></label>
+      <label>大小<input type="range" id="laySc" min="0.7" max="1.4" step="0.05" /></label>
+      <button class="mb c-cy sm" id="layReset">重設</button>
+      <button class="mb c-gr sm" id="layDone">完成</button>
+    </div>
     <div id="toast" role="status"></div>
     <div id="bcast">
       <b>📢 全服廣播</b>
@@ -645,7 +666,7 @@
         <div class="setting">
           <label for="opacity">按鍵不透明度</label>
           <div>
-            <input type="range" id="opacity" min="45" max="100" step="5" value="85" />
+            <input type="range" id="opacity" min="15" max="100" step="5" value="85" />
             <output for="opacity" id="alpha"></output>
           </div>
         </div>
@@ -659,6 +680,7 @@
         <p class="tip">按鍵會避開螢幕邊緣。省電模式只降低繪圖頻率，對戰速度不變。</p>
         <div class="panelFoot">
           <button type="button" class="chip" id="resetControls">重設</button>
+          <button type="button" class="chip on" id="bLay">拖曳配置</button>
           <button type="button" class="mb c-gr" id="saveControls">完成</button>
         </div>
       </section>

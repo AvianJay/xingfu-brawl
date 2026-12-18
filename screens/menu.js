@@ -1,3 +1,6 @@
+import { GCS, GCS_T, cstatHTML, gcsLoad } from "../network/friends.js";
+import { RELAY } from "../network/lobby.js";
+import { toast } from "./fullscreen.js";
 import { session } from "../session.js";
 import { $, FONT, mk } from "../engine/base.js";
 import { auInit } from "../audio/effects.js";
@@ -48,8 +51,17 @@ function show(id) {
 }
 
 function buildCards() {
+  if (Date.now() - GCS_T > 60000)
+    gcsLoad().then(() => {
+      if ($("#sel").classList.contains("show")) buildCards();
+    });
   $("#bDAtk").style.display = session.selMode === "solo" ? "" : "none";
-  $("#bGo").textContent = session.selMode === "solo" ? "開始戰鬥" : "選好了";
+  $("#bGo").textContent =
+    session.selMode === "solo"
+      ? "開始戰鬥"
+      : session.selMode === "relay"
+        ? "選好了（" + RELAY.length + "/3）"
+        : "選好了";
   const box = $("#cards");
   const st0 = box.scrollTop;
   box.innerHTML = "";
@@ -58,7 +70,10 @@ function buildCards() {
     const d = document.createElement("div");
     const lk = c.ok && !unlocked(c);
     d.className =
-      "card" + (c.ok ? "" : " lock") + (lk ? " lk" : "") + (i === session.selChar ? " sel" : "");
+      "card" +
+      (c.ok ? "" : " lock") +
+      (lk ? " lk" : "") +
+      (session.selMode !== "relay" && i === session.selChar ? " sel" : "");
     const [pc, pg] = mk(24, 40);
     if (c.ok) {
       drawTeacher(
@@ -101,21 +116,35 @@ function buildCards() {
         (lk ? "🔒 故事解鎖" : c.ok ? c.sub : "敬請期待") +
         "</i>",
     );
+    if (session.selMode === "relay") {
+      const k = RELAY.indexOf(i);
+      if (k >= 0) {
+        d.classList.add("sel");
+        d.insertAdjacentHTML("beforeend", '<em class="rlyN">' + (k + 1) + "</em>");
+      }
+    }
     if (c.ok) {
       d.tabIndex = 0;
       d.setAttribute("role", "button");
-      d.setAttribute("aria-pressed", i === session.selChar);
+      d.setAttribute("aria-pressed", d.classList.contains("sel"));
       d.onkeydown = (e) => {
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
+          const index = Array.prototype.indexOf.call(box.children, d);
           d.click();
-          box.querySelector("[aria-pressed=true]")?.focus();
+          box.children[index]?.focus();
         }
       };
     }
     if (c.ok)
       d.onclick = () => {
         session.selChar = i;
+        if (session.selMode === "relay" && unlocked(c)) {
+          const k = RELAY.indexOf(i);
+          if (k >= 0) RELAY.splice(k, 1);
+          else if (RELAY.length < 3) RELAY.push(i);
+          else toast("最多選 3 位，先點掉一位再換");
+        }
         buildCards();
       };
     box.appendChild(d);
@@ -125,12 +154,18 @@ function buildCards() {
     lk = !unlocked(sc),
     si = STORY.findIndex((S) => S.id === sc.id);
   $("#cinfo").innerHTML =
+    (GCS[sc.id] && GCS[sc.id].g
+      ? '<div class="cst" style="justify-content:flex-start;margin:0 0 4px"><span>全服勝率</span>' +
+        cstatHTML(sc.id) +
+        "</div>"
+      : "") +
     (lk
       ? "<b>🔒 尚未解鎖</b>：在故事模式" +
         (si >= 0 ? "「" + STORY[si].ch + "」" : "") +
         "打敗他就能使用。<br>"
-      : "") + sc.info;
-  $("#bGo").classList.toggle("dim", lk);
+      : "") +
+    sc.info;
+  $("#bGo").classList.toggle("dim", session.selMode === "relay" ? RELAY.length < 3 : lk);
 }
 
 function startGame() {

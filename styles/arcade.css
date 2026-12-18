@@ -389,8 +389,10 @@ h2 {
 #bOnline {
   animation: pxHop 2.2s steps(10) 0.35s infinite;
 }
-.mb:hover {
-  translate: 0 -3px;
+@media (hover: hover) and (pointer: fine) {
+  .mb:hover {
+    translate: 0 -3px;
+  }
 }
 .card.sel {
   animation: pxBob 0.9s steps(2) infinite;

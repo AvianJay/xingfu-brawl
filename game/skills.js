@@ -1,3 +1,6 @@
+import { timSkill, tqSilenced, xqSkill } from "./tim-xiaoqi.js";
+import { chSkill, zzSkill } from "./chelsea-zhizhi.js";
+import { ccSkill } from "./chengcheng.js";
 import { session } from "../session.js";
 import { FONT, GRAV, GROUND_Y, H, W, WORLD_W, ctx } from "../engine/base.js";
 import { sfx } from "../audio/voices.js";
@@ -64,6 +67,10 @@ const EN_MAX = 100;
 
 function enGain(e, v) {
   if (!e || e.isClone || e.kind !== "teacher" || !(v > 0)) return;
+  if (e.char && e.char.id === "shishi" && !e.boss) v *= 0.82;
+  if (e.char && e.char.id === "xiaoqi" && !e.boss) v *= 0.7;
+  if (e.char && e.char.id === "zhizhi" && !e.boss) v *= 0.5;
+  if (e.char && e.char.id === "chelsea" && !e.boss) v *= 0.7;
   if ((e.ultLock || 0) > 0) return;
   const b = e.en || 0;
   e.en = Math.min(EN_MAX, b + v);
@@ -74,6 +81,7 @@ function enGain(e, v) {
 }
 
 function useSkill(e, n) {
+  if (n >= 1 && n <= 4 && tqSilenced(e)) return false;
   if (n === 4 && e.kind === "teacher" && (e.en || 0) < EN_MAX) {
     if ((e === session.G.player || e.netUid) && (!e.enMsg || session.G.t - e.enMsg > 0.9)) {
       e.enMsg = session.G.t;
@@ -116,6 +124,11 @@ function useSkill0(e, n) {
   if (e.char.id === "shishi") return shishiSkill(e, n);
   if (e.char.id === "maoniang") return mnSkill(e, n);
   if (e.char.id === "xiaojie") return xiaojieSkill(e, n);
+  if (e.char.id === "tim") return timSkill(e, n);
+  if (e.char.id === "chelsea") return chSkill(e, n);
+  if (e.char.id === "chengcheng") return ccSkill(e, n);
+  if (e.char.id === "zhizhi") return zzSkill(e, n);
+  if (e.char.id === "xiaoqi") return xqSkill(e, n);
   const d = session.G.domain;
   if (n === 1) {
     e.cast = 0.32;
@@ -265,20 +278,21 @@ function junbaoSkill(e, n) {
     e.cd[1] = cd[1];
     e.atkT = 0;
     sfx("throw");
+    floatT(cx(e), e.y - 16, "擲骰子！", "#ffe08a", 9, 0.8, -25);
     session.G.projs.push({
-      type: "compass",
-      x: cx(e) + e.face * 10 - 4,
-      y: e.y + 10,
-      w: 8,
-      h: 8,
-      vx: e.face * 300,
-      t: 0,
-      life: 1.15,
+      type: "dice",
+      x: cx(e) + e.face * 10 - 5,
+      y: e.y + 4,
+      w: 10,
+      h: 10,
+      vx: e.face * 250,
+      vy: -230,
+      face: 1,
+      ft: 0,
+      rot: 0,
+      bounces: 0,
+      life: 2.2,
       owner: e,
-      hitCd: new Map(),
-      cxp: 0,
-      cyp: 0,
-      ang: 0,
     });
   } else if (n === 2) {
     const t = nearestEnemy(e, 420);
@@ -583,7 +597,7 @@ function shishiSkill(e, n) {
     e.atkT = 0;
     sfx("hand");
     floatT(cx(e), e.y - 14, "供需法則", "#ffd23f", 9, 0.9, -25);
-    const x = cx(e) + e.face * 95;
+    const x = Math.max(12, Math.min(WORLD_W - 12, cx(e) + e.face * 95));
     (session.G.mkts || (session.G.mkts = [])).push({
       x,
       y: surfaceBelow(x, e.y + e.h - 4),
@@ -598,8 +612,8 @@ function shishiSkill(e, n) {
     e.atkT = 0;
     floatT(cx(e), e.y - 14, "政府補貼", "#7dff9a", 9, 0.9, -25);
     sfx("refill");
-    heal(e, 120);
-    for (const a of alliesOf(e)) if (Math.hypot(cx(a) - cx(e), a.y - e.y) < 150) heal(a, 90);
+    heal(e, 90);
+    for (const a of alliesOf(e)) if (Math.hypot(cx(a) - cx(e), a.y - e.y) < 150) heal(a, 65);
     session.G.fx.push({
       type: "ring",
       x: cx(e),
@@ -705,7 +719,7 @@ function guangshunSkill(e, n) {
     e.atkT = 0;
     e.pp = { t: 0, target: tg, hits: 0, ball: null };
   } else if (n === 3) {
-    if (pool) {
+    if (pool && e.inWater) {
       e.cd[3] = 3.5;
       e.cast = 0.45;
       e.castType = 5;
@@ -739,7 +753,9 @@ function guangshunSkill(e, n) {
     e.atkT = 0;
     session.G.pool = { owner: e, t: 12, k: 0, closing: false, ox: cx(e), oy: e.y + 17 };
     session.G.banner = { text: "游泳池！", t: 1.6 };
-    sfx("whistle");
+    sfx("cutIn");
+    sfx("gs_ult");
+    session.G.cut = { id: "guangshun", t: ULT_CUT };
     session.G.shake = 4;
   }
   return true;
@@ -845,8 +861,9 @@ function xiaojieSkill(e, n) {
     e.castType = 4;
     e.cd[4] = cd[4];
     e.atkT = 0;
-    const gd = e.boss ? 2.5 : 5;
+    const gd = e.boss ? 2.5 : 3;
     e.xjGrav = gd;
+    e.xjGMax = gd;
     for (const t of enemiesOf(e)) {
       t.gravT = t.boss ? 2.5 : gd;
       t.vy = 650;
@@ -1175,7 +1192,7 @@ function drawXJProj(g, p, x, y, t) {
 function drawXJFx(g, ox, t) {
   const own = session.G.fighters.find((f) => f.alive !== false && (f.xjGrav || 0) > 0);
   if (own) {
-    const k = Math.min(1, own.xjGrav / 0.4, (5 - own.xjGrav) / 0.3 + 0.2),
+    const k = Math.min(1, own.xjGrav / 0.4, ((own.xjGMax || 3) - own.xjGrav) / 0.3 + 0.2),
       pul = 0.5 + 0.5 * Math.sin(t * 6);
     g.globalAlpha = (0.3 + 0.08 * pul) * k;
     g.fillStyle = "#4a0f99";
@@ -1210,7 +1227,7 @@ function drawXJFx(g, ox, t) {
     g.globalAlpha = 1;
     for (let i = 0; i < 6; i++) {
       const sx = X - 8 + ((i * 7 + Math.floor(t * 40)) % 17),
-        sy = (t * 260 + i * 37) % Math.max(20, top) | 0;
+        sy = ((t * 260 + i * 37) % Math.max(20, top)) | 0;
       g.globalAlpha = 0.8 * a;
       g.fillStyle = i % 2 ? "#e8d4ff" : "#b57aff";
       g.fillRect(sx, sy, 1, 8);

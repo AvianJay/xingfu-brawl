@@ -1,8 +1,24 @@
+import { TQ_T, spdExtra, tqProj, tqTick, tqVecWall } from "./tim-xiaoqi.js";
+import { CZ_T, czProj, czTick, czWorld, partyClampX, partyOn } from "./chelsea-zhizhi.js";
+import { CC_T, ccProj, ccTick } from "./chengcheng.js";
+import { relaySwap } from "../network/lobby.js";
+import { diceBoom } from "./dice.js";
 import { session } from "../session.js";
-import { FONT, GRAV, GROUND_Y, W, WORLD_W, ctx } from "../engine/base.js";
+import { FONT, GRAV, GROUND_Y, PX0, W, WORLD_W, ctx } from "../engine/base.js";
 import { sfx } from "../audio/voices.js";
 import { playerIntent } from "../engine/input.js";
-import { PLATS, alliesOf, cx, enemiesOf, fixOverlap, heal, ov, solids, surfaceBelow } from "./state.js";
+import {
+  PLATS,
+  alliesOf,
+  cx,
+  enemiesOf,
+  fixOverlap,
+  heal,
+  ov,
+  solids,
+  surfaceBelow,
+  terrPush,
+} from "./state.js";
 import { burst, damage, floatT, part } from "./combat.js";
 import {
   NAGS,
@@ -135,6 +151,10 @@ function updateFighter(e, it, dt) {
     }
   }
   xjTick(e, dt);
+  tqTick(e, dt);
+  tqVecWall(e, dt);
+  czTick(e, dt);
+  ccTick(e, dt);
   e.rootT = Math.max(0, e.rootT - dt);
   e.foamT = Math.max(0, e.foamT - dt);
   e.weakT = Math.max(0, e.weakT - dt);
@@ -172,6 +192,7 @@ function updateFighter(e, it, dt) {
       e.alive = false;
       floatT(cx(e), e.y - 20, e.name + " 出局", "#ff8a8a", 11, 1.5, -15);
     } else if (e.koT <= 0) {
+      if (e.relay) relaySwap(e);
       e.hp = e.maxHp;
       e.x = e.spawnX != null ? e.spawnX : 220;
       e.y = GROUND_Y - e.h - 30;
@@ -476,7 +497,7 @@ function updateFighter(e, it, dt) {
           damage(e, t, 42, { kb: 260, up: 160, dir: e.face, big: true, stop: 0.05, col: "#7fd3f7" });
           waterSplash(cx(t), t.y + t.h, 1);
         }
-      if (S.t >= 0.42) {
+      if (S.t >= 0.42 || (S.t > 0.1 && !e.inWater)) {
         e.swimD = null;
         e.cast = 0;
         e.vx = e.face * 80;
@@ -491,7 +512,10 @@ function updateFighter(e, it, dt) {
       !e.swimD &&
       !e.pounce &&
       !e.cling &&
-      !e.gdive;
+      !e.gdive &&
+      !e.tdash &&
+      !e.caged &&
+      !e.rpen;
     if (e.atkT > 0) {
       const a = e.char.atk[e.combo],
         el = e.atkDur - e.atkT;
@@ -561,6 +585,7 @@ function updateFighter(e, it, dt) {
       if (e.charmT > 0) sp *= 0.5;
       if (e.char.id === "maoniang") sp *= 1.12;
       if (e.yzBuffT > 0) sp *= 1.05;
+      sp *= spdExtra(e);
       if (e.rootT > 0) {
       } else if (!(e.atkT > 0 && e.combo === 3 && e.atkDur - e.atkT < 0.15)) e.vx = it.mx * sp;
       else e.vx *= Math.max(0, 1 - dt * 6);
@@ -611,6 +636,8 @@ function updateFighter(e, it, dt) {
         e.vy = 0;
         e.onGround = true;
       }
+  if (e.x < 0 || e.x > WORLD_W - e.w) e.x = Math.max(0, Math.min(WORLD_W - e.w, e.x));
+  if (e.arena != null || e.wolfA || e.caged) e.x = partyClampX(e, e.x);
   if (e.onGround && Math.abs(e.vx) > 15) e.walkT += dt;
   else e.walkT = 0;
   {
@@ -628,6 +655,7 @@ function updateFighter(e, it, dt) {
 
 function update(dt) {
   session.G.t += dt;
+  czWorld(dt);
   if (session.G.cut) {
     const C = session.G.cut,
       pt = C.t,
@@ -706,9 +734,7 @@ function update(dt) {
   for (const e of session.G.fighters)
     for (const t of session.G.terrains)
       if (t.solid && ov(e, t)) {
-        e.y = t.y - e.h;
-        if (e.vy > 0) e.vy = 0;
-        e.onGround = true;
+        if (!terrPush(e, t)) continue;
         if (t.owner && e.team !== t.owner.team && t.t < 0.3) {
           t.hitSet = t.hitSet || new Set();
           if (!t.hitSet.has(e)) {
@@ -762,6 +788,18 @@ function update(dt) {
     }
     if (XJ_T.has(p.type)) {
       xjProj(p, dt);
+      continue;
+    }
+    if (TQ_T.has(p.type)) {
+      tqProj(p, dt);
+      continue;
+    }
+    if (CZ_T.has(p.type)) {
+      czProj(p, dt);
+      continue;
+    }
+    if (CC_T.has(p.type)) {
+      ccProj(p, dt);
       continue;
     }
     if (p.type === "text") {
@@ -913,6 +951,51 @@ function update(dt) {
         p.life = 0;
         if (p.tr) session.G.fx.push({ type: "streak", pts: p.tr.slice(), life: 0.45, max: 0.45 });
       }
+    } else if (p.type === "dice") {
+      p.vy += 850 * dt;
+      p.rot += dt * 14 * Math.sign(p.vx);
+      p.ft -= dt;
+      if (p.ft <= 0) {
+        p.ft = 0.07;
+        p.face = 1 + Math.floor(Math.random() * 6);
+      }
+      const py = p.y + p.h;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      let boom = false;
+      for (const t of enemiesOf(p.owner))
+        if (ov({ x: p.x - 3, y: p.y - 3, w: p.w + 6, h: p.h + 6 }, t)) {
+          boom = true;
+          break;
+        }
+      if (!boom) {
+        for (const sd of solids())
+          if (ov(p, sd)) {
+            if (p.vy > 0 && py <= sd.y + 2) {
+              p.y = sd.y - p.h;
+              p.vy = -Math.abs(p.vy) * 0.55;
+              p.vx *= 0.8;
+              p.bounces++;
+              sfx("bounce");
+            } else {
+              p.vx = -p.vx * 0.7;
+              p.x += p.vx * dt * 2;
+            }
+          }
+        if (p.vy > 0)
+          for (const pl of PLATS)
+            if (py <= pl.y && p.y + p.h >= pl.y && p.x + p.w > pl.x && p.x < pl.x + pl.w) {
+              p.y = pl.y - p.h;
+              p.vy = -Math.abs(p.vy) * 0.55;
+              p.vx *= 0.8;
+              p.bounces++;
+              sfx("bounce");
+            }
+      }
+      if (boom || p.bounces >= 2 || p.life <= 0) {
+        p.life = 0;
+        diceBoom(p);
+      }
     } else if (p.type === "bball") {
       p.vy += 800 * dt;
       p.rot += dt * 10 * Math.sign(p.vx);
@@ -1028,23 +1111,36 @@ function update(dt) {
       p.y += p.vy * dt;
       if (p.y + p.h >= p.gy) {
         p.life = 0;
-        const zone = { x: p.x - 6, y: p.gy - 48, w: p.w + 12, h: 48 };
+        const zone = { x: p.x - 26, y: p.gy - 130, w: p.w + 52, h: 142 };
         burst(p.x + p.w / 2, p.gy, 18, ["#7ad7ff", "#fff", "#2f6fa0"], 150, 0.45, 2);
         sfx("rootHit");
         session.G.shake = Math.max(session.G.shake, 4);
         for (const t of enemiesOf(p.owner))
           if (ov(zone, t)) {
             damage(p.owner, t, 58, { col: "#7ad7ff", stop: 0.05, big: true });
-            t.rootT = Math.max(t.rootT, 1.6);
+            const air = !t.onGround;
+            t.kbT = 0;
+            t.dash = null;
+            t.gdive = null;
+            t.swimD = null;
+            t.pounce = null;
+            t.cling = null;
+            t.y = surfaceBelow(cx(t), t.y + t.h - 2) - t.h;
             t.vx = 0;
-            floatT(cx(t), t.y - 14, "定身！", "#7ad7ff", 9, 1);
+            t.vy = 0;
+            t.onGround = true;
+            t.rootT = Math.max(t.rootT, 1.6);
+            if (air) {
+              burst(cx(t), t.y + t.h, 12, ["#7ad7ff", "#fff"], 120, 0.4, 2);
+              floatT(cx(t), t.y - 14, "砸回地面！", "#7ad7ff", 9, 1);
+            } else floatT(cx(t), t.y - 14, "定身！", "#7ad7ff", 9, 1);
           }
       }
     } else if (p.type === "foam") {
       p.x += p.vx * dt;
       p.y += p.vy * dt;
       if (p.target && ov(p, p.target)) {
-        damage(p.owner, p.target, 3, { nonum: 1, sum: p.sum });
+        damage(p.owner, p.target, 2, { nonum: 1, sum: p.sum });
         burst(p.x + 1, p.y + 1, 2, ["#fff", "#dff1ff"], 40, 0.2);
         p.life = 0;
       }
@@ -1138,7 +1234,7 @@ function update(dt) {
         for (const t of enemiesOf(M.owner)) {
           const d = Math.hypot(cx(t) - M.x, t.y + t.h - M.y);
           if (d < 120) {
-            t.x = M.x - t.w / 2 + (Math.random() - 0.5) * 6;
+            t.x = Math.max(0, Math.min(WORLD_W - t.w, M.x - t.w / 2 + (Math.random() - 0.5) * 6));
             t.vx = 0;
             t.vy = -80;
             damage(M.owner, t, 48, { stun: 0.5, col: "#ffd23f" });
@@ -1346,6 +1442,6 @@ function update(dt) {
     session.G.player && session.G.player.alive !== false
       ? session.G.player
       : session.G.fighters.find((f) => f.netUid && f.alive !== false) || session.G.player;
-  const target = Math.max(0, Math.min(WORLD_W - W, cx(p) - W / 2 + p.face * 30));
+  const target = partyOn() ? PX0 : Math.max(0, Math.min(WORLD_W - W, cx(p) - W / 2 + p.face * 30));
   session.G.camX += (target - session.G.camX) * Math.min(1, dt * 6);
 }

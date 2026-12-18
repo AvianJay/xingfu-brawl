@@ -13,7 +13,7 @@
   text-shadow: 0 2px 0 var(--ink) !important;
 }
 #ctrl .b.cd {
-  filter: saturate(0.4) brightness(0.85);
+  opacity: calc(var(--alpha) * 0.72);
 }
 #ctrl .b.cd > span {
   opacity: 0.3;
