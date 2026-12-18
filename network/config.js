@@ -32,8 +32,8 @@ export function initNetworkConfig() {
     url: "https://fastixpasptbvyoexyzp.supabase.co",
     key: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZhc3RpeHBhc3B0YnZ5b2V4eXpwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5OTA4NTQsImV4cCI6MjExMjU2Njg1NH0.MezY6BTTMfLzYp1aID5nHpSHBaqN5Oi1cveEiIFrNsQ",
   };
-  LOCAL =
-    !NET_CFG.url || !["xingfu-brawl.onrender.com"].includes(location.host) || location.hash === "#local";
+  // 網址加上 #local 就進入本機測試模式
+  LOCAL = !NET_CFG.url || location.hash === "#local";
   MODES = {
     "1v1": { n: 2, teams: [1, 2], label: "1v1" },
     "2v2": { n: 4, teams: [1, 1, 2, 2], label: "2v2" },
